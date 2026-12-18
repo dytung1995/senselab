@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="application-version" content="5.5.0">
-<title>SenseLab v5.5.0 – Thu thập dữ liệu thí nghiệm</title>
+<meta name="application-version" content="5.5.1">
+<title>SenseLab v5.5.1 – Thu thập dữ liệu thí nghiệm</title>
 <style>
 :root{--bg:#f3f5f9;--panel:#fff;--ink:#14213d;--mut:#5d6b85;--line:#d9dfeb;--acc:#0b3d91;--acc2:#e8eefb;--grid:#e6eaf2;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1424;--panel:#161e33;--ink:#e6ebf7;--mut:#93a0bd;--line:#2a3550;--acc:#6ea0ff;--acc2:#1d2a4a;--grid:#232d47}}
@@ -694,7 +694,10 @@ function updateLive(){
   {const ok=sel&&Math.abs(sel[1]-sel[0])>1e-9;$("bCrop").disabled=$("bCut").disabled=!ok;$("bUndo").disabled=!undoS.length}
   if($("calD").open&&calCh&&calCh.raw!=null)$("rlive").textContent=calCh.raw.toFixed(3);
   Object.values(ch).forEach(c=>{const e=$("cv"+c.id);if(e){const v=c.last==null?"–":c.last.toFixed(2);if(e.textContent!==v)e.textContent=v}});
-  $("empty").style.display=(view==="graph"?!hasData():!Object.keys(ch).length)?"flex":"none";
+  // Hide the onboarding message as soon as a sensor is ready, even before recording.
+  const hasSensor=usbN>0||bleN>0||simOn||Object.keys(USIM).length>0||Object.keys(BSEN).length>0;
+  const showEmpty=!hasSensor&&(view==="graph"?!hasData()&&!runs.length:!Object.keys(ch).length);
+  $("empty").style.display=showEmpty?"flex":"none";
   if(view==="meters"){const m=$("meters");
     if(m.children.length!==Object.keys(ch).length){m.innerHTML=Object.values(ch).map(c=>{c.gk=null;return gaugeHTML(c)}).join("")}
     Object.values(ch).forEach(setGauge)}
