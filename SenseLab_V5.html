@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="application-version" content="5.4.0">
-<title>SenseLab v5.4.0 – Thu thập dữ liệu thí nghiệm</title>
+<meta name="application-version" content="5.5.0">
+<title>SenseLab v5.5.0 – Thu thập dữ liệu thí nghiệm</title>
 <style>
 :root{--bg:#f3f5f9;--panel:#fff;--ink:#14213d;--mut:#5d6b85;--line:#d9dfeb;--acc:#0b3d91;--acc2:#e8eefb;--grid:#e6eaf2;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1424;--panel:#161e33;--ink:#e6ebf7;--mut:#93a0bd;--line:#2a3550;--acc:#6ea0ff;--acc2:#1d2a4a;--grid:#232d47}}
@@ -722,7 +722,20 @@ function updateLive(){
 let buf=new Uint8Array(0);
 let cur=0,simB=0,usbN=0,bleN=0,srcN=0;const bufs={},t0s={},serials=[],srcLab={},sourceLinks=new Map();
 function newSource(l){srcN=Math.max(srcN,0,...sourceLinks.keys(),...Object.keys(srcLab).map(Number));if(Object.values(srcLab).includes(l))l+=" #"+(srcN+1);srcLab[++srcN]=l;return srcN}
+const sessionWait=new Map();
+function settleSession(src,ok,owner){
+  const w=sessionWait.get(src);if(!w)return false;
+  sessionWait.delete(src);clearTimeout(w.timer);
+  if(ok)w.resolve();else w.reject(new Error(owner==="BLE"?"SENSOR_BUSY_BLE":"SENSOR_SESSION_FAILED"));return true;
+}
+function waitUSBSession(src,ms=5000){
+  return new Promise((resolve,reject)=>{
+    const timer=setTimeout(()=>{sessionWait.delete(src);reject(new Error("SENSOR_SESSION_TIMEOUT"))},ms);
+    sessionWait.set(src,{resolve,reject,timer});
+  });
+}
 function sourceDisconnected(src){
+  settleSession(src,false);
   sourceLinks.delete(src);delete srcCaps[src];delete bufs[src];delete t0s[src];
   // Dữ liệu đã ghi và các kênh tính toán được giữ nguyên. Chỉ bỏ thẻ trống.
   for(const c of Object.values(ch)){
@@ -780,7 +793,7 @@ function feed0(data){
 }
 function parseText(s){
   if(!s)return;
-  try{if(s.includes("{")){const o=JSON.parse(s.slice(s.indexOf("{")));if(o.caps){applyCaps(o.caps,cur);return}if(o.loglist||o.logchunk||o.logerr){handleOfflineReply(o,cur);return}emit(+o.id,o.t,+o.v);return}
+  try{if(s.includes("{")){const o=JSON.parse(s.slice(s.indexOf("{")));if(o.session){const handled=settleSession(cur,o.session==="ok",o.owner);if(!handled&&o.session==="busy")sourceLinks.get(cur)?.rejectAccess?.();return}if(o.caps){if(!o.caps.exclusive)settleSession(cur,true);applyCaps(o.caps,cur);return}if(o.loglist||o.logchunk||o.logerr){handleOfflineReply(o,cur);return}emit(+o.id,o.t,+o.v);return}
     const parts=s.split(",");if(parts.some(x=>!x.trim())||!parts.every(x=>Number.isFinite(Number(x))))return;
     const p=parts.map(Number);if(p.length===3)emit(p[0],p[1],p[2]);else if(p.length===2)emit(p[0],undefined,p[1]);
   }catch(e){}
@@ -1018,20 +1031,20 @@ window.addEventListener("pagehide",()=>{
 });
 $("bUsb").onclick=async()=>{
   if(!("serial" in navigator))return info("Không có Web Serial. Mở file HTML trực tiếp bằng Chrome/Edge trên Windows, hoặc qua HTTPS/localhost.");
-  let port,rd,writer,src,beat,registered=false,closing=false,opened=false,cleanupPromise;
+  let port,rd,writer,src,beat,registered=false,accepted=false,closing=false,opened=false,cleanupPromise;
   const cmd=s=>writer.write(new TextEncoder().encode(s+"\n"));
   function cleanup(explicit=false){
     if(cleanupPromise)return cleanupPromise;
     closing=true;clearInterval(beat);
     if(writer){const i=serials.indexOf(writer);if(i>=0)serials.splice(i,1)}
     cleanupPromise=(async()=>{
-      if(explicit&&writer)try{await Promise.race([cmd("REC:STOP"),new Promise(resolve=>setTimeout(resolve,500))])}catch(e){}
+      if(explicit&&accepted&&writer)try{await Promise.race([cmd("REC:STOP"),new Promise(resolve=>setTimeout(resolve,500))])}catch(e){}
       if(rd){try{await rd.cancel()}catch(e){}try{rd.releaseLock()}catch(e){}}
       if(writer)try{writer.releaseLock()}catch(e){}
       let closeError=null;
       if(opened)try{await port.close()}catch(e){if(explicit)closeError=e}
       if(registered){
-        usbPorts.delete(port);usbN=usbPorts.size;
+        usbPorts.delete(port);usbN=serials.length;
         $("bUsb").classList.toggle("on",usbN>0);$("bUsb").title=usbN?"USB: đã kết nối ("+usbN+")":"Kết nối USB";
         sourceDisconnected(src);
       }
@@ -1043,15 +1056,32 @@ $("bUsb").onclick=async()=>{
     port=await navigator.serial.requestPort();
     if(usbPorts.has(port)){info("Cổng USB này đã kết nối.");return;}
     await port.open({baudRate:921600,bufferSize:65536,flowControl:"none"});opened=true;
-    src=newSource("USB");writer=port.writable.getWriter();rd=port.readable.getReader();serials.push(writer);usbPorts.set(port,src);registered=true;usbN=usbPorts.size;
-    sourceLinks.set(src,{type:"USB",closing:false,send:cmd,close:()=>cleanup(true)});
+    src=newSource("USB");writer=port.writable.getWriter();rd=port.readable.getReader();usbPorts.set(port,src);registered=true;
+    sourceLinks.set(src,{type:"USB",closing:false,close:()=>cleanup(true)});
+    info("Đang yêu cầu quyền kết nối cảm biến qua USB…");
+    const handshake=waitUSBSession(src);handshake.catch(()=>{});
+    // Start reader before HELLO, so the busy/accepted response cannot be missed.
+    (async()=>{try{for(;;){const{value,done}=await rd.read();if(done||closing)break;if(value)feed(value,src)}}catch(e){if(!closing&&accepted)info("Mất kết nối USB: "+clean(e.message||String(e)))}finally{try{await cleanup()}catch(e){}}})();
+    try{await cmd("HELLO")}catch(e){settleSession(src,false)}
+    await handshake;
+    if(closing||!sourceLinks.has(src))throw new Error("SENSOR_SESSION_FAILED");
+    accepted=true;serials.push(writer);sourceLinks.get(src).send=cmd;
+    sourceLinks.get(src).rejectAccess=()=>{if(closing)return;cleanup(false).finally(()=>info("Cảm biến đang được thiết bị khác sử dụng qua BLE. Dữ liệu đã ghi được giữ nguyên."))};
+    usbN=serials.length;
     $("bUsb").classList.add("on");$("bUsb").title="USB: đã kết nối ("+usbN+")";
-    info("Đã mở USB. Đang chờ dữ liệu cảm biến...");
+    info("Đã kết nối cảm biến qua USB.");
     let ticks=0;
-    beat=setInterval(()=>{if(closing)return;ticks++;const seen=Object.values(ch).some(c=>c.src===src&&c.last!=null);if(!seen&&ticks%2===1)cmd("HELLO").catch(()=>{});else cmd("PING").catch(()=>{});cmd(recordingCommand()).catch(()=>{});if(!seen&&ticks===3)info("Đã mở cổng USB nhưng chưa có mẫu đo. Kiểm tra USB CDC On Boot, cổng COM và ADS1115/ALERT-RDY.");},3000);
-    (async()=>{try{for(;;){const{value,done}=await rd.read();if(done||closing)break;if(value)feed(value,src)}}catch(e){if(!closing)info("Mất kết nối USB: "+clean(e.message||String(e)))}finally{try{await cleanup()}catch(e){}}})();
-    cmd("HELLO").catch(()=>{});cmd(recordingCommand()).catch(()=>{});
-  }catch(e){if(e.name!=="NotFoundError")info("Không thể kết nối USB: "+clean(e.message||String(e))+". Hãy đóng Serial Monitor và chọn đúng cổng COM.");await cleanup()}
+    beat=setInterval(()=>{if(closing)return;ticks++;const seen=Object.values(ch).some(c=>c.src===src&&c.last!=null);cmd(ticks%2===1?"HELLO":"PING").catch(()=>{});cmd(recordingCommand()).catch(()=>{});if(!seen&&ticks===3)info("Đã mở cổng USB nhưng chưa có mẫu đo. Kiểm tra USB CDC On Boot, cổng COM và ADS1115/ALERT-RDY.");},3000);
+    cmd(recordingCommand()).catch(()=>{});
+  }catch(e){
+    const message=e.message||String(e);
+    await cleanup();
+    if(e.name!=="NotFoundError"){
+      if(message==="SENSOR_BUSY_BLE")info("Cảm biến đang được thiết bị khác sử dụng qua BLE. Hãy ngắt kết nối BLE trước.");
+      else if(message==="SENSOR_SESSION_TIMEOUT")info("Chưa nhận được xác nhận từ cảm biến. Kiểm tra cổng COM, firmware và thử lại.");
+      else info("Không thể kết nối USB: "+clean(message)+". Hãy đóng Serial Monitor và chọn đúng cổng COM.");
+    }
+  }
 };
 const bleDevices=new Map();
 function updateBleButton(){
@@ -1071,7 +1101,7 @@ $("bBle").onclick=async()=>{
     if(entry&&bleDevices.get(dev.id)===entry)bleDevices.delete(dev.id);
     updateBleButton();if(src!=null)sourceDisconnected(src);
   }
-  function lost(){if(closed)return;const explicit=sourceLinks.get(src)?.closing;cleanup();if(!explicit)info("Mất kết nối BLE. Dữ liệu đã ghi được giữ nguyên.")}
+  function lost(){if(closed)return;const explicit=sourceLinks.get(src)?.closing,wasReady=entry?.ready;cleanup();if(!explicit)info(wasReady?"Mất kết nối BLE. Dữ liệu đã ghi được giữ nguyên.":"Không thể kết nối BLE. Cảm biến có thể đang được thiết bị khác sử dụng.")}
   try{
     dev=await navigator.bluetooth.requestDevice({filters:[{services:[BLE_SERVICE]}]});
     if(bleDevices.has(dev.id)){info("Cảm biến BLE này đã kết nối hoặc đang kết nối.");return;}
@@ -1090,7 +1120,7 @@ $("bBle").onclick=async()=>{
     entry.ready=true;updateBleButton();
   }catch(e){
     if(entry){try{if(dev.gatt.connected)dev.gatt.disconnect()}catch(err){}cleanup()}
-    if(e.name!=="NotFoundError")info("Không thể kết nối BLE: "+clean(e.message||String(e)));
+    if(e.name!=="NotFoundError")info("Không thể kết nối BLE: "+clean(e.message||String(e))+". Nếu cảm biến đang được sử dụng, hãy ngắt kết nối thiết bị đó trước.");
   }
 };
 document.querySelectorAll(".vw").forEach(b=>b.onclick=()=>{view=b.dataset.v;document.querySelectorAll(".vw").forEach(x=>x.classList.toggle("on",x===b));
@@ -1324,7 +1354,7 @@ $("rate").title="Tốc độ lấy mẫu";
 })();
 /* i18n */
 let lang="vi";try{lang=localStorage.getItem("sl_lang")==="en"?"en":"vi"}catch(e){}
-const EN=[["Trang","Page"],["mẫu/giây","samples/s"],["Tải nhanh","Fast transfer"],["(khi bộ nhớ trống)","(when storage is empty)"],["Bộ nhớ trống","Free storage"],["mẫu theo dung lượng còn trống","samples based on free space"],["Khi đủ 5 lần hoặc thiếu chỗ, lần đo cũ nhất sẽ tự bị xóa.","When 5 runs are saved or space is low, the oldest run is automatically deleted."],["giờ","h"],["phút","min"],["Giả lập","Simulated"],["Đo thực tế","Real measurement"],["Chưa xác định nguồn đo","Unknown measurement source"],["Thí nghiệm lưu trên cảm biến","Experiments stored on sensor"],["Thí nghiệm đã lưu","Saved experiment"],["Thí nghiệm","Experiment"],["Làm mới","Refresh"],["Khởi tạo bộ nhớ","Initialize storage"],["Xem lại","Open"],["mẫu/lần.","samples/run."],["thí nghiệm","experiments"],["Đã tải","Downloaded"],["Thời gian đo đã lưu.","Duration saved."],["Chưa đồng bộ thời gian đo.","Duration not synced."],["Đang tải thí nghiệm…","Downloading experiment…"],["Đang đọc bộ nhớ cảm biến…","Reading sensor storage…"],["Khởi tạo sẽ định dạng phân vùng LittleFS chưa truy cập được. Dữ liệu trên phân vùng này có thể bị xóa. Tiếp tục?","Initialize the inaccessible LittleFS partition? Existing data on this partition may be erased."],["Thông tin phần mềm","About software"],["Phiên bản","Version"],["Đồng bộ tốc độ","Sync sampling rate"],["Đã lưu trên cảm biến.","Saved on sensor."],["Đang chờ cảm biến xác nhận…","Waiting for sensor confirmation…"],["Các cảm biến đang có tốc độ khác nhau. Chọn tốc độ chung để đồng bộ.","Sensors have different rates. Choose a common rate to sync."],["Tốc độ chưa được lưu trên cảm biến.","Rate has not been saved on the sensor."],["Các cảm biến không có tốc độ chung.","Sensors have no common sampling rate."],["Chưa xác nhận lưu tốc độ lấy mẫu. Kiểm tra kết nối cảm biến.","Saving the sampling rate was not confirmed. Check the sensor connection."],["Cài đặt đo","Measurement settings"],["Đóng thông báo","Dismiss notification"],["Ngắt kết nối","Disconnect"],["Đã ngắt kết nối","Disconnected"],["Đã ngắt kết nối cảm biến. Dữ liệu đã ghi được giữ nguyên.","Sensor disconnected. Recorded data is preserved."],["Mất kết nối BLE. Dữ liệu đã ghi được giữ nguyên.","BLE connection lost. Recorded data is preserved."],["Cổng USB này đã kết nối.","This USB port is already connected."],["Cảm biến BLE này đã kết nối hoặc đang kết nối.","This BLE sensor is already connected or connecting."],["Không thể ngắt kết nối: ","Could not disconnect: "],["Kết nối USB","Connect USB"],["Kết nối BLE","Connect BLE"],["USB: đã kết nối","USB: connected"],["đã kết nối","connected"],["Chạy dữ liệu giả lập","Run simulated data"],["Bắt đầu","Start"],["Tạm dừng","Pause"],["Xóa dữ liệu","Clear data"],["Xuất CSV","Export CSV"],["Lưu ảnh PNG","Save PNG image"],["Tốc độ lấy mẫu","Sampling rate"],
+const EN=[["Cảm biến đang được thiết bị khác sử dụng qua BLE. Hãy ngắt kết nối BLE trước.","The sensor is already in use over BLE. Disconnect that device first."],["Đang yêu cầu quyền kết nối cảm biến qua USB…","Requesting exclusive USB access…"],["Đã kết nối cảm biến qua USB.","Sensor connected over USB."],["Chưa nhận được xác nhận từ cảm biến. Kiểm tra cổng COM, firmware và thử lại.","No sensor confirmation received. Check the COM port and firmware, then retry."],["Trang","Page"],["mẫu/giây","samples/s"],["Tải nhanh","Fast transfer"],["(khi bộ nhớ trống)","(when storage is empty)"],["Bộ nhớ trống","Free storage"],["mẫu theo dung lượng còn trống","samples based on free space"],["Khi đủ 5 lần hoặc thiếu chỗ, lần đo cũ nhất sẽ tự bị xóa.","When 5 runs are saved or space is low, the oldest run is automatically deleted."],["giờ","h"],["phút","min"],["Giả lập","Simulated"],["Đo thực tế","Real measurement"],["Chưa xác định nguồn đo","Unknown measurement source"],["Thí nghiệm lưu trên cảm biến","Experiments stored on sensor"],["Thí nghiệm đã lưu","Saved experiment"],["Thí nghiệm","Experiment"],["Làm mới","Refresh"],["Khởi tạo bộ nhớ","Initialize storage"],["Xem lại","Open"],["mẫu/lần.","samples/run."],["thí nghiệm","experiments"],["Đã tải","Downloaded"],["Thời gian đo đã lưu.","Duration saved."],["Chưa đồng bộ thời gian đo.","Duration not synced."],["Đang tải thí nghiệm…","Downloading experiment…"],["Đang đọc bộ nhớ cảm biến…","Reading sensor storage…"],["Khởi tạo sẽ định dạng phân vùng LittleFS chưa truy cập được. Dữ liệu trên phân vùng này có thể bị xóa. Tiếp tục?","Initialize the inaccessible LittleFS partition? Existing data on this partition may be erased."],["Thông tin phần mềm","About software"],["Phiên bản","Version"],["Đồng bộ tốc độ","Sync sampling rate"],["Đã lưu trên cảm biến.","Saved on sensor."],["Đang chờ cảm biến xác nhận…","Waiting for sensor confirmation…"],["Các cảm biến đang có tốc độ khác nhau. Chọn tốc độ chung để đồng bộ.","Sensors have different rates. Choose a common rate to sync."],["Tốc độ chưa được lưu trên cảm biến.","Rate has not been saved on the sensor."],["Các cảm biến không có tốc độ chung.","Sensors have no common sampling rate."],["Chưa xác nhận lưu tốc độ lấy mẫu. Kiểm tra kết nối cảm biến.","Saving the sampling rate was not confirmed. Check the sensor connection."],["Cài đặt đo","Measurement settings"],["Đóng thông báo","Dismiss notification"],["Ngắt kết nối","Disconnect"],["Đã ngắt kết nối","Disconnected"],["Đã ngắt kết nối cảm biến. Dữ liệu đã ghi được giữ nguyên.","Sensor disconnected. Recorded data is preserved."],["Mất kết nối BLE. Dữ liệu đã ghi được giữ nguyên.","BLE connection lost. Recorded data is preserved."],["Cổng USB này đã kết nối.","This USB port is already connected."],["Cảm biến BLE này đã kết nối hoặc đang kết nối.","This BLE sensor is already connected or connecting."],["Không thể ngắt kết nối: ","Could not disconnect: "],["Kết nối USB","Connect USB"],["Kết nối BLE","Connect BLE"],["USB: đã kết nối","USB: connected"],["đã kết nối","connected"],["Chạy dữ liệu giả lập","Run simulated data"],["Bắt đầu","Start"],["Tạm dừng","Pause"],["Xóa dữ liệu","Clear data"],["Xuất CSV","Export CSV"],["Lưu ảnh PNG","Save PNG image"],["Tốc độ lấy mẫu","Sampling rate"],
 ["Chưa có cảm biến. Kết nối thiết bị hoặc bấm “Tạo cảm biến giả lập”.","No sensors yet. Connect a device or press “Create simulated sensor”."],["Chưa có cảm biến.","No sensors yet."],["Đồ thị","Graph"],["Bảng số liệu","Table"],["Đồng hồ số","Meters"],["Đồng hồ ","Meter "],
 ["Kéo / thu phóng","Pan / zoom"],["Đo 2 điểm (Δt, Δy)","Measure 2 points (Δt, Δy)"],["Chọn vùng (thống kê)","Select region (statistics)"],["Đạo hàm dy/dt","Derivative dy/dt"],["Hiện toàn bộ","Fit all"],["Làm mượt","Smoothing"],["Kiểu hiển thị","Display style"],["Tính toán đồ thị (cộng, trừ, nhân, chia, nghịch đảo)","Graph math (add, subtract, multiply, divide, reciprocal)"],["Tính toán đồ thị","Graph math"],
 ["Tắt","Off"],["Nhẹ","Light"],["Vừa","Medium"],["Mạnh","Strong"],["Đường và điểm","Line and points"],["Đường","Line"],["Điểm","Points"],
