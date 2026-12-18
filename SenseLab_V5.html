@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="application-version" content="5.2.0">
-<title>SenseLab v5.2.0 – Thu thập dữ liệu thí nghiệm</title>
+<meta name="application-version" content="5.2.1">
+<title>SenseLab v5.2.1 – Thu thập dữ liệu thí nghiệm</title>
 <style>
 :root{--bg:#f3f5f9;--panel:#fff;--ink:#14213d;--mut:#5d6b85;--line:#d9dfeb;--acc:#0b3d91;--acc2:#e8eefb;--grid:#e6eaf2;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1424;--panel:#161e33;--ink:#e6ebf7;--mut:#93a0bd;--line:#2a3550;--acc:#6ea0ff;--acc2:#1d2a4a;--grid:#232d47}}
@@ -180,6 +180,7 @@ main{container-type:inline-size}
 .off-run{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:9px;padding:10px}
 .off-run-info{flex:1;min-width:0;display:grid;gap:3px;font-size:13px}
 .off-run-info span{color:var(--mut);font-size:12px}
+.off-run-info .off-run-sim{color:#a16207;background:#fef3c7;border-radius:5px;padding:2px 5px;width:fit-content;font-weight:600}
 #offProgress{width:100%;height:8px;accent-color:var(--acc)}
 #offlinePreset{font-size:12px;color:var(--mut)}
 #offlinePreset[hidden],#offInit[hidden],#offProgress[hidden]{display:none!important}
@@ -853,6 +854,10 @@ function refreshOfflineSources(){
   if(list.some(([id])=>id===prev))sel.value=prev;
   return list.length;
 }
+function offlineModeLabel(r){
+  return L(r.mode==="SIM"?"Giả lập":r.mode==="ADS1115"?"Đo thực tế":"Chưa xác định nguồn đo");
+}
+function offlineRunName(r){return L("Thí nghiệm")+" #"+r.seq+" · "+offlineModeLabel(r)}
 function renderOfflineList(data,src){
   $("offRuns").replaceChildren();$("offInit").hidden=!!data.ready;
   if(!data.ready){offStatus("Bộ nhớ chưa sẵn sàng. Khởi tạo bộ nhớ trước khi đo độc lập.");return}
@@ -864,7 +869,8 @@ function renderOfflineList(data,src){
     const details=document.createElement("div");details.className="off-run-info";
     const name=document.createElement("strong");name.textContent=L("Thí nghiệm")+" #"+r.seq;
     const meta=document.createElement("span");meta.textContent=r.rate+" Hz · "+r.n.toLocaleString()+" "+L("mẫu")+" · "+ft(Number(r.last)||0);
-    details.append(name,meta);const b=document.createElement("button");b.type="button";b.textContent=L("Xem lại");b.onclick=()=>openOfflineRun(src,r);row.append(details,b);$("offRuns").appendChild(row);
+    const mode=document.createElement("span");mode.textContent=offlineModeLabel(r);if(r.mode==="SIM")mode.className="off-run-sim";
+    details.append(name,mode,meta);const b=document.createElement("button");b.type="button";b.textContent=L("Xem lại");b.onclick=()=>openOfflineRun(src,r);row.append(details,b);$("offRuns").appendChild(row);
   }
 }
 async function listOffline(init=false){
@@ -888,7 +894,7 @@ function decodeOfflineChunk(chunk,r,offset){
 }
 function importOfflineRun(src,r,t,y){
   pause();
-  const archive=newSource(L("Thí nghiệm")+" #"+r.seq),id=archive*1000+(srcCaps[src]?.sensorId||4);
+  const archive=newSource(offlineRunName(r)),id=archive*1000+(srcCaps[src]?.sensorId||4);
   const c=getCh(id);c.t=t;c.y=y;c.last=y[y.length-1];c.raw=null;c.cv=null;
   for(const d of Object.values(ch))d.vis=d===c;
   for(let i=0;i<t.length;i++)log.push([t[i],id,y[i]]);
@@ -916,7 +922,7 @@ async function openOfflineRun(src,r){
       for(const p of points){if(t.length&&p[0]<t[t.length-1])throw new Error("invalid timestamp");t.push(p[0]);y.push(p[1])}
       $("offProgress").value=t.length;offStatus(L("Đã tải")+" "+t.length.toLocaleString()+"/"+r.n.toLocaleString()+" "+L("mẫu"));
     }
-    if(job===offJob){importOfflineRun(src,r,t,y);$("offlineD").close();info("Đã mở thí nghiệm #"+r.seq+" · "+r.n+" mẫu")}
+    if(job===offJob){importOfflineRun(src,r,t,y);$("offlineD").close();info(L("Đã mở ")+offlineRunName(r)+" · "+r.n+" "+L("mẫu"))}
   }catch(e){if(job===offJob)offStatus("Tải dữ liệu chưa hoàn tất. Hãy thử lại.")}
   finally{if(job===offJob){offBusy=false;$("offRefresh").disabled=false;$("offProgress").hidden=true;$("offRuns").querySelectorAll("button").forEach(b=>b.disabled=false)}}
 }
@@ -1173,7 +1179,7 @@ $("rate").title="Tốc độ lấy mẫu";
 })();
 /* i18n */
 let lang="vi";try{lang=localStorage.getItem("sl_lang")==="en"?"en":"vi"}catch(e){}
-const EN=[["Thí nghiệm lưu trên cảm biến","Experiments stored on sensor"],["Thí nghiệm đã lưu","Saved experiment"],["Thí nghiệm","Experiment"],["Làm mới","Refresh"],["Khởi tạo bộ nhớ","Initialize storage"],["Xem lại","Open"],["mẫu/lần.","samples/run."],["thí nghiệm","experiments"],["Đã tải","Downloaded"],["Thời gian đo đã lưu.","Duration saved."],["Chưa đồng bộ thời gian đo.","Duration not synced."],["Đang tải thí nghiệm…","Downloading experiment…"],["Đang đọc bộ nhớ cảm biến…","Reading sensor storage…"],["Khởi tạo sẽ định dạng phân vùng LittleFS chưa truy cập được. Dữ liệu trên phân vùng này có thể bị xóa. Tiếp tục?","Initialize the inaccessible LittleFS partition? Existing data on this partition may be erased."],["Thông tin phần mềm","About software"],["Phiên bản","Version"],["Đồng bộ tốc độ","Sync sampling rate"],["Đã lưu trên cảm biến.","Saved on sensor."],["Đang chờ cảm biến xác nhận…","Waiting for sensor confirmation…"],["Các cảm biến đang có tốc độ khác nhau. Chọn tốc độ chung để đồng bộ.","Sensors have different rates. Choose a common rate to sync."],["Tốc độ chưa được lưu trên cảm biến.","Rate has not been saved on the sensor."],["Các cảm biến không có tốc độ chung.","Sensors have no common sampling rate."],["Chưa xác nhận lưu tốc độ lấy mẫu. Kiểm tra kết nối cảm biến.","Saving the sampling rate was not confirmed. Check the sensor connection."],["Cài đặt đo","Measurement settings"],["Đóng thông báo","Dismiss notification"],["Ngắt kết nối","Disconnect"],["Đã ngắt kết nối","Disconnected"],["Đã ngắt kết nối cảm biến. Dữ liệu đã ghi được giữ nguyên.","Sensor disconnected. Recorded data is preserved."],["Mất kết nối BLE. Dữ liệu đã ghi được giữ nguyên.","BLE connection lost. Recorded data is preserved."],["Cổng USB này đã kết nối.","This USB port is already connected."],["Cảm biến BLE này đã kết nối hoặc đang kết nối.","This BLE sensor is already connected or connecting."],["Không thể ngắt kết nối: ","Could not disconnect: "],["Kết nối USB","Connect USB"],["Kết nối BLE","Connect BLE"],["USB: đã kết nối","USB: connected"],["đã kết nối","connected"],["Chạy dữ liệu giả lập","Run simulated data"],["Bắt đầu","Start"],["Tạm dừng","Pause"],["Xóa dữ liệu","Clear data"],["Xuất CSV","Export CSV"],["Lưu ảnh PNG","Save PNG image"],["Tốc độ lấy mẫu","Sampling rate"],
+const EN=[["Giả lập","Simulated"],["Đo thực tế","Real measurement"],["Chưa xác định nguồn đo","Unknown measurement source"],["Thí nghiệm lưu trên cảm biến","Experiments stored on sensor"],["Thí nghiệm đã lưu","Saved experiment"],["Thí nghiệm","Experiment"],["Làm mới","Refresh"],["Khởi tạo bộ nhớ","Initialize storage"],["Xem lại","Open"],["mẫu/lần.","samples/run."],["thí nghiệm","experiments"],["Đã tải","Downloaded"],["Thời gian đo đã lưu.","Duration saved."],["Chưa đồng bộ thời gian đo.","Duration not synced."],["Đang tải thí nghiệm…","Downloading experiment…"],["Đang đọc bộ nhớ cảm biến…","Reading sensor storage…"],["Khởi tạo sẽ định dạng phân vùng LittleFS chưa truy cập được. Dữ liệu trên phân vùng này có thể bị xóa. Tiếp tục?","Initialize the inaccessible LittleFS partition? Existing data on this partition may be erased."],["Thông tin phần mềm","About software"],["Phiên bản","Version"],["Đồng bộ tốc độ","Sync sampling rate"],["Đã lưu trên cảm biến.","Saved on sensor."],["Đang chờ cảm biến xác nhận…","Waiting for sensor confirmation…"],["Các cảm biến đang có tốc độ khác nhau. Chọn tốc độ chung để đồng bộ.","Sensors have different rates. Choose a common rate to sync."],["Tốc độ chưa được lưu trên cảm biến.","Rate has not been saved on the sensor."],["Các cảm biến không có tốc độ chung.","Sensors have no common sampling rate."],["Chưa xác nhận lưu tốc độ lấy mẫu. Kiểm tra kết nối cảm biến.","Saving the sampling rate was not confirmed. Check the sensor connection."],["Cài đặt đo","Measurement settings"],["Đóng thông báo","Dismiss notification"],["Ngắt kết nối","Disconnect"],["Đã ngắt kết nối","Disconnected"],["Đã ngắt kết nối cảm biến. Dữ liệu đã ghi được giữ nguyên.","Sensor disconnected. Recorded data is preserved."],["Mất kết nối BLE. Dữ liệu đã ghi được giữ nguyên.","BLE connection lost. Recorded data is preserved."],["Cổng USB này đã kết nối.","This USB port is already connected."],["Cảm biến BLE này đã kết nối hoặc đang kết nối.","This BLE sensor is already connected or connecting."],["Không thể ngắt kết nối: ","Could not disconnect: "],["Kết nối USB","Connect USB"],["Kết nối BLE","Connect BLE"],["USB: đã kết nối","USB: connected"],["đã kết nối","connected"],["Chạy dữ liệu giả lập","Run simulated data"],["Bắt đầu","Start"],["Tạm dừng","Pause"],["Xóa dữ liệu","Clear data"],["Xuất CSV","Export CSV"],["Lưu ảnh PNG","Save PNG image"],["Tốc độ lấy mẫu","Sampling rate"],
 ["Chưa có cảm biến. Kết nối thiết bị hoặc bấm “Tạo cảm biến giả lập”.","No sensors yet. Connect a device or press “Create simulated sensor”."],["Chưa có cảm biến.","No sensors yet."],["Đồ thị","Graph"],["Bảng số liệu","Table"],["Đồng hồ số","Meters"],["Đồng hồ ","Meter "],
 ["Kéo / thu phóng","Pan / zoom"],["Đo 2 điểm (Δt, Δy)","Measure 2 points (Δt, Δy)"],["Chọn vùng (thống kê)","Select region (statistics)"],["Đạo hàm dy/dt","Derivative dy/dt"],["Hiện toàn bộ","Fit all"],["Làm mượt","Smoothing"],["Kiểu hiển thị","Display style"],["Tính toán đồ thị (cộng, trừ, nhân, chia, nghịch đảo)","Graph math (add, subtract, multiply, divide, reciprocal)"],["Tính toán đồ thị","Graph math"],
 ["Tắt","Off"],["Nhẹ","Light"],["Vừa","Medium"],["Mạnh","Strong"],["Đường và điểm","Line and points"],["Đường","Line"],["Điểm","Points"],
