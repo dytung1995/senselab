@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>SenseLab – Thu thập dữ liệu thí nghiệm</title>
+<meta name="application-version" content="5.1.0">
+<title>SenseLab v5.1.0 – Thu thập dữ liệu thí nghiệm</title>
 <style>
 :root{--bg:#f3f5f9;--panel:#fff;--ink:#14213d;--mut:#5d6b85;--line:#d9dfeb;--acc:#0b3d91;--acc2:#e8eefb;--grid:#e6eaf2;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1424;--panel:#161e33;--ink:#e6ebf7;--mut:#93a0bd;--line:#2a3550;--acc:#6ea0ff;--acc2:#1d2a4a;--grid:#232d47}}
@@ -161,10 +162,18 @@ main{container-type:inline-size}
 #rateSyncStatus{font-size:12px;color:var(--mut);line-height:1.4}
 #rateSyncStatus[hidden],#bSyncRate[hidden]{display:none!important}
 #slBottom #measureSettings #bSyncRate{border:1px solid var(--line);background:var(--acc2);color:var(--acc);justify-content:center}
+#aboutD{width:min(340px,calc(100vw - 32px));padding:20px}
+#aboutD h2{margin:0 0 14px;font-size:16px;color:var(--mut)}
+.sl-about-brand{font-size:24px;font-weight:750;color:var(--ink)}
+.sl-about-details{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:16px 0;padding:12px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.sl-about-details dt{color:var(--mut)}
+.sl-about-details dd{margin:0;color:var(--acc);font-weight:700;font-variant-numeric:tabular-nums}
+.sl-about-actions{display:flex;justify-content:flex-end}
+#aboutClose{min-height:44px;min-width:80px}
 </style>
 </head>
 <body>
-<header id="slHeader"><div class="sl-brand"><span class="sl-logo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 15h4l3-9 4 13 3-7h4"/></svg></span><h1>SenseLab</h1></div><div class="sl-head-actions"><button id="bBle">Kết nối BLE</button><button id="bUsb">Kết nối USB</button><details class="sl-menu" id="sensorMenu"><summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h3l3-7 4 14 3-7h3"/></svg><span>Cảm biến</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><div class="sl-popup"><button id="bUsim">Tạo cảm biến giả lập (nhập hàm số)</button><button id="bBuiltin">Cảm biến tích hợp (micro, gia tốc, con quay, ánh sáng)</button><button id="bGen">Phát sóng (sine, vuông)</button></div></details><details class="sl-menu" id="fileMenu"><summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v10H3z"/></svg><span>Tệp</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><div class="sl-popup"><button id="bOpen">Mở kết quả đo (.dt)</button><button id="bSave">Lưu kết quả đo (.dt)</button><button id="bCsv">Xuất CSV</button><button id="bPng">Lưu ảnh PNG</button><input type="file" id="fOpen" accept=".dt,.json,text/plain,application/json" style="display:none"></div></details></div><div class="sl-head-end"><button id="bHelp">Hướng dẫn sử dụng</button><button id="bFullscreen" title="Toàn màn hình" aria-label="Toàn màn hình" style="min-width:44px;min-height:44px"></button><button id="bTheme" title="Chế độ nền sáng / tối" aria-label="Chế độ nền sáng / tối"></button><button id="bLang" title="Ngôn ngữ / Language" style="min-width:40px;font-weight:600">VI</button></div></header>
+<header id="slHeader"><div class="sl-brand"><span class="sl-logo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 15h4l3-9 4 13 3-7h4"/></svg></span><h1>SenseLab</h1></div><div class="sl-head-actions"><button id="bBle">Kết nối BLE</button><button id="bUsb">Kết nối USB</button><details class="sl-menu" id="sensorMenu"><summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h3l3-7 4 14 3-7h3"/></svg><span>Cảm biến</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><div class="sl-popup"><button id="bUsim">Tạo cảm biến giả lập (nhập hàm số)</button><button id="bBuiltin">Cảm biến tích hợp (micro, gia tốc, con quay, ánh sáng)</button><button id="bGen">Phát sóng (sine, vuông)</button></div></details><details class="sl-menu" id="fileMenu"><summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v10H3z"/></svg><span>Tệp</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><div class="sl-popup"><button id="bOpen">Mở kết quả đo (.dt)</button><button id="bSave">Lưu kết quả đo (.dt)</button><button id="bCsv">Xuất CSV</button><button id="bPng">Lưu ảnh PNG</button><button id="bAbout" type="button">Thông tin phần mềm</button><input type="file" id="fOpen" accept=".dt,.json,text/plain,application/json" style="display:none"></div></details></div><div class="sl-head-end"><button id="bHelp">Hướng dẫn sử dụng</button><button id="bFullscreen" title="Toàn màn hình" aria-label="Toàn màn hình" style="min-width:44px;min-height:44px"></button><button id="bTheme" title="Chế độ nền sáng / tối" aria-label="Chế độ nền sáng / tối"></button><button id="bLang" title="Ngôn ngữ / Language" style="min-width:40px;font-weight:600">VI</button></div></header>
 <div id="rot">Xoay ngang điện thoại để đồ thị có nhiều không gian hơn.</div>
 <div id="wrap"><aside id="side"><div class="sl-sidehead"><span>Cảm biến</span><span id="slCount" class="sl-count">0</span></div><div id="chips"><span style="color:var(--mut)">Chưa có cảm biến. Kết nối thiết bị hoặc bấm “Tạo cảm biến giả lập”.</span></div>
 <div id="slSession"><span id="slState"><i></i><span id="slStateText">Sẵn sàng</span></span><span id="slElapsed">00:00.0</span></div><div id="ctl"><button id="bStart">Bắt đầu</button><button id="bPause">Tạm dừng</button></div></aside>
@@ -207,6 +216,12 @@ main{container-type:inline-size}
 <div class="calr" id="bsUrlRow" style="display:none"><input id="bsUrl" type="text" readonly style="flex:1;min-width:220px;font:inherit;padding:4px 6px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)" aria-label="Địa chỉ trang"><button id="bsOpen">Mở trang ở tab riêng</button></div>
 <div id="bsMsg" style="min-height:24px;margin-top:6px"></div>
 <div class="calr"><button id="bsAdd" class="on">Thêm cảm biến đã chọn</button><button id="bsClose">Đóng</button></div>
+</dialog>
+<dialog id="aboutD" aria-labelledby="aboutHeading">
+  <h2 id="aboutHeading">Thông tin phần mềm</h2>
+  <div class="sl-about-brand">SenseLab</div>
+  <dl class="sl-about-details"><dt>Phiên bản</dt><dd id="aboutVersion"></dd></dl>
+  <div class="sl-about-actions"><button id="aboutClose" type="button">Đóng</button></div>
 </dialog>
 <dialog id="helpD">
 <h2>Hướng dẫn sử dụng</h2>
@@ -282,6 +297,7 @@ main{container-type:inline-size}
 const SENSORS={1:["Nhiệt độ","°C","#d9480f"],2:["pH","pH","#2b8a3e"],3:["Lực","N","#862e9c"],4:["Điện áp","V","#e8a900"],5:["Dòng điện","A","#c2255c"],6:["Ánh sáng","lux","#f08c00"],7:["Nhịp tim","BPM","#e03131"],8:["Khoảng cách","cm","#1971c2"]};
 const BLE_SERVICE="12345678-1234-5678-1234-56789abcdef0",BLE_CHAR="12345678-1234-5678-1234-56789abcdef1";
 const $=id=>document.getElementById(id);
+const APP_VERSION=document.querySelector('meta[name="application-version"]').content;
 const ch={},log=[];let activeId=null,running=false,runStart=0,acc=0,t0=null,view="graph",tool="pan",showDer=false;
 let x0=0,x1=10,follow=true,mouse=null,sel=null,pts=[],dirty=true,simOn=false,simT={},simTimer=null,serial=null,lastTbl=0;
 const MAXN=300000,clock=()=>running?performance.now()-runStart+acc:acc;
@@ -446,7 +462,7 @@ $("ovSave").onclick=()=>{const cs=Object.values(ch).filter(c=>c.t.length);
   const r={name:"Lần đo "+(++runN),vis:true,ch:{}};cs.forEach(c=>{r.ch[c.id]={name:c.name,unit:c.unit,color:c.color,t:c.t.slice(),y:c.y.slice()}});
   runs.push(r);pause();clearAll();$("ovD").close();info(`Đã lưu ${r.name} làm lớp phủ. Dữ liệu hiện tại đã xóa, bấm Bắt đầu để đo lần tiếp theo chồng lên lớp phủ.`)};
 $("bSave").onclick=()=>{if(!hasData()&&!runs.length)return info("Chưa có dữ liệu để lưu.");
-  const o={format:"senselab.dt",version:1,saved:new Date().toISOString(),settings:{rate:$("rate").value,dur:$("dur").value,durU:$("durU").value,trigger:tg},
+  const o={format:"senselab.dt",version:1,appVersion:APP_VERSION,saved:new Date().toISOString(),settings:{rate:$("rate").value,dur:$("dur").value,durU:$("durU").value,trigger:tg},
     channels:Object.values(ch).map(c=>({id:c.id,sid:c.sid??null,src:c.src||0,name:c.name,unit:c.unit,color:c.color,vis:c.vis,off:c.off||0,cal:c.cal||null,rng:c.rng||null,der:c.der||null,usim:c.usim||null,t:c.t,y:c.y})),
     sources:srcLab,srcN,dn,sn,runs,runN,activeId};
   const stamp=new Date().toISOString().slice(0,19).replace(/[:T]/g,"-");
@@ -483,6 +499,8 @@ $("bUndo").onclick=()=>{const s=undoS.pop();if(!s)return;pause();
   log.length=0;s.log.forEach(r=>log.push(r));acc=s.acc;for(const k in simT)delete simT[k];Object.assign(simT,s.simT);
   sel=null;pts=[];pins=[];follow=true;dirty=true;info("Đã hoàn tác.")};
 function fq(h){return h.toFixed(3)+" Hz"}
+$("aboutVersion").textContent="v"+APP_VERSION;
+$("bAbout").onclick=()=>$("aboutD").showModal();$("aboutClose").onclick=()=>$("aboutD").close();
 $("bHelp").onclick=()=>$("helpD").showModal();$("helpClose").onclick=()=>$("helpD").close();
 const BSEN={};let bn=300000,mic=null;
 const mot={ax:null,ay:null,az:null,rx:null,ry:null,rz:null,oa:null,ob:null,og:null,lux:null,got:false,on:false,lightOn:false};
@@ -1000,7 +1018,7 @@ $("rate").title="Tốc độ lấy mẫu";
 })();
 /* i18n */
 let lang="vi";try{lang=localStorage.getItem("sl_lang")==="en"?"en":"vi"}catch(e){}
-const EN=[["Đồng bộ tốc độ","Sync sampling rate"],["Đã lưu trên cảm biến.","Saved on sensor."],["Đang chờ cảm biến xác nhận…","Waiting for sensor confirmation…"],["Các cảm biến đang có tốc độ khác nhau. Chọn tốc độ chung để đồng bộ.","Sensors have different rates. Choose a common rate to sync."],["Tốc độ chưa được lưu trên cảm biến.","Rate has not been saved on the sensor."],["Các cảm biến không có tốc độ chung.","Sensors have no common sampling rate."],["Chưa xác nhận lưu tốc độ lấy mẫu. Kiểm tra kết nối cảm biến.","Saving the sampling rate was not confirmed. Check the sensor connection."],["Cài đặt đo","Measurement settings"],["Đóng thông báo","Dismiss notification"],["Ngắt kết nối","Disconnect"],["Đã ngắt kết nối","Disconnected"],["Đã ngắt kết nối cảm biến. Dữ liệu đã ghi được giữ nguyên.","Sensor disconnected. Recorded data is preserved."],["Mất kết nối BLE. Dữ liệu đã ghi được giữ nguyên.","BLE connection lost. Recorded data is preserved."],["Cổng USB này đã kết nối.","This USB port is already connected."],["Cảm biến BLE này đã kết nối hoặc đang kết nối.","This BLE sensor is already connected or connecting."],["Không thể ngắt kết nối: ","Could not disconnect: "],["Kết nối USB","Connect USB"],["Kết nối BLE","Connect BLE"],["USB: đã kết nối","USB: connected"],["đã kết nối","connected"],["Chạy dữ liệu giả lập","Run simulated data"],["Bắt đầu","Start"],["Tạm dừng","Pause"],["Xóa dữ liệu","Clear data"],["Xuất CSV","Export CSV"],["Lưu ảnh PNG","Save PNG image"],["Tốc độ lấy mẫu","Sampling rate"],
+const EN=[["Thông tin phần mềm","About software"],["Phiên bản","Version"],["Đồng bộ tốc độ","Sync sampling rate"],["Đã lưu trên cảm biến.","Saved on sensor."],["Đang chờ cảm biến xác nhận…","Waiting for sensor confirmation…"],["Các cảm biến đang có tốc độ khác nhau. Chọn tốc độ chung để đồng bộ.","Sensors have different rates. Choose a common rate to sync."],["Tốc độ chưa được lưu trên cảm biến.","Rate has not been saved on the sensor."],["Các cảm biến không có tốc độ chung.","Sensors have no common sampling rate."],["Chưa xác nhận lưu tốc độ lấy mẫu. Kiểm tra kết nối cảm biến.","Saving the sampling rate was not confirmed. Check the sensor connection."],["Cài đặt đo","Measurement settings"],["Đóng thông báo","Dismiss notification"],["Ngắt kết nối","Disconnect"],["Đã ngắt kết nối","Disconnected"],["Đã ngắt kết nối cảm biến. Dữ liệu đã ghi được giữ nguyên.","Sensor disconnected. Recorded data is preserved."],["Mất kết nối BLE. Dữ liệu đã ghi được giữ nguyên.","BLE connection lost. Recorded data is preserved."],["Cổng USB này đã kết nối.","This USB port is already connected."],["Cảm biến BLE này đã kết nối hoặc đang kết nối.","This BLE sensor is already connected or connecting."],["Không thể ngắt kết nối: ","Could not disconnect: "],["Kết nối USB","Connect USB"],["Kết nối BLE","Connect BLE"],["USB: đã kết nối","USB: connected"],["đã kết nối","connected"],["Chạy dữ liệu giả lập","Run simulated data"],["Bắt đầu","Start"],["Tạm dừng","Pause"],["Xóa dữ liệu","Clear data"],["Xuất CSV","Export CSV"],["Lưu ảnh PNG","Save PNG image"],["Tốc độ lấy mẫu","Sampling rate"],
 ["Chưa có cảm biến. Kết nối thiết bị hoặc bấm “Tạo cảm biến giả lập”.","No sensors yet. Connect a device or press “Create simulated sensor”."],["Chưa có cảm biến.","No sensors yet."],["Đồ thị","Graph"],["Bảng số liệu","Table"],["Đồng hồ số","Meters"],["Đồng hồ ","Meter "],
 ["Kéo / thu phóng","Pan / zoom"],["Đo 2 điểm (Δt, Δy)","Measure 2 points (Δt, Δy)"],["Chọn vùng (thống kê)","Select region (statistics)"],["Đạo hàm dy/dt","Derivative dy/dt"],["Hiện toàn bộ","Fit all"],["Làm mượt","Smoothing"],["Kiểu hiển thị","Display style"],["Tính toán đồ thị (cộng, trừ, nhân, chia, nghịch đảo)","Graph math (add, subtract, multiply, divide, reciprocal)"],["Tính toán đồ thị","Graph math"],
 ["Tắt","Off"],["Nhẹ","Light"],["Vừa","Medium"],["Mạnh","Strong"],["Đường và điểm","Line and points"],["Đường","Line"],["Điểm","Points"],
@@ -1035,7 +1053,7 @@ function trNode(n){
   trAttr(n);n.childNodes.forEach(trNode)}
 new MutationObserver(ms=>{if(lang!=="en")return;ms.forEach(m=>{if(m.type==="childList")m.addedNodes.forEach(trNode);else if(m.type==="characterData")trNode(m.target);else trAttr(m.target)})}).observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:AT});
 function setLang(l,init){lang=l;try{localStorage.setItem("sl_lang",l)}catch(e){}
-  document.documentElement.lang=l;document.title=l==="en"?"SenseLab – Lab data logger":"SenseLab – Thu thập dữ liệu thí nghiệm";$("bLang").textContent=l.toUpperCase();
+  document.documentElement.lang=l;document.title="SenseLab v"+APP_VERSION+(l==="en"?" – Lab data logger":" – Thu thập dữ liệu thí nghiệm");$("bLang").textContent=l.toUpperCase();
   if(l==="en")trNode(document.body);
   else{const w=document.createTreeWalker(document.body,NodeFilter.SHOW_ALL);let n;while(n=w.nextNode()){
     if(n.nodeType===3){if(otx.has(n)){if(n.nodeValue===trn(otx.get(n)))n.nodeValue=otx.get(n);otx.delete(n)}}
