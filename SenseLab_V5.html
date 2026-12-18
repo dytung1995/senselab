@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="application-version" content="5.3.0">
-<title>SenseLab v5.3.0 – Thu thập dữ liệu thí nghiệm</title>
+<meta name="application-version" content="5.4.0">
+<title>SenseLab v5.4.0 – Thu thập dữ liệu thí nghiệm</title>
 <style>
 :root{--bg:#f3f5f9;--panel:#fff;--ink:#14213d;--mut:#5d6b85;--line:#d9dfeb;--acc:#0b3d91;--acc2:#e8eefb;--grid:#e6eaf2;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1424;--panel:#161e33;--ink:#e6ebf7;--mut:#93a0bd;--line:#2a3550;--acc:#6ea0ff;--acc2:#1d2a4a;--grid:#232d47}}
@@ -175,6 +175,7 @@ main{container-type:inline-size}
 #offlineD .off-head{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 #offSource{flex:1;min-width:130px;min-height:44px}
 #offlineD button{min-height:44px}
+.archive-table-nav{display:flex;align-items:center;gap:8px;padding:8px;background:var(--panel);position:sticky;top:0;z-index:3;border-bottom:1px solid var(--line)}.archive-table-nav input{width:70px}.archive-table-nav span{margin-left:auto;color:var(--mut);font-size:12px}
 #offStatus{font-size:13px;color:var(--mut);margin:10px 0;overflow-wrap:anywhere;white-space:pre-line}
 #offRuns{display:grid;gap:8px;margin:12px 0}
 .off-run{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:9px;padding:10px}
@@ -335,7 +336,7 @@ function getCh(id){
   drawChips();return ch[id];
 }
 function push(id,t,v){
-  const c=getCh(id);c.raw=v;(c.rb||(c.rb=[])).push(v);if(c.rb.length>20)c.rb.shift();v=calib(c,v);c.cv=v;v-=c.off;c.last=v;
+  const c=getCh(id);if(c.archive)return;c.raw=v;(c.rb||(c.rb=[])).push(v);if(c.rb.length>20)c.rb.shift();v=calib(c,v);c.cv=v;v-=c.off;c.last=v;
   if(!running)return;
   if(armed){if(+id!==+tg.ch)return;const pv=prevV[id];prevV[id]=v;if(pv==null||!(tg.edge==="up"?pv<tg.level&&v>=tg.level:pv>tg.level&&v<=tg.level))return;armed=false;trigT=t;info("Trigger kích hoạt tại t = "+ft(t)+".")}
   t-=trigT;if(t<0)return;{const D=durMs();if(D>0&&t>D+1e-9)return}
@@ -372,7 +373,7 @@ function mkDerived(op,a,b,k){
   const name=op==="inv"?`1/${A.name}`:`${A.name} ${sym[op]} ${B?B.name:k}`;
   const unit=op==="inv"?(A.unit?"1/"+A.unit:""):op==="mul"?[A.unit,bu].filter(Boolean).join("·"):op==="div"?(A.unit&&bu?A.unit+"/"+bu:A.unit):A.unit;
   const id=++dn,color=["#0c8599","#5f3dc4","#a61e4d","#2f9e44","#e67700","#364fc7"][id%6];
-  const d=ch[id]={id,name,unit,color,t:[],y:[],vis:true,last:null,off:0,raw:null,der:{op,a:+a,b:b!=null?+b:null,k:b!=null?null:+k}};
+  const d=ch[id]={id,name,unit,color,t:[],y:[],vis:true,last:null,off:0,raw:null,archive:!!A.archive,der:{op,a:+a,b:b!=null?+b:null,k:b!=null?null:+k}};
   A.t.forEach((t,i)=>{let bv=d.der.k;if(B){bv=at(B,t);if(bv==null)return}const y=calc(op,A.y[i],bv);if(y!=null){d.t.push(t);d.y.push(y)}});
   d.last=d.y.length?d.y[d.y.length-1]:null;drawChips();dirty=true;return d}
 function rmCh(id){const kill=new Set([+id]);let more=true;
@@ -440,7 +441,7 @@ $("tOk").onclick=()=>{const c=ch[$("tCh").value],lv=parseFloat($("tLv").value);
   info(tg.on?`Đã bật trigger: ${c.name} ${tg.edge==="up"?"tăng lên":"giảm xuống"} qua mức ${tg.level} ${c.unit}. Bấm Bắt đầu để chờ trigger.`:"Đã tắt trigger.")};
 let manual=false,mstart=0;
 function takeSample(){
-  const cs=Object.values(ch).filter(c=>!c.der&&c.last!=null);
+  const cs=Object.values(ch).filter(c=>!c.der&&!c.archive&&c.last!=null);
   if(!cs.length)return info("Chưa có kênh nào để lấy mẫu. Hãy kết nối cảm biến hoặc tạo cảm biến giả lập trước.");
   const t=performance.now()-mstart;
   cs.forEach(c=>{c.t.push(t);c.y.push(c.last);log.push([t,c.id,c.last])});
@@ -469,8 +470,8 @@ function drawOv(pw,ph){
   runs.forEach(r=>{if(!r.vis)return;for(const id in r.ch){const o=r.ch[id],lc=ch[id];if(lc&&!lc.vis)continue;
     const[mn,mx]=ext(lc||{id:+id,t:[],y:[]}),py=v=>PAD.t+ph*(1-(v-mn)/(mx-mn));
     g.save();g.beginPath();g.rect(PAD.l,PAD.t,pw,ph);g.clip();g.globalAlpha=.55;g.strokeStyle=o.color;g.lineWidth=1.8;g.setLineDash([7,4]);g.beginPath();
-    const a=Math.max(0,lb(o.t,x0)-1),b=Math.min(o.t.length,lb(o.t,x1)+1),st=Math.max(1,((b-a)/(pw*2))|0);
-    for(let i=a;i<b;i+=st){const x=px(o.t[i]),y=py(o.y[i]);i===a?g.moveTo(x,y):g.lineTo(x,y)}g.stroke();g.restore()}});
+    const a=Math.max(0,lb(o.t,x0)-1),b=Math.min(o.t.length,lb(o.t,x1)+1);o.archive=true;
+    displayIndices(o,a,b,pw).forEach((i,k)=>{const x=px(o.t[i]),y=py(o.y[i]);k===0?g.moveTo(x,y):g.lineTo(x,y)});g.stroke();g.restore()}});
   let ly=PAD.t+36;runs.forEach(r=>{if(!r.vis)return;g.save();g.globalAlpha=.85;g.strokeStyle=css("--ink");g.lineWidth=1.8;g.setLineDash([7,4]);g.beginPath();g.moveTo(W-PAD.r-120,ly-4);g.lineTo(W-PAD.r-92,ly-4);g.stroke();g.setLineDash([]);g.fillStyle=css("--ink");g.textAlign="left";g.font="12px system-ui";g.fillText(L(r.name),W-PAD.r-86,ly);g.restore();ly+=16})}
 const ovm=t=>$("ovMsg").textContent=t;
 function renderOv(){const el=$("ovList");
@@ -482,19 +483,31 @@ $("ovClose").onclick=()=>$("ovD").close();
 $("ovSave").onclick=()=>{const cs=Object.values(ch).filter(c=>c.t.length);
   if(!cs.length)return ovm("Chưa có dữ liệu để lưu làm lớp phủ.");
   if(runs.length>=4)return ovm("Tối đa 4 lớp phủ. Hãy xóa bớt một lớp.");
-  const r={name:"Lần đo "+(++runN),vis:true,ch:{}};cs.forEach(c=>{r.ch[c.id]={name:c.name,unit:c.unit,color:c.color,t:c.t.slice(),y:c.y.slice()}});
+  const r={name:"Lần đo "+(++runN),vis:true,ch:{}};cs.forEach(c=>{r.ch[c.id]={name:c.name,unit:c.unit,color:c.color,archive:true,t:c.archive?c.t:c.t.slice(),y:c.archive?c.y:c.y.slice()}});
   runs.push(r);pause();clearAll();$("ovD").close();info(`Đã lưu ${r.name} làm lớp phủ. Dữ liệu hiện tại đã xóa, bấm Bắt đầu để đo lần tiếp theo chồng lên lớp phủ.`)};
-$("bSave").onclick=()=>{if(!hasData()&&!runs.length)return info("Chưa có dữ liệu để lưu.");
+async function measurementBlob(o){
+  const parts=[],chunk=16384;let ticks=0;
+  async function write(v){
+    if(ArrayBuffer.isView(v)||(Array.isArray(v)&&v.length>chunk&&typeof v[0]==="number")){
+      parts.push("[");for(let i=0;i<v.length;i+=chunk){if(i)parts.push(",");const a=ArrayBuffer.isView(v)?Array.from(v.subarray(i,i+chunk)):v.slice(i,i+chunk);parts.push(JSON.stringify(a).slice(1,-1));if(++ticks%8===0)await new Promise(r=>setTimeout(r,0))}parts.push("]");return;
+    }
+    if(Array.isArray(v)){parts.push("[");for(let i=0;i<v.length;i++){if(i)parts.push(",");await write(v[i])}parts.push("]");return}
+    if(v&&typeof v==="object"){parts.push("{");let first=true;for(const [k,val] of Object.entries(v)){if(val===undefined)continue;if(!first)parts.push(",");first=false;parts.push(JSON.stringify(k),":");await write(val)}parts.push("}");return}
+    parts.push(JSON.stringify(v)??"null");
+  }
+  await write(o);return new Blob(parts,{type:"application/json"});
+}
+$("bSave").onclick=async()=>{if(!hasData()&&!runs.length)return info("Chưa có dữ liệu để lưu.");pause();const button=$("bSave");button.disabled=true;try{
   const o={format:"senselab.dt",version:1,appVersion:APP_VERSION,saved:new Date().toISOString(),settings:{rate:$("rate").value,dur:$("dur").value,durU:$("durU").value,trigger:tg},
-    channels:Object.values(ch).map(c=>({id:c.id,sid:c.sid??null,src:c.src||0,name:c.name,unit:c.unit,color:c.color,vis:c.vis,off:c.off||0,cal:c.cal||null,rng:c.rng||null,der:c.der||null,usim:c.usim||null,t:c.t,y:c.y})),
+    channels:Object.values(ch).map(c=>({id:c.id,sid:c.sid??null,src:c.src||0,name:c.name,unit:c.unit,color:c.color,vis:c.vis,off:c.off||0,cal:c.cal||null,rng:c.rng||null,der:c.der||null,usim:c.usim||null,archive:!!c.archive,t:c.archive?c.t:c.t.slice(),y:c.archive?c.y:c.y.slice()})),
     sources:srcLab,srcN,dn,sn,runs,runN,activeId};
   const stamp=new Date().toISOString().slice(0,19).replace(/[:T]/g,"-");
-  dl("senselab-"+stamp+".dt",new Blob([JSON.stringify(o)],{type:"application/json"})).then(m=>info(m==="declined"?"Đã hủy lưu tệp.":m==="cap"?"Đã lưu kết quả đo. Tệp có đuôi .dt.json do nền tảng chỉ cho phép một số đuôi tệp; bạn có thể đổi tên thành .dt, và nút Mở nhận cả hai.":"Đã lưu kết quả đo vào tệp .dt."))};
+  const m=await dl("senselab-"+stamp+".dt",await measurementBlob(o));info(m==="declined"?"Đã hủy lưu tệp.":m==="cap"?"Đã lưu kết quả đo. Tệp có đuôi .dt.json do nền tảng chỉ cho phép một số đuôi tệp; bạn có thể đổi tên thành .dt, và nút Mở nhận cả hai.":"Đã lưu kết quả đo vào tệp .dt.");}catch(e){info("Không thể lưu kết quả đo: "+clean(e.message||String(e)))}finally{button.disabled=false}};
 function loadDT(txt,fname){
   const o=JSON.parse(txt);if(!o||o.format!=="senselab.dt"||!Array.isArray(o.channels))throw new Error("Tệp không đúng định dạng .dt của SenseLab.");
   pause();for(const k in ch)delete ch[k];for(const k in USIM)delete USIM[k];log.length=0;pins=[];simT={};armed=false;trigT=0;acc=0;
   let n=0;o.channels.forEach(c=>{if(!Array.isArray(c.t)||!Array.isArray(c.y)||c.t.length!==c.y.length)return;const last=c.y.length?c.y[c.y.length-1]:null;
-    ch[c.id]={id:c.id,sid:c.sid??null,src:c.src||0,name:String(c.name),unit:String(c.unit||""),color:c.color||"#1971c2",t:c.t,y:c.y,vis:c.vis!==false,last,off:c.off||0,raw:last,cv:last,cal:c.cal||null,rng:c.rng||undefined,der:c.der||undefined,usim:c.usim||undefined};
+    ch[c.id]={id:c.id,sid:c.sid??null,src:c.src||0,name:String(c.name),unit:String(c.unit||""),color:c.color||"#1971c2",t:c.archive?Float64Array.from(c.t):c.t,y:c.archive?Float32Array.from(c.y):c.y,archive:!!c.archive,vis:c.vis!==false,last,off:c.off||0,raw:last,cv:last,cal:c.cal||null,rng:c.rng||undefined,der:c.der||undefined,usim:c.usim||undefined};
     if(c.usim){try{USIM[c.id]={fn:compileExpr(c.usim),expr:c.usim}}catch(e){}}
     if(c.t.length)log.push([c.t[c.t.length-1],c.id,last]);n+=c.t.length});
   for(const k in srcLab)delete srcLab[k];Object.assign(srcLab,o.sources||{});srcN=o.srcN||Object.keys(srcLab).length;dn=o.dn||dn;sn=o.sn||sn;
@@ -676,6 +689,7 @@ function setGauge(c){const e=$("mv"+c.id);if(!e)return;const v=c.last;if(v!=null
   if(v!=null){if(v>rg[1])rg[1]=v>0?niceUp(v):0;if(v<rg[0])rg[0]=v<0?-niceUp(-v):0;if(rg[1]<=rg[0])rg[1]=rg[0]+1}
   const key=rg[0]+"|"+rg[1];if(c.gk!==key){c.gk=key;$("sc"+c.id).innerHTML=scaleSVG(rg[0],rg[1],c.unit)}
   const a=v==null?-60:Math.max(-66,Math.min(66,-60+120*(v-rg[0])/(rg[1]-rg[0])));$("nd"+c.id).style.transform=`rotate(${a}deg)`}
+let archiveTablePage=0,archiveTableKey="",archiveTableId=null;
 function updateLive(){
   {const ok=sel&&Math.abs(sel[1]-sel[0])>1e-9;$("bCrop").disabled=$("bCut").disabled=!ok;$("bUndo").disabled=!undoS.length}
   if($("calD").open&&calCh&&calCh.raw!=null)$("rlive").textContent=calCh.raw.toFixed(3);
@@ -685,10 +699,23 @@ function updateLive(){
     if(m.children.length!==Object.keys(ch).length){m.innerHTML=Object.values(ch).map(c=>{c.gk=null;return gaugeHTML(c)}).join("")}
     Object.values(ch).forEach(setGauge)}
   if(view==="table"&&performance.now()-lastTbl>250){lastTbl=performance.now();
-    const cs=Object.values(ch),base=ch[activeId]||cs[0];let rows="";
-    if(base){const n=base.t.length;for(let k=n-1;k>=Math.max(0,n-200);k--){const t=base.t[k];
-      rows+=`<tr><td>${k+1}</td><td>${(t/1000).toFixed(6)}</td>`+cs.map(c=>{const v=c===base?c.y[k]:(c.t.length?c.y[ni(c,t)]:null);return `<td style="color:${c.color}">${v==null?"–":v.toFixed(3)}</td>`}).join("")+"</tr>"}}
-    $("tbl").innerHTML=`<table><thead><tr><th>Số thứ tự</th><th>Thời gian (s)</th>${cs.map(c=>`<th style="color:${c.color}">${c.name} (${c.unit})</th>`).join("")}</tr></thead><tbody>${rows}</tbody></table>`}
+    const cs=Object.values(ch),base=ch[activeId]||cs[0];let rows="",toolbar="";
+    if(base){
+      const n=base.t.length,archive=base.archive&&n>0,pages=Math.max(1,Math.ceil(n/200));
+      if(archiveTableId!==base.id){archiveTableId=base.id;archiveTablePage=0;archiveTableKey=""}
+      archiveTablePage=Math.max(0,Math.min(pages-1,archiveTablePage));
+      if(archive){const key=[base.id,n,archiveTablePage,cs.map(c=>c.id+":"+c.t.length+":"+c.name).join("|")].join(";");
+        if(archiveTableKey===key&&$("tbl").firstChild)return;archiveTableKey=key;
+        toolbar='<div class="archive-table-nav"><button id="tblPrev" '+(archiveTablePage===0?"disabled":"")+'>‹</button><label>'+L("Trang")+' <input id="tblPage" type="number" min="1" max="'+pages+'" value="'+(archiveTablePage+1)+'"> / '+pages.toLocaleString()+'</label><button id="tblNext" '+(archiveTablePage>=pages-1?"disabled":"")+'>›</button><span>'+n.toLocaleString()+' '+L("mẫu")+'</span></div>';
+      }else archiveTableKey="";
+      const top=archive?Math.min(n,(archiveTablePage+1)*200):n,bottom=archive?archiveTablePage*200:Math.max(0,n-200);
+      for(let k=archive?bottom:top-1;archive?k<top:k>=bottom;archive?k++:k--){
+        const t=base.t[k];rows+=`<tr><td>${k+1}</td><td>${(t/1000).toFixed(6)}</td>`+cs.map(c=>{const v=c===base?c.y[k]:(c.t.length?c.y[ni(c,t)]:null);return `<td style="color:${c.color}">${v==null?"–":v.toFixed(3)}</td>`}).join("")+"</tr>";
+      }
+    }
+    $("tbl").innerHTML=toolbar+`<table><thead><tr><th>Số thứ tự</th><th>Thời gian (s)</th>${cs.map(c=>`<th style="color:${c.color}">${c.name} (${c.unit})</th>`).join("")}</tr></thead><tbody>${rows}</tbody></table>`;
+    if(toolbar){const set=p=>{archiveTablePage=p;archiveTableKey="";lastTbl=0;updateLive();$("tbl").scrollTop=0};$("tblPrev").onclick=()=>set(archiveTablePage-1);$("tblNext").onclick=()=>set(archiveTablePage+1);$("tblPage").onchange=e=>set(Math.max(0,(Math.floor(+e.target.value)||1)-1))}
+  }
 }
 
 /* ---------- parser ---------- */
@@ -713,12 +740,28 @@ async function disconnectSource(src){
   catch(e){if(sourceLinks.get(src)===link)link.closing=false;info("Không thể ngắt kết nối: "+clean(e.message||String(e)))}
   finally{drawChips()}
 }
+let crcTable=null;
+function fastCrc(bytes){
+  if(!crcTable){crcTable=new Uint32Array(256);for(let i=0;i<256;i++){let c=i;for(let j=0;j<8;j++)c=(c>>>1)^((c&1)?0xedb88320:0);crcTable[i]=c}}
+  let c=0xffffffff;for(let i=0;i<bytes.length;i++)c=(c>>>8)^crcTable[(c^bytes[i])&255];
+  return (c^0xffffffff)>>>0;
+}
 function feed(data,src){cur=src||0;buf=bufs[cur]||new Uint8Array(0);feed0(data);bufs[cur]=buf}
 function feed0(data){
   const n=new Uint8Array(buf.length+data.length);n.set(buf);n.set(data,buf.length);buf=n;
   while(buf.length){
     if(buf[0]===0xAA){
       if(buf.length===1)break;
+      if(buf[1]===0x56){
+        if(buf.length<20)break;
+        const d=new DataView(buf.buffer,buf.byteOffset,buf.length),count=d.getUint16(16,true);
+        if(buf[2]!==1||buf[3]>=6||!count||count>512||buf[18]||buf[19]){buf=buf.slice(1);continue}
+        const end=20+count*8,len=end+4;if(buf.length<len)break;
+        const frame=buf.subarray(0,end),slot=buf[3],seq=d.getUint32(4,true),offset=d.getUint32(8,true),total=d.getUint32(12,true);
+        if(fastCrc(frame)===d.getUint32(end,true))handleOfflineReply({logbin:{slot,seq,offset,total,n:count,data:buf.slice(20,end)}},cur);
+        else {const w=offWait.get(cur);if(w&&w.match({logbin:{slot,seq,offset,total,n:count}}))w.reject(new Error("CRC"))}
+        buf=buf.slice(len);continue;
+      }
       if(buf[1]===0x55){
         if(buf.length<12)break;
         let x=0;for(let i=0;i<11;i++)x^=buf[i];
@@ -882,7 +925,7 @@ function renderOfflineList(data,src){
     const name=document.createElement("strong");name.textContent=L("Thí nghiệm")+" #"+r.seq;
     const meta=document.createElement("span");meta.textContent=r.rate+" Hz · "+r.n.toLocaleString()+" "+L("mẫu")+" · "+ft(Number(r.last)||0);
     const mode=document.createElement("span");mode.textContent=offlineModeLabel(r);if(r.mode==="SIM")mode.className="off-run-sim";
-    details.append(name,mode,meta);const b=document.createElement("button");b.type="button";b.textContent=L("Xem lại");b.onclick=()=>openOfflineRun(src,r);row.append(details,b);$("offRuns").appendChild(row);
+    details.append(name,mode,meta);const b=document.createElement("button");b.type="button";b.textContent=L("Xem lại");b.onclick=()=>openOfflineRun(src,r,data.fast===1);row.append(details,b);$("offRuns").appendChild(row);
   }
 }
 async function listOffline(init=false){
@@ -909,30 +952,50 @@ function importOfflineRun(src,r,t,y){
   const archive=newSource(offlineRunName(r)),id=archive*1000+(srcCaps[src]?.sensorId||4);
   const c=getCh(id);c.t=t;c.y=y;c.last=y[y.length-1];c.raw=null;c.cv=null;
   for(const d of Object.values(ch))d.vis=d===c;
-  for(let i=0;i<t.length;i++)log.push([t[i],id,y[i]]);
+  // Dữ liệu lưu trữ là typed arrays duy nhất, không nhân bản từng mẫu vào log trực tuyến.
   c.archive=true;activeId=id;follow=false;x0=0;x1=Math.max(10,t[t.length-1]*1.02);dirty=true;drawChips();
   $("meters").replaceChildren();
   document.querySelector('.vw[data-v="graph"]')?.click();
   // View handler changes follow; keep the imported run framed.
   follow=false;x0=0;x1=Math.max(10,t[t.length-1]*1.02);
 }
-async function openOfflineRun(src,r){
+async function openOfflineRun(src,r,fast=false){
   if(offBusy)return;
-  const job=++offJob;offBusy=true;$("offRefresh").disabled=true;
-  $("offRuns").querySelectorAll("button").forEach(b=>b.disabled=true);
-  $("offProgress").hidden=false;$("offProgress").max=r.n;$("offProgress").value=0;
-  const t=[],y=[];offStatus("Đang tải thí nghiệm…");
+  const job=++offJob;offBusy=true;$( "offRefresh").disabled=true;
+  $( "offRuns").querySelectorAll("button").forEach(b=>b.disabled=true);
+  $( "offProgress").hidden=false;$( "offProgress").max=r.n;$( "offProgress").value=0;
+  let t,y,offset=0,lastUI=0;const begin=performance.now();
+  offStatus("Đang tải thí nghiệm…");
   try{
-    while(t.length<r.n){
+    t=new Uint32Array(r.n);y=new Float32Array(r.n);
+    while(offset<r.n){
       if(job!==offJob)throw new Error("cancelled");
-      const offset=t.length;let points=null;
-      for(let attempt=0;attempt<3&&!points;attempt++){
-        try{const msg=await requestOffline(src,"LOG:READ:"+r.slot+":"+r.seq+":"+offset,o=>o.logchunk?.slot===r.slot&&o.logchunk?.seq===r.seq&&o.logchunk?.offset===offset);points=decodeOfflineChunk(msg.logchunk,r,offset)}
-        catch(e){if(job!==offJob||attempt===2)throw e}
+      let loaded=0;
+      for(let attempt=0;attempt<3&&!loaded;attempt++){
+        try{
+          const key=fast?"logbin":"logchunk",command=fast?"LOG:FAST:":"LOG:READ:";
+          const msg=await requestOffline(src,command+r.slot+":"+r.seq+":"+offset,o=>o[key]?.slot===r.slot&&o[key]?.seq===r.seq&&o[key]?.offset===offset,fast?8000:4000);
+          if(job!==offJob)throw new Error("cancelled");
+          if(fast){
+            const c=msg.logbin;
+            if(c.total!==r.n||!Number.isInteger(c.n)||c.n<1||c.n>512||offset+c.n>r.n||c.data.length!==c.n*8)throw new Error("invalid chunk");
+            const dv=new DataView(c.data.buffer,c.data.byteOffset,c.data.byteLength);
+            for(let j=0;j<c.n;j++){const tm=dv.getUint32(j*8,true),v=dv.getFloat32(j*8+4,true);if(!Number.isFinite(v)||(offset+j&&tm<t[offset+j-1]))throw new Error("invalid sample");t[offset+j]=tm;y[offset+j]=v}
+            loaded=c.n;
+          }else{
+            const points=decodeOfflineChunk(msg.logchunk,r,offset);
+            for(let j=0;j<points.length;j++){const [tm,v]=points[j];if(offset+j&&tm<t[offset+j-1])throw new Error("invalid timestamp");t[offset+j]=tm;y[offset+j]=v}
+            loaded=points.length;
+          }
+        }catch(e){if(job!==offJob||attempt===2)throw e;bufs[src]=new Uint8Array(0);if(fast&&attempt===1)fast=false}
       }
-      if(job!==offJob)throw new Error("cancelled");
-      for(const p of points){if(t.length&&p[0]<t[t.length-1])throw new Error("invalid timestamp");t.push(p[0]);y.push(p[1])}
-      $("offProgress").value=t.length;offStatus(L("Đã tải")+" "+t.length.toLocaleString()+"/"+r.n.toLocaleString()+" "+L("mẫu"));
+      offset+=loaded;
+      const now=performance.now();
+      if(now-lastUI>=150||offset===r.n){
+        lastUI=now;const speed=offset/Math.max(.1,(now-begin)/1000);
+        $("offProgress").value=offset;offStatus(L("Đã tải")+" "+offset.toLocaleString()+"/"+r.n.toLocaleString()+" "+L("mẫu")+" · "+Math.round(speed).toLocaleString()+" "+L("mẫu/giây")+(fast?" · "+L("Tải nhanh"):""));
+        await new Promise(resolve=>setTimeout(resolve,0));
+      }
     }
     if(job===offJob){importOfflineRun(src,r,t,y);$("offlineD").close();info(L("Đã mở ")+offlineRunName(r)+" · "+r.n+" "+L("mẫu"))}
   }catch(e){if(job===offJob)offStatus("Tải dữ liệu chưa hoàn tất. Hãy thử lại.")}
@@ -1044,11 +1107,17 @@ $("smooth").onchange=e=>{smK=+e.target.value;dirty=true;info(smK?`Đang làm mư
 function dl(name,blob){return(async()=>{try{const d=window.claude&&await claude.use("downloads");
     if(d){await d.save({filename:/\.dt$/.test(name)?name+".json":name,data:blob});return "cap"}}catch(e){if(e&&e.code==="declined")return "declined"}
   const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);return "direct"})()}
-$("bCsv").onclick=()=>{if(!log.length)return info("Chưa có dữ liệu để xuất.");
-  const cs=Object.values(ch),base=ch[activeId]||cs[0],q=s=>'"'+String(s).replace(/"/g,'""')+'"';
-  const rows=[[q(L("Số thứ tự")),q(L("Thời gian (s)")),...cs.map(c=>q(L(c.name)+" ("+c.unit+")"))].join(",")];
-  for(let k=0;k<base.t.length;k++){const t=base.t[k];rows.push([k+1,(t/1000).toFixed(6),...cs.map(c=>{const v=c===base?c.y[k]:(c.t.length?c.y[ni(c,t)]:null);return v==null?"":v})].join(","))}
-  dl("senselab.csv",new Blob(["\ufeff"+rows.join("\n")],{type:"text/csv"}))};
+$("bCsv").onclick=async()=>{if(!hasData())return info("Chưa có dữ liệu để xuất.");
+  pause();const button=$("bCsv");button.disabled=true;
+  try{
+  const cs=Object.values(ch).map(c=>({...c,t:c.archive?c.t:c.t.slice(),y:c.archive?c.y:c.y.slice()})),base=cs.find(c=>+c.id===+activeId&&c.t.length)||cs.find(c=>c.t.length),q=s=>'"'+String(s).replace(/"/g,'""')+'"';
+  const pieces=["\ufeff"+[q(L("Số thứ tự")),q(L("Thời gian (s)")),...cs.map(c=>q(L(c.name)+" ("+c.unit+")"))].join(",")+"\n"];let rows=[];
+  for(let k=0;k<base.t.length;k++){const t=base.t[k];rows.push([k+1,(t/1000).toFixed(6),...cs.map(c=>{const v=c===base?c.y[k]:(c.t.length?c.y[ni(c,t)]:null);return v==null?"":v})].join(","));
+    if(rows.length>=8192){pieces.push(rows.join("\n")+"\n");rows=[];await new Promise(r=>setTimeout(r,0))}
+  }
+  if(rows.length)pieces.push(rows.join("\n")+"\n");
+  await dl("senselab.csv",new Blob(pieces,{type:"text/csv"}));
+  }catch(e){info("Không thể xuất CSV: "+clean(e.message||String(e)))}finally{button.disabled=false}};
 $("bPng").onclick=()=>{if(view!=="graph")return info("Chuyển sang chế độ Đồ thị để lưu ảnh.");$("cv").toBlob(b=>dl("senselab.png",b))};
 
 /* ---------- đồ thị ---------- */
@@ -1057,11 +1126,69 @@ function resize(){const r=cv.getBoundingClientRect(),d=devicePixelRatio||1;W=r.w
 new ResizeObserver(resize).observe($("stage"));
 const px=t=>PAD.l+(t-x0)/(x1-x0)*(W-PAD.l-PAD.r),tx=p=>x0+(p-PAD.l)/(W-PAD.l-PAD.r)*(x1-x0);
 let smK=0;
-function ys(c,i){if(!smK)return c.y[i];const a=Math.max(0,i-smK),b=Math.min(c.y.length-1,i+smK);let s=0;for(let j=a;j<=b;j++)s+=c.y[j];return s/(b-a+1)}
+function ys(c,i){if(!smK)return c.y[i];const cached=plotIndex(c,smK);if(cached)return cached.values[i];const a=Math.max(0,i-smK),b=Math.min(c.y.length-1,i+smK);let s=0;for(let j=a;j<=b;j++)s+=c.y[j];return s/(b-a+1)}
 function lb(a,x){let lo=0,hi=a.length;while(lo<hi){const m=lo+hi>>1;a[m]<x?lo=m+1:hi=m}return lo}
-function ext(c){let mn=1e18,mx=-1e18;const i0=Math.max(0,lb(c.t,x0)-1),i1=Math.min(c.t.length,lb(c.t,x1)+1);runs.forEach(r=>{const o=r.vis&&r.ch[c.id];if(o){const a=Math.max(0,lb(o.t,x0)-1),b=Math.min(o.t.length,lb(o.t,x1)+1),s=Math.max(1,(b-a)/4000|0);for(let i=a;i<b;i+=s){const v=o.y[i];if(v<mn)mn=v;if(v>mx)mx=v}}});
-  const st=Math.max(1,(i1-i0)/4000|0);for(let i=i0;i<i1;i+=st){const v=c.y[i];if(v<mn)mn=v;if(v>mx)mx=v}
-  if(mn>mx){mn=0;mx=1}if(mx-mn<1e-9){mn-=1;mx+=1}const p=(mx-mn)*.08;return[mn-p,mx+p]}
+// Immutable archive: a segment tree over blocks of 32 points; use exact min/max per displayed bin.
+const plotCaches=new WeakMap(),PLOT_BLOCK=32;
+function buildPlotIndex(values){
+  let size=1;while(size<Math.ceil(values.length/PLOT_BLOCK))size*=2;
+  const lo=new Int32Array(size*2),hi=new Int32Array(size*2);lo.fill(-1);hi.fill(-1);
+  const low=(a,b)=>a<0?b:b<0?a:values[a]<=values[b]?a:b,high=(a,b)=>a<0?b:b<0?a:values[a]>=values[b]?a:b;
+  for(let i=0;i<values.length;i++){const k=size+Math.floor(i/PLOT_BLOCK);lo[k]=low(lo[k],i);hi[k]=high(hi[k],i)}
+  for(let k=size-1;k>0;k--){lo[k]=low(lo[k*2],lo[k*2+1]);hi[k]=high(hi[k*2],hi[k*2+1])}
+  return {values,size,lo,hi,low,high};
+}
+function plotIndex(c,k=0){
+  if(!c.archive||c.y.length<4096)return null;
+  let cache=plotCaches.get(c.y);if(!cache){cache={};plotCaches.set(c.y,cache)}
+  if(!k){return cache.raw||(cache.raw=buildPlotIndex(c.y))}
+  if(cache.smooth?.k===k)return cache.smooth.index;
+  const a=c.y,n=a.length,v=new Float64Array(n);let sum=0,l=0,r=0;
+  for(let i=0;i<n;i++){
+    const left=Math.max(0,i-k),right=Math.min(n,i+k+1);
+    while(r<right)sum+=a[r++];while(l<left)sum-=a[l++];v[i]=sum/(right-left);
+  }
+  const index=buildPlotIndex(v);cache.smooth={k,index};return index;
+}
+function queryPlot(index,a,b){
+  let mn=-1,mx=-1;const {size,lo,hi,low,high}=index;
+  while(a<b&&a%PLOT_BLOCK){mn=low(mn,a);mx=high(mx,a);a++}
+  while(b>a&&b%PLOT_BLOCK){--b;mn=low(mn,b);mx=high(mx,b)}
+  let l=size+(a/PLOT_BLOCK),r=size+(b/PLOT_BLOCK);
+  while(l<r){if(l%2){mn=low(mn,lo[l]);mx=high(mx,hi[l]);l++}if(r%2){--r;mn=low(mn,lo[r]);mx=high(mx,hi[r])}l=Math.floor(l/2);r=Math.floor(r/2)}
+  return [mn,mx];
+}
+function extremaIndices(c,a,b,k=0){
+  if(b<=a)return [-1,-1];const idx=plotIndex(c,k);
+  if(idx)return queryPlot(idx,a,b);
+  let mn=a,mx=a,lv=k?ys(c,a):c.y[a],hv=lv;
+  // Live channels retain bounded drawing work; archived small channels scan every sample.
+  const step=c.archive?1:Math.max(1,Math.floor((b-a)/4000));
+  for(let i=a+step;i<b;i+=step){const v=k?ys(c,i):c.y[i];if(v<lv){mn=i;lv=v}if(v>hv){mx=i;hv=v}}
+  return [mn,mx];
+}
+function displayIndices(c,a,b,width,k=0){
+  const bins=Math.max(1,Math.ceil(width));if(b<=a)return [];
+  if(!c.archive){const out=[],st=Math.max(1,Math.floor((b-a)/(bins*2)));for(let i=a;i<b;i+=st)out.push(i);return out}
+  if(b-a<=bins*2)return Array.from({length:b-a},(_,i)=>a+i);
+  const out=[];
+  for(let j=0;j<bins;j++){
+    const l=a+Math.floor((b-a)*j/bins),r=a+Math.floor((b-a)*(j+1)/bins);
+    const [mn,mx]=extremaIndices(c,l,r,k);
+    // Include first, last and extrema in chronological order; preserve short spikes.
+    const points=[l,mn,mx,r-1].sort((x,y)=>x-y);
+    for(const i of points)if(i>=l&&i<r&&out[out.length-1]!==i)out.push(i);
+  }
+  return out;
+}
+function ext(c){
+  let mn=Infinity,mx=-Infinity;
+  const take=(o,k)=>{const a=Math.max(0,lb(o.t,x0)-1),b=Math.min(o.t.length,lb(o.t,x1)+1),q=extremaIndices(o,a,b,k);
+    if(q[0]>=0){const lo=k?ys(o,q[0]):o.y[q[0]],hi=k?ys(o,q[1]):o.y[q[1]];mn=Math.min(mn,lo);mx=Math.max(mx,hi)}};
+  take(c,smK);
+  runs.forEach(r=>{const o=r.vis&&r.ch[c.id];if(o){o.archive=true;take(o,0)}});
+  if(mn>mx){mn=0;mx=1}if(mx-mn<1e-9){mn-=1;mx+=1}const p=(mx-mn)*.08;return[mn-p,mx+p];
+}
 function deriv(c,i0,i1){const k=Math.max(2,((i1-i0)/300)|0),out=[];
   for(let i=i0+k;i<i1-k;i+=Math.max(1,k>>1)){const dt=(c.t[i+k]-c.t[i-k])/1000;if(dt>0)out.push([c.t[i],(ys(c,i+k)-ys(c,i-k))/dt])}return out}
 function nice(a,b,n){const r=(b-a)/n,p=Math.pow(10,Math.floor(Math.log10(r))),f=r/p,s=(f<1.5?1:f<3?2:f<7?5:10)*p,o=[];for(let v=Math.ceil(a/s)*s;v<=b;v+=s)o.push(v);return o}
@@ -1078,9 +1205,11 @@ function draw(){
   Object.values(ch).forEach(c=>{if(!c.vis||!c.t.length)return;const[mn,mx]=ext(c);sc[c.id]=[mn,mx];
     const py=v=>PAD.t+ph*(1-(v-mn)/(mx-mn));
     g.save();g.beginPath();g.rect(PAD.l,PAD.t,pw,ph);g.clip();g.strokeStyle=c.color;g.lineWidth=c.id===activeId?2.2:1.4;g.beginPath();
-    const i0=Math.max(0,lb(c.t,x0)-1),i1=Math.min(c.t.length,lb(c.t,x1)+1),st=Math.max(1,((i1-i0)/(pw*2))|0);
-    if(dm!=="point"){for(let i=i0;i<i1;i+=st){const x=px(c.t[i]),y=py(ys(c,i));i===i0?g.moveTo(x,y):g.lineTo(x,y)}g.stroke()}
-    if(dm!=="line"){g.fillStyle=c.color;const rr=c.id===activeId?3.2:2.6,st2=Math.max(1,((i1-i0)/(pw/2))|0);for(let i=i0;i<i1;i+=st2){g.beginPath();g.arc(px(c.t[i]),py(ys(c,i)),rr,0,6.3);g.fill()}}
+    const i0=Math.max(0,lb(c.t,x0)-1),i1=Math.min(c.t.length,lb(c.t,x1)+1);
+    const indices=displayIndices(c,i0,i1,pw,smK);
+    if(dm!=="point"){indices.forEach((i,k)=>{const x=px(c.t[i]),y=py(ys(c,i));k===0?g.moveTo(x,y):g.lineTo(x,y)});g.stroke()}
+    if(dm!=="line"){g.fillStyle=c.color;const rr=c.id===activeId?3.2:2.6,sparse=i1-i0>pw*2,points=sparse?(dm==="point"?displayIndices(c,i0,i1,pw/4,smK):[]):indices;
+      for(const i of points){g.beginPath();g.arc(px(c.t[i]),py(ys(c,i)),rr,0,6.3);g.fill()}}
     if(showDer&&c.id===activeId){const d=deriv(c,i0,i1);if(d.length>2){let a=1e18,b=-1e18;d.forEach(p=>{a=Math.min(a,p[1]);b=Math.max(b,p[1])});if(b-a<1e-9)b=a+1;
       g.strokeStyle=css("--ink");g.setLineDash([5,4]);g.lineWidth=1.5;g.beginPath();d.forEach((p,i)=>{const y=PAD.t+ph*(1-(p[1]-a)/(b-a)*.9-.05);i?g.lineTo(px(p[0]),y):g.moveTo(px(p[0]),y)});g.stroke();g.setLineDash([]);
       let m=d[0];d.forEach(p=>{if(Math.abs(p[1])>Math.abs(m[1]))m=p});const j=lb(c.t,m[0]);
@@ -1117,10 +1246,14 @@ function draw(){
     g.fillStyle=css("--ink");g.textAlign="left";g.fillText(txt,PAD.l+14,PAD.t+21)}
 }
 function ni(c,t){const n=c.t.length,i=lb(c.t,t);if(i<=0)return 0;if(i>=n)return n-1;return t-c.t[i-1]<=c.t[i]-t?i-1:i}
+function* candidateIndices(c,a,b,t){
+  if(c.archive&&b-a>4096){yield* displayIndices(c,a,b,96,smK);yield ni(c,t)}
+  else for(let i=a;i<b;i++)yield i;
+}
 function snap(x,y){const ph=H-PAD.t-PAD.b,lim=45;let best=null,bd=lim;
   Object.values(ch).forEach(c=>{const s=lastSc[c.id];if(!c.vis||!c.t.length||!s)return;
     const i0=Math.max(0,lb(c.t,tx(x-lim))-1),i1=Math.min(c.t.length,lb(c.t,tx(x+lim))+1);
-    for(let i=i0;i<i1;i++){const d=Math.hypot(px(c.t[i])-x,PAD.t+ph*(1-(ys(c,i)-s[0])/(s[1]-s[0]))-y);if(d<bd){bd=d;best={id:c.id,t:c.t[i],y:c.y[i],i}}}});
+    for(const i of candidateIndices(c,i0,i1,tx(x))){const d=Math.hypot(px(c.t[i])-x,PAD.t+ph*(1-(ys(c,i)-s[0])/(s[1]-s[0]))-y);if(d<bd){bd=d;best={id:c.id,t:c.t[i],y:c.y[i],i}}}});
   if(best)return best;const c=ch[activeId];if(!c||!c.t.length)return null;const i=ni(c,tx(x));return{t:c.t[i],y:c.y[i],i,id:c.id}}
 function stats(ta,tb){const c=ch[activeId];if(!c)return;const i0=lb(c.t,Math.min(ta,tb)),i1=Math.min(c.t.length-1,lb(c.t,Math.max(ta,tb)));if(i1-i0<1)return;
   let mn=1e18,mx=-1e18,s=0,ar=0;for(let i=i0;i<=i1;i++){const v=c.y[i];mn=Math.min(mn,v);mx=Math.max(mx,v);s+=v;if(i>i0)ar+=(v+c.y[i-1])/2*(c.t[i]-c.t[i-1])/1000}
@@ -1157,7 +1290,7 @@ function addPin(x,y){
   if(x<PAD.l||x>W-PAD.r)return;const ph=H-PAD.t-PAD.b;let best=null,bd=30;
   Object.values(ch).forEach(c=>{const s=lastSc[c.id];if(!c.vis||!c.t.length||!s)return;
     const i0=Math.max(0,lb(c.t,tx(x-32))-1),i1=Math.min(c.t.length,lb(c.t,tx(x+32))+1),st=1;
-    for(let i=i0;i<i1;i+=st){const d=Math.hypot(px(c.t[i])-x,PAD.t+ph*(1-(ys(c,i)-s[0])/(s[1]-s[0]))-y);if(d<bd){bd=d;best={id:c.id,t:c.t[i],y:c.y[i]}}}});
+    for(const i of candidateIndices(c,i0,i1,tx(x))){const d=Math.hypot(px(c.t[i])-x,PAD.t+ph*(1-(ys(c,i)-s[0])/(s[1]-s[0]))-y);if(d<bd){bd=d;best={id:c.id,t:c.t[i],y:c.y[i]}}}});
   if(!best){info("Chạm hoặc nhấp gần một điểm trên đường để xem thời gian và giá trị.");return}
   const k=pins.findIndex(p=>p.id===best.id&&p.t===best.t);
   if(k>=0){pins.splice(k,1);info("Đã bỏ chọn điểm.")}
@@ -1174,8 +1307,8 @@ cv.addEventListener("pointermove",e=>{const r=cv.getBoundingClientRect();mouse={
   if(ptr.has(e.pointerId))ptr.get(e.pointerId).x=e.clientX;
   if(pinch&&ptr.size>=2){const[p,q]=[...ptr.values()],d=Math.max(30,Math.abs(p.x-q.x)),cx=(p.x+q.x)/2-r.left,len=Math.max(50,(pinch.b-pinch.a)*pinch.d/d);x0=pinch.tc-(cx-PAD.l)/(W-PAD.l-PAD.r)*len;x1=x0+len;dirty=true;return}
   if(drag&&tool==="pan"&&drag.a!==undefined){if(tap&&(Math.abs(e.clientX-drag.x)>6||Math.abs(mouse.y-tap.y)>6))tap=null;if(tap){dirty=true;return}follow=false;const dt=-(e.clientX-drag.x)/(W-PAD.l-PAD.r)*(drag.b-drag.a);x0=drag.a+dt;x1=drag.b+dt}
-  if(drag&&tool==="region"){sel[1]=tx(mouse.x);stats(sel[0],sel[1])}dirty=true});
-const up=e=>{const was=pinch;ptr.delete(e.pointerId);if(ptr.size<2)pinch=null;drag=null;if(e.type==="pointerup"&&tap&&!was&&tool==="pan")addPin(tap.x,tap.y);tap=null};cv.addEventListener("pointerup",up);cv.addEventListener("pointercancel",up);cv.addEventListener("pointerleave",()=>{mouse=null;dirty=true});
+  if(drag&&tool==="region"){sel[1]=tx(mouse.x)}dirty=true});
+const up=e=>{const was=pinch;ptr.delete(e.pointerId);if(ptr.size<2)pinch=null;if(drag&&tool==="region"&&sel&&e.type==="pointerup")stats(sel[0],sel[1]);drag=null;if(e.type==="pointerup"&&tap&&!was&&tool==="pan")addPin(tap.x,tap.y);tap=null};cv.addEventListener("pointerup",up);cv.addEventListener("pointercancel",up);cv.addEventListener("pointerleave",()=>{mouse=null;dirty=true});
 cv.addEventListener("wheel",e=>{e.preventDefault();follow=false;const r=cv.getBoundingClientRect(),t=tx(e.clientX-r.left),k=e.deltaY<0?.8:1.25;x0=t-(t-x0)*k;x1=t+(x1-t)*k;dirty=true},{passive:false});
 (function loop(){if(dirty||running)draw();updateLive();requestAnimationFrame(loop)})();
 /* icon */
@@ -1191,7 +1324,7 @@ $("rate").title="Tốc độ lấy mẫu";
 })();
 /* i18n */
 let lang="vi";try{lang=localStorage.getItem("sl_lang")==="en"?"en":"vi"}catch(e){}
-const EN=[["(khi bộ nhớ trống)","(when storage is empty)"],["Bộ nhớ trống","Free storage"],["mẫu theo dung lượng còn trống","samples based on free space"],["Khi đủ 5 lần hoặc thiếu chỗ, lần đo cũ nhất sẽ tự bị xóa.","When 5 runs are saved or space is low, the oldest run is automatically deleted."],["giờ","h"],["phút","min"],["Giả lập","Simulated"],["Đo thực tế","Real measurement"],["Chưa xác định nguồn đo","Unknown measurement source"],["Thí nghiệm lưu trên cảm biến","Experiments stored on sensor"],["Thí nghiệm đã lưu","Saved experiment"],["Thí nghiệm","Experiment"],["Làm mới","Refresh"],["Khởi tạo bộ nhớ","Initialize storage"],["Xem lại","Open"],["mẫu/lần.","samples/run."],["thí nghiệm","experiments"],["Đã tải","Downloaded"],["Thời gian đo đã lưu.","Duration saved."],["Chưa đồng bộ thời gian đo.","Duration not synced."],["Đang tải thí nghiệm…","Downloading experiment…"],["Đang đọc bộ nhớ cảm biến…","Reading sensor storage…"],["Khởi tạo sẽ định dạng phân vùng LittleFS chưa truy cập được. Dữ liệu trên phân vùng này có thể bị xóa. Tiếp tục?","Initialize the inaccessible LittleFS partition? Existing data on this partition may be erased."],["Thông tin phần mềm","About software"],["Phiên bản","Version"],["Đồng bộ tốc độ","Sync sampling rate"],["Đã lưu trên cảm biến.","Saved on sensor."],["Đang chờ cảm biến xác nhận…","Waiting for sensor confirmation…"],["Các cảm biến đang có tốc độ khác nhau. Chọn tốc độ chung để đồng bộ.","Sensors have different rates. Choose a common rate to sync."],["Tốc độ chưa được lưu trên cảm biến.","Rate has not been saved on the sensor."],["Các cảm biến không có tốc độ chung.","Sensors have no common sampling rate."],["Chưa xác nhận lưu tốc độ lấy mẫu. Kiểm tra kết nối cảm biến.","Saving the sampling rate was not confirmed. Check the sensor connection."],["Cài đặt đo","Measurement settings"],["Đóng thông báo","Dismiss notification"],["Ngắt kết nối","Disconnect"],["Đã ngắt kết nối","Disconnected"],["Đã ngắt kết nối cảm biến. Dữ liệu đã ghi được giữ nguyên.","Sensor disconnected. Recorded data is preserved."],["Mất kết nối BLE. Dữ liệu đã ghi được giữ nguyên.","BLE connection lost. Recorded data is preserved."],["Cổng USB này đã kết nối.","This USB port is already connected."],["Cảm biến BLE này đã kết nối hoặc đang kết nối.","This BLE sensor is already connected or connecting."],["Không thể ngắt kết nối: ","Could not disconnect: "],["Kết nối USB","Connect USB"],["Kết nối BLE","Connect BLE"],["USB: đã kết nối","USB: connected"],["đã kết nối","connected"],["Chạy dữ liệu giả lập","Run simulated data"],["Bắt đầu","Start"],["Tạm dừng","Pause"],["Xóa dữ liệu","Clear data"],["Xuất CSV","Export CSV"],["Lưu ảnh PNG","Save PNG image"],["Tốc độ lấy mẫu","Sampling rate"],
+const EN=[["Trang","Page"],["mẫu/giây","samples/s"],["Tải nhanh","Fast transfer"],["(khi bộ nhớ trống)","(when storage is empty)"],["Bộ nhớ trống","Free storage"],["mẫu theo dung lượng còn trống","samples based on free space"],["Khi đủ 5 lần hoặc thiếu chỗ, lần đo cũ nhất sẽ tự bị xóa.","When 5 runs are saved or space is low, the oldest run is automatically deleted."],["giờ","h"],["phút","min"],["Giả lập","Simulated"],["Đo thực tế","Real measurement"],["Chưa xác định nguồn đo","Unknown measurement source"],["Thí nghiệm lưu trên cảm biến","Experiments stored on sensor"],["Thí nghiệm đã lưu","Saved experiment"],["Thí nghiệm","Experiment"],["Làm mới","Refresh"],["Khởi tạo bộ nhớ","Initialize storage"],["Xem lại","Open"],["mẫu/lần.","samples/run."],["thí nghiệm","experiments"],["Đã tải","Downloaded"],["Thời gian đo đã lưu.","Duration saved."],["Chưa đồng bộ thời gian đo.","Duration not synced."],["Đang tải thí nghiệm…","Downloading experiment…"],["Đang đọc bộ nhớ cảm biến…","Reading sensor storage…"],["Khởi tạo sẽ định dạng phân vùng LittleFS chưa truy cập được. Dữ liệu trên phân vùng này có thể bị xóa. Tiếp tục?","Initialize the inaccessible LittleFS partition? Existing data on this partition may be erased."],["Thông tin phần mềm","About software"],["Phiên bản","Version"],["Đồng bộ tốc độ","Sync sampling rate"],["Đã lưu trên cảm biến.","Saved on sensor."],["Đang chờ cảm biến xác nhận…","Waiting for sensor confirmation…"],["Các cảm biến đang có tốc độ khác nhau. Chọn tốc độ chung để đồng bộ.","Sensors have different rates. Choose a common rate to sync."],["Tốc độ chưa được lưu trên cảm biến.","Rate has not been saved on the sensor."],["Các cảm biến không có tốc độ chung.","Sensors have no common sampling rate."],["Chưa xác nhận lưu tốc độ lấy mẫu. Kiểm tra kết nối cảm biến.","Saving the sampling rate was not confirmed. Check the sensor connection."],["Cài đặt đo","Measurement settings"],["Đóng thông báo","Dismiss notification"],["Ngắt kết nối","Disconnect"],["Đã ngắt kết nối","Disconnected"],["Đã ngắt kết nối cảm biến. Dữ liệu đã ghi được giữ nguyên.","Sensor disconnected. Recorded data is preserved."],["Mất kết nối BLE. Dữ liệu đã ghi được giữ nguyên.","BLE connection lost. Recorded data is preserved."],["Cổng USB này đã kết nối.","This USB port is already connected."],["Cảm biến BLE này đã kết nối hoặc đang kết nối.","This BLE sensor is already connected or connecting."],["Không thể ngắt kết nối: ","Could not disconnect: "],["Kết nối USB","Connect USB"],["Kết nối BLE","Connect BLE"],["USB: đã kết nối","USB: connected"],["đã kết nối","connected"],["Chạy dữ liệu giả lập","Run simulated data"],["Bắt đầu","Start"],["Tạm dừng","Pause"],["Xóa dữ liệu","Clear data"],["Xuất CSV","Export CSV"],["Lưu ảnh PNG","Save PNG image"],["Tốc độ lấy mẫu","Sampling rate"],
 ["Chưa có cảm biến. Kết nối thiết bị hoặc bấm “Tạo cảm biến giả lập”.","No sensors yet. Connect a device or press “Create simulated sensor”."],["Chưa có cảm biến.","No sensors yet."],["Đồ thị","Graph"],["Bảng số liệu","Table"],["Đồng hồ số","Meters"],["Đồng hồ ","Meter "],
 ["Kéo / thu phóng","Pan / zoom"],["Đo 2 điểm (Δt, Δy)","Measure 2 points (Δt, Δy)"],["Chọn vùng (thống kê)","Select region (statistics)"],["Đạo hàm dy/dt","Derivative dy/dt"],["Hiện toàn bộ","Fit all"],["Làm mượt","Smoothing"],["Kiểu hiển thị","Display style"],["Tính toán đồ thị (cộng, trừ, nhân, chia, nghịch đảo)","Graph math (add, subtract, multiply, divide, reciprocal)"],["Tính toán đồ thị","Graph math"],
 ["Tắt","Off"],["Nhẹ","Light"],["Vừa","Medium"],["Mạnh","Strong"],["Đường và điểm","Line and points"],["Đường","Line"],["Điểm","Points"],
