@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="application-version" content="5.8.2">
-<title>SenseLab v5.8.2 – Thu thập dữ liệu thí nghiệm</title>
+<meta name="application-version" content="5.8.3">
+<title>SenseLab v5.8.3 – Thu thập dữ liệu thí nghiệm</title>
 <style>
 :root{--bg:#f3f5f9;--panel:#fff;--ink:#14213d;--mut:#5d6b85;--line:#d9dfeb;--acc:#0b3d91;--acc2:#e8eefb;--grid:#e6eaf2;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1424;--panel:#161e33;--ink:#e6ebf7;--mut:#93a0bd;--line:#2a3550;--acc:#6ea0ff;--acc2:#1d2a4a;--grid:#232d47}}
@@ -270,6 +270,7 @@ main{container-type:inline-size}
   .chip:has(.cbt button:nth-child(4)){min-width:202px;max-width:215px}
 }
 </style>
+<style>#bsMicApply[hidden]{display:none!important}#bsMicSettings button,#bsMicInput{min-height:44px}#bsMicSettings select{max-width:100%;text-overflow:ellipsis}</style>
 </head>
 <body>
 <header id="slHeader"><div class="sl-brand"><span class="sl-logo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 15h4l3-9 4 13 3-7h4"/></svg></span><h1>SenseLab</h1></div><div class="sl-head-actions"><button id="bBle">Kết nối BLE</button><button id="bUsb">Kết nối USB</button><details class="sl-menu" id="sensorMenu"><summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h3l3-7 4 14 3-7h3"/></svg><span>Cảm biến</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><div class="sl-popup"><button id="bUsim">Tạo cảm biến giả lập (nhập hàm số)</button><button id="bBuiltin">Cảm biến tích hợp (micro, gia tốc, con quay, ánh sáng)</button><button id="bGen">Phát sóng (sine, vuông)</button></div></details><details class="sl-menu" id="fileMenu"><summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v10H3z"/></svg><span>Tệp</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><div class="sl-popup"><button id="bOpen">Mở kết quả đo (.dt)</button><button id="bSave">Lưu kết quả đo (.dt)</button><button id="bCsv">Xuất CSV</button><button id="bPng">Lưu ảnh PNG</button><button id="bOffline" type="button">Thí nghiệm lưu trên cảm biến</button><button id="bAbout" type="button">Thông tin phần mềm</button><input type="file" id="fOpen" accept=".dt,.json,text/plain,application/json" style="display:none"></div></details></div><div class="sl-head-end"><button id="bHelp">Hướng dẫn sử dụng</button><button id="bFullscreen" title="Toàn màn hình" aria-label="Toàn màn hình" style="min-width:44px;min-height:44px"></button><button id="bTheme" title="Chế độ nền sáng / tối" aria-label="Chế độ nền sáng / tối"></button><button id="bLang" title="Ngôn ngữ / Language" style="min-width:40px;font-weight:600">VI</button></div></header>
@@ -315,6 +316,12 @@ main{container-type:inline-size}
 <dialog id="bsD">
 <h2>Cảm biến tích hợp trên thiết bị</h2>
 <p>Dùng micro, cảm biến chuyển động và ánh sáng có sẵn trên laptop, máy tính bảng hoặc điện thoại. Trình duyệt sẽ hỏi quyền truy cập khi bạn bấm “Thêm”.</p>
+<section id="bsMicSettings" style="display:grid;gap:6px;padding:10px;border:1px solid var(--line);border-radius:9px;margin:10px 0">
+<label for="bsMicInput" style="font-weight:600">Micro đầu vào</label>
+<select id="bsMicInput" aria-label="Micro đầu vào" style="min-width:0;width:100%;max-width:100%"><option value="">Micro mặc định của thiết bị</option></select>
+<div style="display:flex;flex-wrap:wrap;gap:6px"><button id="bsMicRefresh" type="button">Làm mới danh sách micro</button><button id="bsMicApply" type="button" class="on" hidden>Đổi micro</button></div>
+<small id="bsMicStatus" role="status" aria-live="polite" style="display:block;color:var(--mut);overflow-wrap:anywhere"></small>
+</section>
 <div id="bsList"></div>
 
 
@@ -343,7 +350,7 @@ main{container-type:inline-size}
 <h2>Hướng dẫn sử dụng</h2>
 <div class="hvi">
 <h3>1. Bắt đầu nhanh</h3><ul><li>Kết nối cảm biến thật bằng nút USB hoặc BLE (Chrome/Edge), hoặc bấm icon đồ thị hình sin để tạo cảm biến giả lập bằng hàm số y(t), hoặc dùng cảm biến có sẵn trên máy (micro, gia tốc, con quay, ánh sáng) bằng icon điện thoại.</li><li>Chọn tốc độ lấy mẫu, (tuỳ chọn) thời gian đo và trigger, rồi bấm nút xanh <b>Bắt đầu</b> dưới cột cảm biến. Nút đỏ <b>Tạm dừng</b> dừng ghi; bấm Bắt đầu để ghi tiếp.</li></ul>
-<h3>2. Kết nối thiết bị và cảm biến tích hợp</h3><ul><li>Bật cảm biến, bấm Kết nối BLE hoặc Kết nối USB và chọn thiết bị cần sử dụng. Bấm nút kết nối nhiều lần để nối nhiều thiết bị; các cảm biến thuộc thiết bị khác nhau được hiển thị thành các kênh riêng.</li><li>Cảm biến tích hợp: bấm icon điện thoại để dùng micro (mức âm thanh dBA ước tính, tần số âm thanh), gia tốc kế, con quay, góc nghiêng và cảm biến ánh sáng có sẵn trên laptop, máy tính bảng hoặc điện thoại. Tích chọn cảm biến cần dùng rồi bấm Thêm; trình duyệt sẽ hỏi quyền truy cập. Mỗi cảm biến là một kênh như cảm biến thường (bấm × trên thẻ để gỡ).</li><li>Lưu ý: các cảm biến này lấy mẫu tối đa 100 mẫu/giây; mức âm dBA được tính với trọng số A và tự lấy âm nền làm mốc giả định 45 dBA trong khoảng 1,5 giây khi thêm cảm biến. Giữ yên lặng lúc hiệu chuẩn; kết quả chỉ dùng để so sánh tương đối, không thay thế máy đo âm thanh đã hiệu chuẩn. Xóa và thêm lại cảm biến để lấy mốc mới; laptop thường không có cảm biến chuyển động; nếu micro bị chặn khi xem trong khung nhúng, hãy lưu trang về máy và mở trực tiếp bằng Chrome hoặc Edge. Trên Android hãy mở trang bằng trình duyệt Chrome chứ không qua ứng dụng; hộp thoại cảm biến tích hợp có dòng chẩn đoán cho biết khung nhúng có đang chặn cảm biến hay không.</li><li>Nếu trình duyệt báo “kết nối không an toàn” (Not secure), micro, cảm biến chuyển động, Bluetooth và USB sẽ bị chặn vì các tính năng này chỉ hoạt động trên trang HTTPS (hoặc localhost). Hãy mở trang qua địa chỉ https://.</li><li>Đo sóng âm: trong Cảm biến tích hợp, tích “Sóng âm (biên độ)” để ghi dạng sóng thật từ micro ở tần số lấy mẫu của micro (khoảng 44,1 hoặc 48 kHz). Thời gian đo tối đa khoảng 1 giây; có thể đặt thời gian ngắn hơn (ví dụ 20 ms). Dùng Trigger trên kênh này (mức 0, cạnh lên) để dừng sóng đứng yên như máy hiện sóng, rồi dùng Đo 2 điểm để đo chu kỳ T và tần số f = 1/T, hoặc đo thời gian âm đi giữa hai thời điểm để tính tốc độ âm.</li></ul>
+<h3>2. Kết nối thiết bị và cảm biến tích hợp</h3><ul><li>Bật cảm biến, bấm Kết nối BLE hoặc Kết nối USB và chọn thiết bị cần sử dụng. Bấm nút kết nối nhiều lần để nối nhiều thiết bị; các cảm biến thuộc thiết bị khác nhau được hiển thị thành các kênh riêng.</li><li>Cảm biến tích hợp: bấm icon điện thoại để chọn micro mặc định hoặc micro rời (mức âm thanh dBA ước tính, tần số âm thanh), gia tốc kế, con quay, góc nghiêng và cảm biến ánh sáng có sẵn trên laptop, máy tính bảng hoặc điện thoại. Để xem các micro khả dụng, bấm Làm mới danh sách micro và cho phép truy cập. Có thể đổi micro khi phép đo đã dừng. Tích chọn cảm biến cần dùng rồi bấm Thêm; trình duyệt sẽ hỏi quyền truy cập. Mỗi cảm biến là một kênh như cảm biến thường (bấm × trên thẻ để gỡ).</li><li>Lưu ý: các cảm biến này lấy mẫu tối đa 100 mẫu/giây; mức âm dBA được tính với trọng số A và tự lấy âm nền làm mốc giả định 45 dBA trong khoảng 1,5 giây khi thêm cảm biến. Giữ yên lặng lúc hiệu chuẩn; kết quả chỉ dùng để so sánh tương đối, không thay thế máy đo âm thanh đã hiệu chuẩn. Xóa và thêm lại cảm biến để lấy mốc mới; laptop thường không có cảm biến chuyển động; nếu micro bị chặn khi xem trong khung nhúng, hãy lưu trang về máy và mở trực tiếp bằng Chrome hoặc Edge. Trên Android hãy mở trang bằng trình duyệt Chrome chứ không qua ứng dụng; hộp thoại cảm biến tích hợp có dòng chẩn đoán cho biết khung nhúng có đang chặn cảm biến hay không.</li><li>Nếu trình duyệt báo “kết nối không an toàn” (Not secure), micro, cảm biến chuyển động, Bluetooth và USB sẽ bị chặn vì các tính năng này chỉ hoạt động trên trang HTTPS (hoặc localhost). Hãy mở trang qua địa chỉ https://.</li><li>Đo sóng âm: trong Cảm biến tích hợp, tích “Sóng âm (biên độ)” để ghi dạng sóng thật từ micro ở tần số lấy mẫu của micro (khoảng 44,1 hoặc 48 kHz). Thời gian đo tối đa khoảng 1 giây; có thể đặt thời gian ngắn hơn (ví dụ 20 ms). Dùng Trigger trên kênh này (mức 0, cạnh lên) để dừng sóng đứng yên như máy hiện sóng, rồi dùng Đo 2 điểm để đo chu kỳ T và tần số f = 1/T, hoặc đo thời gian âm đi giữa hai thời điểm để tính tốc độ âm.</li></ul>
 <h3>3. Ghi dữ liệu</h3><ul><li>Tốc độ 1 Hz đến 100000 Hz. Khi kết nối cảm biến tương thích, phần mềm hiển thị các mức tốc độ được hỗ trợ và chọn tốc độ mặc định của cảm biến. Từ 500 Hz trở lên thời gian đo tối đa bị giới hạn để app không bị chậm.</li><li>Thời gian đo (µs, ms, s): phép đo tự dừng khi đủ thời gian. Để trống là không giới hạn.</li><li>Trigger: chọn kênh nguồn, mức và cạnh lên/xuống; phép đo chỉ ghi (t = 0) khi tín hiệu cắt qua mức.</li><li>Đo thủ công: mỗi lần bấm nút dấu cộng (hoặc phím Space) lấy một mẫu.</li><li>Phát sóng: bấm icon loa để phát sóng sine hoặc vuông từ 0,1 Hz đến 1000 Hz ra loa hoặc tai nghe; chọn tần số bằng ô nhập, thanh trượt hoặc các nút gợi ý, và điều chỉnh biên độ (âm lượng). Icon loa sáng lên khi đang phát. Có thể kết hợp với đo sóng âm bằng micro để kiểm tra tần số.</li></ul>
 <h3>Đồng hồ điện áp và dòng điện (AC/DC)</h3><ul><li>Chọn DC để xem giá trị trung bình có dấu; AC để xem RMS thành phần xoay chiều; AC + DC để xem RMS tổng; Tức thời để xem mẫu mới nhất. Mỗi thẻ và đồng hồ chỉ hiển thị một giá trị chính. Tốc độ điện áp/dòng điện: 1, 2, 5, 10, 25, 50, 100, 200, 400, 600, 700 Hz (cần firmware tương thích). Chọn cửa sổ 200 ms (mặc định), 500 ms, 1 s hoặc 2 s trong Cài đặt đo. Giá trị đồng hồ được cập nhật định kỳ, không làm thay đổi dạng sóng, bảng và dữ liệu lưu. Với AC 50/60 Hz, ưu tiên 400 Hz hoặc thử 600–700 Hz; kiểm tra tốc độ thực nhận. Kiểm tra tốc độ thực tế và số đoạn gián đoạn bên cạnh số mẫu. Tốc độ lấy mẫu được giữ cố định trong khi ghi. Thống kê/hồi quy vẫn tính RMS vùng đã chọn.</li></ul><h3>4. Xem đồ thị</h3><ul><li>Cuộn chuột hoặc chụm hai ngón để thu phóng, kéo để di chuyển. Nhấp/chạm vào một điểm để xem thời gian và giá trị.</li><li>Nhấn dấu chấm màu trên thẻ cảm biến để chỉnh tên, màu, độ dày, kiểu đường/điểm và mức làm mượt riêng cho kênh đó. Làm mượt chỉ thay đổi đồ thị và đạo hàm, không thay đổi dữ liệu gốc. Tích ô vuông để hiện/ẩn kênh. Chuyển giữa Đồ thị, Bảng số liệu và Đồng hồ số.</li></ul>
 <h3>5. Công cụ phân tích</h3><ul><li>Đo 2 điểm: Δt, Δy, độ dốc và tần số f = 1/Δt.</li><li>Chọn vùng: Min, Max, trung bình, diện tích; sau đó có thể Giữ lại hoặc Cắt bỏ vùng đã chọn (có Hoàn tác).</li><li>Đạo hàm dy/dt (tìm điểm tương đương khi chuẩn độ pH) và Tính toán đồ thị (cộng, trừ, nhân, chia, nghịch đảo).</li></ul>
@@ -353,7 +360,7 @@ main{container-type:inline-size}
 </div>
 <div class="hen">
 <h3>1. Quick start</h3><ul><li>Connect a real sensor with the USB or BLE button (Chrome/Edge), or press the sine-wave icon to create a simulated sensor from a function y(t), or use the sensors built into your device (microphone, accelerometer, gyroscope, light) with the phone icon.</li><li>Choose the sampling rate and, optionally, the measurement time and trigger, then press the green <b>Start</b> button below the sensor cards. The red <b>Pause</b> button stops recording; press Start to continue.</li></ul>
-<h3>2. Connecting devices and built-in sensors</h3><ul><li>Turn on the sensor, press Connect BLE or Connect USB, then select the device. Press a connect button again to connect additional devices; sensors from different devices appear as separate channels.</li><li>Built-in sensors: press the phone icon to use the microphone (estimated dBA sound level, sound frequency), accelerometer, gyroscope, tilt angles and light sensor of your laptop, tablet or phone. Tick the sensors you want and press Add; the browser will ask for permission. Each sensor becomes a channel like any other (press × on its card to remove it).</li><li>Notes: these sensors sample at up to 100 samples per second; the estimated dBA level uses A-weighting and assumes ambient sound is 45 dBA after about 1.5 seconds of automatic reference measurement when added. Keep quiet while calibrating; results are for relative comparison, not a substitute for a calibrated sound level meter. Remove and add the sensor again to set a new reference; laptops usually have no motion sensors; if the microphone is blocked in an embedded view, save the page to your computer and open it directly in Chrome or Edge. On Android, open the page in the Chrome browser rather than inside an app; the built-in sensors dialog has a diagnostics line that tells you whether the embedding frame is blocking the sensors.</li><li>If the browser reports “Not secure”, the microphone, motion sensors, Bluetooth and USB are blocked because these features only work on HTTPS pages (or localhost). Open the page from an https:// address.</li><li>Sound wave measurement: in Built-in sensors, tick “Sound wave (amplitude)” to record the real waveform from the microphone at its sampling rate (about 44.1 or 48 kHz). The maximum measurement time is about 1 second; you can set a shorter time (for example 20 ms). Use Trigger on this channel (level 0, rising edge) to hold the wave steady like an oscilloscope, then use Measure 2 points to read the period T and frequency f = 1/T, or the time delay of a sound between two moments to compute the speed of sound.</li></ul>
+<h3>2. Connecting devices and built-in sensors</h3><ul><li>Turn on the sensor, press Connect BLE or Connect USB, then select the device. Press a connect button again to connect additional devices; sensors from different devices appear as separate channels.</li><li>Built-in sensors: press the phone icon to select the default or an external microphone (estimated dBA sound level, sound frequency), accelerometer, gyroscope, tilt angles and light sensor of your laptop, tablet or phone. To see the available microphones, refresh the microphone list and allow access. Switch microphone only while recording is stopped. Tick the sensors you want and press Add; the browser will ask for permission. Each sensor becomes a channel like any other (press × on its card to remove it).</li><li>Notes: these sensors sample at up to 100 samples per second; the estimated dBA level uses A-weighting and assumes ambient sound is 45 dBA after about 1.5 seconds of automatic reference measurement when added. Keep quiet while calibrating; results are for relative comparison, not a substitute for a calibrated sound level meter. Remove and add the sensor again to set a new reference; laptops usually have no motion sensors; if the microphone is blocked in an embedded view, save the page to your computer and open it directly in Chrome or Edge. On Android, open the page in the Chrome browser rather than inside an app; the built-in sensors dialog has a diagnostics line that tells you whether the embedding frame is blocking the sensors.</li><li>If the browser reports “Not secure”, the microphone, motion sensors, Bluetooth and USB are blocked because these features only work on HTTPS pages (or localhost). Open the page from an https:// address.</li><li>Sound wave measurement: in Built-in sensors, tick “Sound wave (amplitude)” to record the real waveform from the microphone at its sampling rate (about 44.1 or 48 kHz). The maximum measurement time is about 1 second; you can set a shorter time (for example 20 ms). Use Trigger on this channel (level 0, rising edge) to hold the wave steady like an oscilloscope, then use Measure 2 points to read the period T and frequency f = 1/T, or the time delay of a sound between two moments to compute the speed of sound.</li></ul>
 <h3>3. Recording</h3><ul><li>Rates from 1 Hz to 100000 Hz. When a compatible sensor is connected, the app shows the supported sampling rates and selects the sensor's default rate. From 500 Hz up, the maximum measurement time is limited to keep the app responsive.</li><li>Measurement time (µs, ms, s): the measurement stops automatically when it ends. Leave empty for no limit.</li><li>Trigger: choose a source channel, a level and a rising/falling edge; recording starts (t = 0) when the signal crosses the level.</li><li>Manual measurement: each press of the plus button (or the Space key) takes one sample.</li><li>Signal generator: press the speaker icon to play a sine or square wave from 0.1 Hz to 1000 Hz through the speaker or headphones; set the frequency with the number box, the slider or the preset buttons, and adjust the amplitude (volume). The speaker icon lights up while playing. You can combine it with the microphone sound wave measurement to check the frequency.</li></ul>
 <h3>Voltage and current meters (AC/DC)</h3><ul><li>Select DC for the signed mean, AC for RMS of the AC component, AC + DC for total RMS or Instantaneous for the latest sample. Each card and meter shows one main value. Voltage/current rates: 1, 2, 5, 10, 25, 50, 100, 200, 400, 600, 700 Hz (compatible firmware required). Choose a 200 ms (default), 500 ms, 1 s or 2 s window in Measurement settings. Meter updates do not alter the waveform, table or saved samples. For 50/60 Hz AC, prefer 400 Hz or test 600–700 Hz; check the effective sampling rate. Check the effective sampling rate and timestamp gaps next to the sample count. Sampling rate stays fixed during recording. The statistics tool computes RMS of the selected region.</li></ul><h3>4. Viewing the graph</h3><ul><li>Scroll or pinch to zoom, drag to pan. Click/tap a point to read its time and value.</li><li>Tap the colored dot on a sensor card to set its name, color, line width, line/points style and smoothing level independently. Smoothing affects only the graph and derivative, not raw measurements. Tick the checkbox to show/hide the channel. Switch between Graph, Table and Meters.</li></ul>
 <h3>5. Analysis tools</h3><ul><li>Measure 2 points: Δt, Δy, slope and frequency f = 1/Δt.</li><li>Select region: Min, Max, mean, area; then Keep or Cut out the selected part (with Undo).</li><li>Derivative dy/dt (finds the equivalence point in pH titrations) and Graph math (add, subtract, multiply, divide, reciprocal).</li></ul>
@@ -814,7 +821,7 @@ function fq(h){return h.toFixed(3)+" Hz"}
 $("aboutVersion").textContent="v"+APP_VERSION;
 $("bAbout").onclick=()=>$("aboutD").showModal();$("aboutClose").onclick=()=>$("aboutD").close();
 $("bHelp").onclick=()=>$("helpD").showModal();$("helpClose").onclick=()=>$("helpD").close();
-const BSEN={};let bn=300000,mic=null;
+const BSEN={};let bn=300000,mic=null,micChoice="",micListRevision=0,micListOnlyDefault=false,bsBusy=false;
 const mot={ax:null,ay:null,az:null,rx:null,ry:null,rz:null,oa:null,ob:null,og:null,lux:null,got:false,on:false,lightOn:false};
 // Relative, A-weighted level. Ambient 45 dBA is an assumed reference, not an acoustic calibration.
 const MIC_REF_DBA=45;
@@ -846,7 +853,7 @@ function micLevelFromPower(power,reference){
 function micLevel(){return mic?micLevelFromPower(micWeightedPower(mic),mic.levelReference):null}
 const micDelay=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 async function calibrateMic45(m){
-  if(!m||mic!==m)throw new Error(L("Không có tín hiệu micro để hiệu chuẩn."));
+  if(!m||mic!==m)throw new Error(L("Không nhận được tín hiệu micro."));
   if(!m.levelAn){
     const an=m.ctx.createAnalyser();an.fftSize=8192;an.smoothingTimeConstant=0;
     m.src.connect(an);m.levelAn=an;m.levelFd=new Float32Array(an.frequencyBinCount);m.levelWeights=aWeightPowers(an.frequencyBinCount,m.ctx.sampleRate);
@@ -857,24 +864,83 @@ async function calibrateMic45(m){
   await micDelay(300);
   let sum=0,n=0;
   for(let i=0;i<12;i++){
-    if(mic!==m)throw new Error(L("Không có tín hiệu micro để hiệu chuẩn."));
+    if(mic!==m)throw new Error(L("Không nhận được tín hiệu micro."));
     const p=micWeightedPower(m);if(p!==null){sum+=p;n++}
     await micDelay(100);
   }
-  if(n<8||!(sum>0)||mic!==m)throw new Error(L("Không có tín hiệu micro đủ ổn định để hiệu chuẩn. Kiểm tra micro rồi thử lại."));
+  if(n<8||!(sum>0)||mic!==m)throw new Error(L("Không nhận được tín hiệu micro đủ ổn định. Kiểm tra micro rồi thử lại."));
   m.levelReference=sum/n;
   return MIC_REF_DBA;
 }
 function micFreq(){if(!mic)return null;mic.an.getFloatFrequencyData(mic.fd);const n=mic.fd.length,bw=mic.ctx.sampleRate/2/n,k0=Math.max(2,Math.floor(50/bw)),k1=Math.min(n-2,Math.floor(8000/bw));let bi=-1,bv=-Infinity;
   for(let k=k0;k<=k1;k++)if(mic.fd[k]>bv){bv=mic.fd[k];bi=k}if(bi<0||bv<-85)return null;
   const a=mic.fd[bi-1],b=mic.fd[bi],c=mic.fd[bi+1],d=a-2*b+c,p=d?0.5*(a-c)/d:0;return(bi+p)*bw}
-async function startMic(){if(mic)return;const stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
-  const ctx=new(window.AudioContext||window.webkitAudioContext)(),an=ctx.createAnalyser();an.fftSize=8192;if(ctx.resume)ctx.resume().catch(()=>{});an.smoothingTimeConstant=.2;const src=ctx.createMediaStreamSource(stream);src.connect(an);
-  mic={stream,ctx,an,src,td:new Float32Array(an.fftSize),fd:new Float32Array(an.frequencyBinCount)}}
+function micChannels(){return Object.values(ch).filter(c=>typeof c.bsen==="string"&&c.bsen.startsWith("mic."))}
+function micLive(m){return !!m&&m.stream.getAudioTracks().some(t=>t.readyState==="live"&&t.enabled)}
+function micConstraints(deviceId=""){
+  const audio={echoCancellation:false,noiseSuppression:false,autoGainControl:false};
+  if(deviceId)audio.deviceId={exact:deviceId};
+  return {audio,video:false};
+}
+function assertMicApi(deviceId=""){
+  if(!navigator.mediaDevices?.getUserMedia)throw new Error(L("Trình duyệt không hỗ trợ micro hoặc trang chưa dùng kết nối an toàn."));
+  if(deviceId&&navigator.mediaDevices.getSupportedConstraints?.().deviceId===false)throw new Error(L("Trình duyệt không cho phép chọn micro riêng. Hãy dùng micro mặc định."));
+}
+function disposeMic(m){
+  if(!m)return;
+  if(mic===m)mic=null;
+  if(m.sp){m.sp.onaudioprocess=null;try{m.sp.disconnect()}catch(e){}}
+  try{m.mute?.disconnect()}catch(e){}
+  try{m.src?.disconnect()}catch(e){}
+  m.stream.getTracks().forEach(t=>t.stop());
+  try{m.ctx.close().catch(()=>{})}catch(e){}
+}
+function clearMicLive(){for(const c of micChannels()){c.last=c.raw=c.cv=null;c.rb=[];delete c.gk;}dirty=true}
+async function openMicInput(deviceId=""){
+  assertMicApi(deviceId);
+  const AC=window.AudioContext||window.webkitAudioContext;if(!AC)throw new Error(L("Trình duyệt không hỗ trợ xử lý âm thanh."));
+  // Resume within the user gesture; retry after permission on browsers that defer audio activation.
+  const ctx=new AC();let stream=null;
+  try{
+    if(ctx.resume)ctx.resume().catch(()=>{});
+    stream=await navigator.mediaDevices.getUserMedia(micConstraints(deviceId));
+    const track=stream.getAudioTracks()[0];
+    if(!track)throw new Error(L("Không nhận được tín hiệu micro."));
+    const actual=track.getSettings?.().deviceId||"";
+    if(deviceId&&actual&&deviceId!==actual&&deviceId!=="default"&&deviceId!=="communications")throw new Error(L("Không thể sử dụng micro đã chọn."));
+    const an=ctx.createAnalyser();an.fftSize=8192;an.smoothingTimeConstant=.2;
+    const src=ctx.createMediaStreamSource(stream);src.connect(an);
+    const m={stream,ctx,an,src,requestId:deviceId,actualId:actual,label:track.label||"",td:new Float32Array(an.fftSize),fd:new Float32Array(an.frequencyBinCount)};
+    track.addEventListener?.("ended",()=>{if(mic===m){disposeMic(m);clearMicLive();updateMicControls();info(L("Micro đã ngắt kết nối. Hãy chọn micro khác."))}});
+    if(ctx.state!=="running"&&ctx.resume)ctx.resume().catch(()=>{});
+    return m;
+  }catch(e){stream?.getTracks().forEach(t=>t.stop());try{ctx.close().catch(()=>{})}catch(err){}throw e}
+}
+async function startMic(deviceId="",force=false){
+  if(!force&&micLive(mic)&&mic.requestId===deviceId)return;
+  if(running)throw new Error(L("Hãy tạm dừng phép đo trước khi đổi micro."));
+  // Mobile capture implementations may not allow two input streams at once.
+  // Release the old stream first and restore the prior input if a new choice fails.
+  const old=micLive(mic)?mic.requestId:null,needsLevel=micChannels().some(c=>c.bsen==="mic.l"),needsWave=micChannels().some(c=>c.bsen==="mic.w");
+  disposeMic(mic);clearMicLive();wasRun=false;waveT=-1;
+  async function engage(id){
+    mic=await openMicInput(id);
+    if(needsLevel)await calibrateMic45(mic);
+    if(needsWave)startWave();
+  }
+  try{await engage(deviceId)}
+  catch(e){
+    disposeMic(mic);
+    if(old!==null){
+      try{await engage(old)}catch(err){disposeMic(mic)}
+    }
+    clearMicLive();throw e;
+  }
+}
 function micGC(){
   if(!mic)return;
-  if(mic.levelAn&&!Object.values(ch).some(c=>c.bsen==="mic.l")){try{mic.src.disconnect(mic.levelAn)}catch(e){}mic.levelAn=null;mic.levelReference=null}
-  if(!Object.keys(BSEN).some(k=>BSEN[k].grp==="mic")){if(mic.sp){mic.sp.onaudioprocess=null;mic.sp.disconnect()}mic.stream.getTracks().forEach(t=>t.stop());mic.ctx.close();mic=null}
+  if(mic.levelAn&&!micChannels().some(c=>c.bsen==="mic.l")){try{mic.src.disconnect(mic.levelAn)}catch(e){}mic.levelAn=null;mic.levelReference=null}
+  if(!micChannels().length)disposeMic(mic);
 }
 async function startMotion(){if(mot.on)return;
   for(const E of [window.DeviceMotionEvent,window.DeviceOrientationEvent]){if(E&&typeof E.requestPermission==="function"){if(await E.requestPermission()!=="granted")throw new Error("Bị từ chối quyền truy cập cảm biến chuyển động.")}}
@@ -892,42 +958,79 @@ const BSG=[
 function addBsen(i,grp){if(Object.values(ch).some(c=>c.bsen===i.k))return;const id=++bn;
   ch[id]={id,sid:null,src:0,name:i.name,unit:i.unit,color:i.color,t:[],y:[],vis:true,last:i.k==="mic.l"?MIC_REF_DBA:null,off:0,raw:i.k==="mic.l"?MIC_REF_DBA:null,cv:i.k==="mic.l"?MIC_REF_DBA:null,bsen:i.k,soundRefDbA:i.k==="mic.l"?MIC_REF_DBA:undefined};BSEN[id]={read:i.read,grp,wave:i.wave};if(activeId===null)activeId=id;drawChips();dirty=true}
 const bsm=t=>$("bsMsg").textContent=t;
-$("bBuiltin").onclick=()=>{bsm("");$("bsDiag").textContent=diagText();
-  {const u=location.href;let emb=false;try{emb=window.top!==window}catch(e){emb=true}$("bsUrlRow").style.display=/^https?:/.test(u)&&emb?"":"none";$("bsUrl").value=u}$("bsList").innerHTML=BSG.map(g=>`<h3 style="font-size:14px;margin:10px 0 4px">${g.gn}</h3>`+g.items.map(it=>`<label style="display:block;margin:2px 0"><input type="checkbox" data-k="${it.k}"${Object.values(ch).some(c=>c.bsen===it.k)?" checked disabled":""}> ${it.name} (${it.unit})${it.k==="mic.l"?'<small style="display:block;margin-left:24px;color:var(--mut)">Tự hiệu chuẩn theo âm nền 45 dBA (ước tính).</small>':""}</label>`).join("")).join("");$("bsD").showModal()};
+function updateMicControls(){
+  const has=micChannels().length>0;const apply=$("bsMicApply");
+  apply.hidden=!has;apply.disabled=bsBusy||!has;
+  $("bsMicInput").disabled=bsBusy;$("bsMicRefresh").disabled=bsBusy;
+  $("bsMicStatus").textContent=micLive(mic)?L("Đang sử dụng: ")+(mic.label||L(mic.requestId?"Micro đã chọn":"Micro mặc định của thiết bị")):micListOnlyDefault?L("Trình duyệt chỉ cung cấp micro mặc định. Hãy làm mới danh sách, cấp quyền hoặc chọn đầu vào trên thiết bị."):L("Chọn micro trước khi thêm cảm biến âm thanh.");
+}
+function micOption(id,label){const o=document.createElement("option");o.value=id;o.textContent=label;return o}
+async function refreshMicList(ask=false){
+  const revision=++micListRevision;
+  let temp=null;
+  try{
+    assertMicApi();
+    if(ask&&!micLive(mic))temp=await navigator.mediaDevices.getUserMedia(micConstraints());
+    const devices=navigator.mediaDevices.enumerateDevices?await navigator.mediaDevices.enumerateDevices():[];
+    if(revision!==micListRevision)return;
+    const sel=$("bsMicInput"),options=[micOption("",L("Micro mặc định của thiết bị"))],seen=new Set(["","default"]);
+    for(const d of devices){if(d.kind!=="audioinput"||seen.has(d.deviceId))continue;seen.add(d.deviceId);options.push(micOption(d.deviceId,d.label||L("Micro")+" "+options.length))}
+    // Preserve an explicit selection even when unplugged; never silently fall back.
+    if(micChoice&&!seen.has(micChoice)){options.push(micOption(micChoice,L("Micro đã chọn (chưa thấy trong danh sách)")))}
+    sel.replaceChildren(...options);sel.value=micChoice||"";micListOnlyDefault=options.length===1;
+    updateMicControls();
+  }catch(e){if(revision===micListRevision&&ask)bsm(e.message||L("Không thể lấy danh sách micro."))}
+  finally{temp?.getTracks().forEach(t=>t.stop())}
+}
+function micBusy(v){bsBusy=v;$("bsAdd").disabled=v;updateMicControls()}
+$("bsMicInput").onchange=e=>{micChoice=e.target.value;updateMicControls()}
+$("bsMicRefresh").onclick=async()=>{if(bsBusy)return;micBusy(true);bsm("");try{await refreshMicList(true)}finally{micBusy(false)}};
+$("bsMicApply").onclick=async()=>{
+  if(bsBusy)return;
+  if(running){bsm(L("Hãy tạm dừng phép đo trước khi đổi micro."));return}
+  micBusy(true);bsm(L("Đang chuẩn bị micro…"));
+  try{await startMic(micChoice,true);await refreshMicList();bsm(L("Đã đổi micro."))}
+  catch(e){if(micLive(mic)){micChoice=mic.requestId;await refreshMicList()}bsm(L("Không thể đổi micro: ")+(e.message||String(e)))}
+  finally{micBusy(false)}
+};
+$("bBuiltin").onclick=()=>{
+  bsm("");$("bsDiag").textContent=diagText();
+  {const u=location.href;let emb=false;try{emb=window.top!==window}catch(e){emb=true}$("bsUrlRow").style.display=/^https?:/.test(u)&&emb?"":"none";$("bsUrl").value=u}
+  $("bsList").innerHTML=BSG.map(g=>`<h3 style="font-size:14px;margin:10px 0 4px">${g.gn}</h3>`+g.items.map(it=>`<label style="display:block;margin:2px 0"><input type="checkbox" data-k="${it.k}"${Object.values(ch).some(c=>c.bsen===it.k)?" checked disabled":""}> ${it.name} (${it.unit})</label>`).join("")).join("");
+  if(!bsBusy&&micLive(mic))micChoice=mic.requestId;
+  $("bsD").showModal();updateMicControls();refreshMicList()
+};
+navigator.mediaDevices?.addEventListener?.("devicechange",()=>{if($("bsD").open&&!bsBusy)refreshMicList()});
 $("bsClose").onclick=()=>$("bsD").close();
 $("bsUrl").onclick=e=>e.target.select();
 $("bsOpen").onclick=()=>{const w=window.open(location.href,"_blank");if(!w)bsm("Không mở được tab mới. Hãy chọn và sao chép địa chỉ ở ô bên cạnh rồi dán vào trình duyệt Chrome.")};
-let bsBusy=false;
 $("bsAdd").onclick=async()=>{
   if(bsBusy)return;
   const sel=[...$("bsList").querySelectorAll("input:checked:not(:disabled)")].map(e=>e.dataset.k);
   if(!sel.length)return bsm(L("Hãy chọn ít nhất một cảm biến."));
-  bsBusy=true;$("bsAdd").disabled=true;
-  let added=0,calibrated=false;const errs=[];
+  if(running&&sel.some(k=>k.startsWith("mic.")))return bsm(L("Hãy tạm dừng phép đo trước khi đổi micro."));
+  micBusy(true);bsm("");
+  let added=0;const errs=[];
   try{
     for(const g of ["mic","motion","light"]){
       const its=BSG.filter(x=>x.grp===g).flatMap(x=>x.items).filter(i=>sel.includes(i.k));if(!its.length)continue;
       try{
-        if(g==="mic")await startMic();else if(g==="motion")await startMotion();else startLight();
+        if(g==="mic"){bsm(L("Đang chuẩn bị micro…"));await startMic(micChoice)}
+        else if(g==="motion")await startMotion();else startLight();
         for(const i of its){
           if(!$("bsD").open)break;
           if(i.k==="mic.l"){
-            bsm(L("Đang tự hiệu chuẩn 45 dBA… Hãy giữ yên lặng trong khoảng 1,5 giây."));
             try{await calibrateMic45(mic)}catch(e){errs.push(e.message);continue}
             if(!$("bsD").open)break;
-            calibrated=true;
           }
           addBsen(i,g);added++;if(i.wave)startWave();
         }
-      }catch(e){
-        const rs=g==="mic"?await micReason():"";
-        errs.push(g==="mic"?rs+" "+`Không truy cập được micro (${e.name||e.message}). Hãy cho phép micro cho trang này; nếu vẫn bị chặn (ví dụ khi xem trong khung nhúng), hãy lưu trang về máy và mở trực tiếp bằng Chrome hoặc Edge.`:e.message)
-      }
+      }catch(e){const rs=g==="mic"?await micReason():"";errs.push(g==="mic"?rs+" "+L("Không thể sử dụng micro: ")+(e.message||String(e)):e.message)}
       if(!$("bsD").open)break;
     }
-    if(added){$("bsD").close();info(`Đã thêm ${added} cảm biến tích hợp. Bấm Bắt đầu để ghi.${calibrated?" "+L("Đã tự hiệu chuẩn âm nền 45 dBA (ước tính)."):""}${errs.length?" "+errs.join(" "):""}`)}
+    if(added){$("bsD").close();info(`Đã thêm ${added} cảm biến tích hợp. Bấm Bắt đầu để ghi.${errs.length?" "+errs.join(" "):""}`)}
     else if($("bsD").open)bsm(errs.join(" "));
-  }finally{micGC();bsBusy=false;$("bsAdd").disabled=false}
+  }finally{micGC();micBusy(false)}
 };
 function diagText(){const pp=document.permissionsPolicy||document.featurePolicy,en=lang==="en";
   const al=f=>pp&&pp.allowsFeature?(pp.allowsFeature(f)?(en?"allowed":"cho phép"):(en?"blocked":"bị chặn")):(en?"unknown":"không rõ");
@@ -946,7 +1049,7 @@ function waveCb(e){const id=waveId();if(!id||!mic)return;const d=e.inputBuffer.g
   const step=1000/mic.ctx.sampleRate;if(!wasRun){wasRun=true;wT0=clock()-n*step;wN=0}
   for(let i=0;i<n;i++)push(id,wT0+(wN++)*step,d[i]);waveT=wT0+(wN-1)*step}
 function startWave(){if(!mic||mic.sp)return;const sp=mic.ctx.createScriptProcessor(2048,1,1),mute=mic.ctx.createGain();mute.gain.value=0;
-  mic.src.connect(sp);sp.connect(mute);mute.connect(mic.ctx.destination);mic.sp=sp;sp.onaudioprocess=waveCb;$("durU").value="1";refreshLimit(false)}
+  const m=mic;m.src.connect(sp);sp.connect(mute);mute.connect(m.ctx.destination);m.sp=sp;m.mute=mute;sp.onaudioprocess=e=>{if(mic===m)waveCb(e)};$("durU").value="1";refreshLimit(false)}
 const BLE_CMD="12345678-1234-5678-1234-56789abcdef2",bleCmds=[],srcCaps={},RATES_ALL=[1,10,50,100,500,1000,5000,10000,20000,50000,100000],RATES_ELEC=[1,2,5,10,25,50,100,200,400,600,700];
 let syncingRateUI=false,rateRequest=null,rateTimer=0;
 function setRateUI(list,pick,disabled){
@@ -1026,7 +1129,7 @@ $("gGo").onclick=async()=>{try{if(gen){gSet(false);return}
   catch(e){$("gMsg").textContent="Không phát được âm thanh: "+(e.message||e.name)}};
 $("gStop").onclick=()=>{if(!gen)return;const g0=gen;gen=null;g0.g.gain.setTargetAtTime(0,g0.ctx.currentTime,0.02);setTimeout(()=>{try{g0.osc.stop();g0.ctx.close()}catch(e){}},250);$("bGen").classList.remove("on");$("gMsg").textContent="Đã dừng phát sóng."};
 function tare(c){
-  if(c.unit==="dBA"&&c.soundRefDbA===MIC_REF_DBA){info(L("Mức âm dBA dùng mốc 45 dBA. Xóa và thêm lại cảm biến để tự hiệu chuẩn lại."));return}
+  if(c.unit==="dBA"&&c.soundRefDbA===MIC_REF_DBA){info(L("Kênh mức âm không hỗ trợ Tare. Hãy kết nối lại micro để thiết lập mốc mới."));return}
   if(c.der){info("Kênh tính toán không dùng Tare. Hãy Tare kênh gốc.");return}
   if(c.raw==null){info("Chưa có dữ liệu từ cảm biến này để Tare.");return}
   c.off=c.cv;c.last=0;rmsReset(c);dirty=true;
@@ -2196,12 +2299,12 @@ EN.push(...[["Đổi màu cảm biến","Change sensor color"],["Bảng màu","C
 EN.push(...[["Cài đặt cảm biến","Sensor settings"],["Tên cảm biến","Sensor name"],["Độ dày đường đồ thị","Graph line width"],["Màu đường đồ thị","Graph line color"],["Tự động","Auto"],["Vui lòng nhập tên cảm biến.","Please enter a sensor name."],["Tên cảm biến tối đa 100 ký tự.","Sensor name must be at most 100 characters."]]);
 EN.push(...[
 ["Mức âm thanh (ước tính)","Sound level (estimated)"],
-["Tự hiệu chuẩn theo âm nền 45 dBA (ước tính).","Automatic ambient reference of 45 dBA (estimated)."],
-["Đang tự hiệu chuẩn 45 dBA… Hãy giữ yên lặng trong khoảng 1,5 giây.","Setting the 45 dBA reference… Keep quiet for about 1.5 seconds."],
-["Đã tự hiệu chuẩn âm nền 45 dBA (ước tính).","Ambient reference set to 45 dBA (estimated)."],
-["Không có tín hiệu micro để hiệu chuẩn.","No microphone signal for calibration."],
-["Không có tín hiệu micro đủ ổn định để hiệu chuẩn. Kiểm tra micro rồi thử lại.","Not enough valid microphone signal for calibration. Check the microphone and try again."],
-["Mức âm dBA dùng mốc 45 dBA. Xóa và thêm lại cảm biến để tự hiệu chuẩn lại.","The dBA channel uses a 45 dBA reference. Remove and add the sensor again to recalibrate."]
+["Không nhận được tín hiệu micro.","No microphone signal."],
+["Không nhận được tín hiệu micro đủ ổn định. Kiểm tra micro rồi thử lại.","Not enough valid microphone signal. Check the microphone and try again."],
+["Kênh mức âm không hỗ trợ Tare. Hãy kết nối lại micro để thiết lập mốc mới.","Tare is unavailable for the sound level channel. Reconnect the microphone to set a new reference."]
+]);
+EN.push(...[
+["Micro đầu vào","Microphone input"],["Micro mặc định của thiết bị","Device default microphone"],["Làm mới danh sách micro","Refresh microphone list"],["Đổi micro","Switch microphone"],["Đang sử dụng: ","Using: "],["Chọn micro trước khi thêm cảm biến âm thanh.","Select a microphone before adding audio sensors."],["Trình duyệt chỉ cung cấp micro mặc định. Hãy làm mới danh sách, cấp quyền hoặc chọn đầu vào trên thiết bị.","Only the default microphone is exposed. Refresh the list, grant access or select input on your device."],["Micro đã chọn","Selected microphone"],["Micro đã chọn (chưa thấy trong danh sách)","Selected microphone (not found)"],["Đang chuẩn bị micro…","Preparing microphone…"],["Đã đổi micro.","Microphone switched."],["Hãy tạm dừng phép đo trước khi đổi micro.","Pause recording before switching microphones."],["Không thể đổi micro: ","Cannot switch microphone: "],["Không thể sử dụng micro: ","Cannot use microphone: "],["Không thể sử dụng micro đã chọn.","Cannot use the selected microphone."],["Không thể lấy danh sách micro.","Cannot list microphones."],["Trình duyệt không hỗ trợ micro hoặc trang chưa dùng kết nối an toàn.","Microphone not supported or the page is not secure."],["Trình duyệt không cho phép chọn micro riêng. Hãy dùng micro mặc định.","This browser does not allow a specific microphone. Use the default input."],["Trình duyệt không hỗ trợ xử lý âm thanh.","Audio processing is not supported by this browser."],["Micro đã ngắt kết nối. Hãy chọn micro khác.","Microphone disconnected. Select another microphone."]
 ]);
 const ENS=EN.slice().sort((a,b)=>b[0].length-a[0].length);
 function trn(s){let r=s;for(const[k,e]of ENS){if(r.includes(k))r=r.split(k).join(e)}return r}
