@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="application-version" content="5.7.1">
-<title>SenseLab v5.7.1 – Thu thập dữ liệu thí nghiệm</title>
+<meta name="application-version" content="5.7.12">
+<title>SenseLab v5.7.12 – Thu thập dữ liệu thí nghiệm</title>
 <style>
 :root{--bg:#f3f5f9;--panel:#fff;--ink:#14213d;--mut:#5d6b85;--line:#d9dfeb;--acc:#0b3d91;--acc2:#e8eefb;--grid:#e6eaf2;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1424;--panel:#161e33;--ink:#e6ebf7;--mut:#93a0bd;--line:#2a3550;--acc:#6ea0ff;--acc2:#1d2a4a;--grid:#232d47}}
@@ -33,6 +33,12 @@ button:has(svg){display:inline-flex;align-items:center;justify-content:center;pa
 .chip.off{opacity:.4}.chip.act{box-shadow:0 0 0 2px var(--acc2)}
 .chip b{font-variant-numeric:tabular-nums;font-size:34px;font-weight:800}
 .chip .tare,.chip .calbtn,.chip .delbtn{padding:2px 5px;min-width:0;margin-left:2px}.chip .tare svg,.chip .calbtn svg{width:16px;height:16px}
+ .sl-dmm-controls{display:flex;flex-direction:column;gap:3px;align-items:center;justify-content:center;margin:5px 0 0;font-variant-numeric:tabular-nums}
+.sl-dmm-mode{font-size:12px!important;font-weight:650;text-align:center;min-height:44px!important;padding:4px 8px!important;max-width:100%;width:132px;border-radius:6px;background:var(--surface,var(--acc2));color:var(--ink)}
+.sl-dmm-note{font-size:10px;color:var(--mut);line-height:1.2;overflow-wrap:anywhere}.sl-dmm-note[hidden]{display:none}
+.m .sl-dmm-controls{margin-top:5px}.m .sl-dmm-mode{min-height:44px!important;width:150px;font-size:13px!important}
+@media(max-width:820px){.sl-dmm-mode{width:100%;min-height:44px!important}.sl-dmm-controls{gap:2px}}
+.sl-range-alert{display:block;margin-top:4px;color:var(--danger,#bc3943);font-size:12px;font-weight:700}.sl-range-alert[hidden]{display:none}
 .chip .disconnectbtn{min-width:44px;min-height:44px;color:#c03939;font-size:23px;line-height:1}.chip .sl-offline{display:block;font-size:11px;color:var(--mut);font-weight:500;margin-top:3px}
 #mathD select{max-width:100%}
 dialog{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:10px;width:min(520px,94vw)}dialog::backdrop{background:rgba(0,0,0,.4)}
@@ -71,12 +77,12 @@ body{font:14px/1.45 "Segoe UI",system-ui,sans-serif;overflow:hidden}button,selec
 #wrap{padding:12px;gap:12px;overflow:hidden;min-height:0}main{background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:visible;min-width:0}#slViews{order:0;min-height:56px;gap:5px;padding:7px 10px;border-bottom:1px solid var(--line);flex-wrap:nowrap;overflow:visible}#slViews button{border:1px solid transparent;background:transparent;color:var(--mut);white-space:nowrap}#slViews button.on{color:var(--acc);background:var(--acc2);border-color:transparent}#slSamples{font-size:12px;color:var(--mut);white-space:nowrap;font-variant-numeric:tabular-nums;padding-right:4px}#stage{order:1;margin:0;border:0;border-radius:0;min-height:0;background:var(--panel)}#tools{order:2;margin:0;padding:6px 9px;gap:5px;flex-wrap:nowrap;overflow:visible;position:relative;z-index:10;border-top:1px solid var(--line)}#tools .sl-popup{top:auto;bottom:calc(100% + 6px);left:auto;right:0}#tools .tl,#bFit{border-color:transparent;color:var(--mut);white-space:nowrap}#tools .tl.on{background:var(--acc2);color:var(--acc)}.sl-toolsep{height:25px;width:1px;background:var(--line);margin:0 2px;flex:none}
 #side{order:2;width:264px;border:1px solid var(--line);border-radius:12px;background:var(--panel);overflow:hidden}.sl-sidehead{padding:13px 14px 10px;display:flex;align-items:center;justify-content:space-between;font-size:14px;font-weight:700;border-bottom:1px solid var(--line);flex:none}.sl-count{font-size:12px;color:var(--mut);background:var(--surface);padding:2px 9px;border:1px solid var(--line);border-radius:20px;font-variant-numeric:tabular-nums}#chips{padding:10px;gap:9px}.chip{border:1px solid var(--line)!important;border-left:4px solid var(--channel,var(--acc))!important;background:var(--surface);border-radius:10px;padding:10px;gap:6px 8px;min-width:0}.chip.act{box-shadow:inset 0 0 0 1px var(--channel,var(--acc));background:var(--panel)}.chip input[type=checkbox]{width:22px!important;height:22px!important;min-width:22px}.chip .cn{font-size:13px;line-height:1.2;font-weight:650}.chip .cvv{text-align:left;padding:5px 0 3px 2px;overflow-wrap:anywhere}.chip b{font-size:clamp(24px,3vw,38px);letter-spacing:-1px;line-height:1.1;color:var(--ink)}.chip .cu{font-size:14px;letter-spacing:0}.chip .cbt{justify-content:flex-end;gap:4px}.chip .cbt button{width:44px;height:44px;min-height:44px;margin:0;padding:8px}.chip .cbt button svg{width:18px;height:18px}.chip .cbt .delbtn{font-size:21px}.chip.off{opacity:.55}#slSession{display:flex;align-items:center;justify-content:space-between;padding:9px 12px 0;border-top:1px solid var(--line);font-size:12px;flex:none;color:var(--mut)}#slState{display:flex;align-items:center;gap:6px;font-weight:600}#slState i{width:8px;height:8px;border-radius:50%;background:var(--mut)}#slState.recording{color:var(--good)}#slState.recording i{background:var(--good);box-shadow:0 0 0 3px var(--acc2)}#slElapsed{font-variant-numeric:tabular-nums;font-weight:650;color:var(--ink)}#ctl{padding:10px 12px 12px;gap:7px;border-top:0}#ctl button{height:48px;min-width:0;white-space:nowrap;font-size:13px}#ctl button svg{width:17px;height:17px}#bStart{background:#168353;border-color:#168353}#bPause{background:#bd3943;border-color:#bd3943}#bStart:disabled,#bPause:disabled{opacity:.38}
 .empty{z-index:1;pointer-events:none;align-items:center}.sl-empty-inner{display:grid;justify-items:center;gap:9px;max-width:330px;padding:14px;background:var(--panel);border-radius:14px}.sl-empty-icon{width:54px;height:54px;border-radius:16px;background:var(--acc2);color:var(--acc);display:grid;place-items:center}.sl-empty-icon svg{width:34px;height:34px}.sl-empty-inner strong{font-size:17px;color:var(--ink)}.sl-empty-inner span:not(.sl-empty-icon){font-size:13px}.sl-empty-inner button{pointer-events:auto;color:var(--acc);background:var(--acc2);border:1px solid transparent;margin-top:2px}.m{border-width:1px;background:var(--surface);border-radius:12px}.m .v{font-weight:750}#meters{grid-template-columns:repeat(auto-fill,minmax(min(220px,100%),1fr))}th,td{padding:9px 12px}tbody tr:nth-child(even){background:var(--surface)}dialog{padding:20px;border-radius:14px;max-height:calc(100dvh - 30px);overflow:auto;box-shadow:var(--shadow)}dialog h2{font-size:19px;margin:0 0 8px}dialog p{color:var(--mut);font-size:13px}dialog input:not([type=checkbox]):not([type=range]){min-height:40px;max-width:100%;border:1px solid var(--line);border-radius:8px;padding:7px 9px;background:var(--surface);color:var(--ink)}dialog input[type=checkbox]{width:20px;height:20px;vertical-align:middle;accent-color:var(--acc)}dialog input[type=range]{min-height:35px;accent-color:var(--acc)}.calr{gap:8px}
-@media(max-width:1180px){#tools .sl-btn-label{display:none}#tools .sl-menu summary span{display:inline}#side{width:246px}}
-@media(max-width:900px){#slHeader{gap:8px;padding:7px 10px}.sl-brand h1{font-size:17px}.sl-head-actions,.sl-head-end{gap:3px}#slMeasure{gap:7px;padding:7px 10px}.sl-setting{gap:5px}.sl-setting label{font-size:11px}#wrap{padding:8px;gap:8px}#side{width:220px}#slViews .sl-btn-label{font-size:12px}#slViews{padding:5px 6px}#slSamples{font-size:11px}#tools{padding:5px;gap:3px}.sl-toolsep{display:none}#tools .sl-menu summary{padding:7px}#tools .sl-menu summary span{display:none}#ctl button .sl-btn-label{font-size:12px}}
+@media(max-width:1180px){#tools > button > .sl-btn-label{display:none}#tools .sl-menu summary span{display:inline}#side{width:246px}}
+@media(max-width:900px){#slHeader{gap:8px;padding:7px 10px}.sl-brand h1{font-size:17px}.sl-head-actions,.sl-head-end{gap:3px}#slMeasure{gap:7px;padding:7px 10px}.sl-setting{gap:5px}.sl-setting label{font-size:11px}#wrap{padding:8px;gap:8px}#side{width:220px}#slViews .sl-btn-label{font-size:12px}#slViews{padding:5px 6px}#slSamples{font-size:11px}#tools{padding:5px;gap:3px}.sl-toolsep{display:none}#tools .sl-menu summary{padding:7px}#tools .sl-menu > summary > span{display:inline}#ctl button .sl-btn-label{font-size:12px}}
 @media(max-width:720px){#slHeader{flex-wrap:wrap;gap:5px;padding:6px 8px}.sl-brand{margin-right:auto}.sl-head-actions{order:2;width:100%;justify-content:flex-start;gap:5px}.sl-head-end{margin-left:0}#slHeader .sl-head-actions button,#slHeader .sl-head-actions summary{min-height:44px}#slMeasure{flex-wrap:wrap;gap:5px 8px;padding:6px 8px}.sl-setting label{display:block;font-size:10px}.sl-setting{display:grid;gap:1px}.sl-setting input,.sl-setting select{min-height:44px}#slMeasure .sl-flex{display:none}#measureMenu summary span{display:none}#bClear .sl-btn-label,#bSnap .sl-btn-label{display:none}#wrap{padding:6px;gap:6px}#slSamples{display:none}#slViews .sl-btn-label{font-size:11px}#slViews button{padding:6px 7px;gap:4px}#slViews button svg{width:16px;height:16px}#side{width:185px}#ctl{padding:6px;gap:5px}#ctl button .sl-btn-label{display:none}#ctl button svg{width:22px;height:22px}.chip b{font-size:27px}#tools .sl-menu summary{padding:6px;gap:3px}}
 @media(max-width:720px) and (orientation:portrait){#wrap{flex-direction:column}main{min-height:140px;flex:1}#side{width:auto;max-height:205px;flex:none;display:grid;grid-template-columns:minmax(0,1fr) 104px;grid-template-rows:auto minmax(0,1fr) auto}.sl-sidehead{grid-column:1/-1;padding:5px 10px;font-size:12px}.sl-sidehead .sl-count{padding:0 7px}#chips{grid-column:1;grid-row:2/4;display:flex;flex-direction:row;overflow-x:auto;overflow-y:hidden;padding:6px;min-height:112px;max-height:155px;align-items:stretch}.chip{min-width:135px;max-width:190px;padding:5px;gap:3px 5px;align-content:center}.chip .cn{font-size:11px}.chip .cvv{padding:2px}.chip .cbt{gap:1px}.chip .cbt button{width:44px;height:44px}.chip b{font-size:25px}#slSession{grid-column:2;grid-row:2;flex-direction:column;align-items:flex-start;gap:3px;padding:6px 7px 0;border:0;font-size:10px}#ctl{grid-column:2;grid-row:3;align-self:end}#slViews{min-height:48px}#tools{min-height:48px}.sl-empty-inner{padding:6px;gap:5px}.sl-empty-icon{width:38px;height:38px}.sl-empty-icon svg{width:25px;height:25px}.sl-empty-inner strong{font-size:15px}.sl-empty-inner span:not(.sl-empty-icon){font-size:11px}.sl-popup{max-width:calc(100vw - 16px)}#fileMenu .sl-popup{left:auto;right:0}}
 @media(max-height:540px) and (orientation:landscape){#slHeader{padding:3px 8px;flex-wrap:nowrap}.sl-head-actions{width:auto;order:0}#slMeasure{padding:3px 8px;flex-wrap:nowrap}.sl-setting{display:flex}.sl-setting label{display:none}#wrap{padding:5px;gap:5px}#side{width:185px}.sl-sidehead{padding:5px 9px}#chips{padding:5px}.chip{padding:5px;gap:2px}.chip b{font-size:25px}#ctl{padding:5px}.sl-session{padding:5px}#slViews{min-height:44px;padding:2px 5px}#tools{padding:2px 5px}.sl-empty-inner{gap:3px;padding:4px}.sl-empty-icon{display:none}}
-@media(max-width:380px){#slHeader .sl-head-actions .sl-btn-label{display:none}#slHeader .sl-head-actions #bBle .sl-btn-label,#slHeader .sl-head-actions #bUsb .sl-btn-label{display:inline}#slViews button svg{display:none}#tools{gap:1px}#tools button:has(svg){padding:6px;min-width:44px}#tools .sl-menu summary svg:last-child{display:none}}
+@media(max-width:380px){#slHeader .sl-head-actions > button > .sl-btn-label{display:none}#slHeader .sl-head-actions #bBle .sl-btn-label,#slHeader .sl-head-actions #bUsb .sl-btn-label{display:inline}#slViews button svg{display:none}#tools{gap:1px}#tools button:has(svg){padding:6px;min-width:44px}#tools .sl-menu summary svg:last-child{display:none}}
 
 
 /* Compact portrait controls, while maintaining 44px interactive targets. */
@@ -113,7 +119,7 @@ main{container-type:inline-size}
 #slBottom .sl-toolsep{display:none}
 
 @container (max-width:1450px){#slBottom #tools > button .sl-btn-label,#slBottom #bClear .sl-btn-label{display:none}#slBottom #tools > button,#slBottom #bClear{width:44px;min-width:44px;padding:6px;justify-content:center}}
-@container (max-width:1000px){#slBottom #tools .sl-menu summary span,#slBottom #tools .sl-menu summary svg:last-child{display:none}#slBottom #tools .sl-menu summary{width:44px;min-width:44px;padding:6px;justify-content:center}}
+@container (max-width:1000px){#slBottom #tools .sl-menu > summary > svg:last-child{display:none}#slBottom #tools .sl-menu > summary{width:auto;min-width:44px;padding:6px 8px;justify-content:center}#slBottom #tools .sl-menu > summary > span{display:inline}}
 #slBottom #tools[style*="none"] + #slMeasure{border-left:0;padding-left:0}
 @container (max-width:930px){#slBottom #slMeasure .sl-setting label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}#slBottom #measureMenu summary span,#slBottom #measureMenu summary svg:last-child,#slBottom #bSnap .sl-btn-label{display:none}#slBottom #measureMenu summary{width:44px;justify-content:center}#slBottom #dur{width:78px!important}}
 @container (max-width:600px){#slBottom{padding:3px 5px;gap:4px}#slBottom #slMeasure{padding-left:5px}#slBottom #rate{width:94px}#slBottom #dur{width:72px!important}}
@@ -209,6 +215,29 @@ main{container-type:inline-size}
 #anMsg{font-size:12px;color:var(--mut);min-height:17px}
 .an-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:9px}.an-actions button{flex:1}
 @media(max-width:420px){#anDialog{padding:12px}.an-controls{gap:6px}.an-controls select{padding:5px}}
+#slTiming[hidden]{display:none!important}
+
+/* Menu labels are not toolbar labels: keep full names at every screen size. */
+.sl-menu .sl-popup button{
+  display:flex;align-items:center;justify-content:flex-start;
+  min-height:44px;width:100%;text-align:left;white-space:normal!important;
+  gap:9px;padding:8px 10px;line-height:1.35;
+}
+.sl-menu .sl-popup button > .sl-btn-label{
+  display:inline!important;visibility:visible!important;
+  min-width:0;white-space:normal;overflow-wrap:anywhere;
+}
+.sl-menu .sl-popup button > svg{flex:0 0 18px;width:18px;height:18px}
+#slBottom #tools > .sl-menu > summary{
+  width:auto;min-width:44px;white-space:nowrap;gap:5px;
+}
+#slBottom #tools > .sl-menu > summary > span{display:inline!important}
+#slBottom #tools > #bFit{width:auto;min-width:44px;padding:6px 8px;gap:5px}
+#slBottom #tools > #bFit > .sl-btn-label{display:inline!important}
+@media(max-width:900px){
+  .sl-menu .sl-popup button{font-size:13px}
+  .sl-menu .sl-popup{width:max-content;min-width:min(235px,calc(100vw - 16px));max-width:calc(100vw - 16px)}
+}
 </style>
 </head>
 <body>
@@ -219,7 +248,7 @@ main{container-type:inline-size}
 <main>
 <div class="bar" id="slViews">
 <button class="vw on" data-v="graph">Đồ thị</button><button class="vw" data-v="xy">Đồ thị X–Y</button><button class="vw" data-v="table">Bảng số liệu</button><button class="vw" data-v="meters">Đồng hồ số</button>
-<span class="sl-flex"></span><span class="sl-samples" id="slSamples">0 mẫu</span></div>
+<span class="sl-flex"></span><span id="slTiming" class="sl-samples" hidden></span><span class="sl-samples" id="slSamples">0 mẫu</span></div>
 <div id="xyBar">
 <label>X <select id="xyX" aria-label="Trục X"></select></label>
 <button id="xySwap" type="button" title="Đổi trục X–Y" aria-label="Đổi trục X–Y">⇄</button>
@@ -233,7 +262,7 @@ main{container-type:inline-size}
 <div class="empty" id="empty"><div class="sl-empty-inner"><span class="sl-empty-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 15h4l3-9 4 13 3-7h4"/></svg></span><strong>Chưa có dữ liệu</strong><span>Kết nối cảm biến hoặc tạo cảm biến giả lập để bắt đầu.</span><button id="slTry" type="button">Thử cảm biến giả lập</button></div></div>
 </div>
 <div id="slBottom"><div class="bar" id="tools"><button class="tl on" data-t="pan">Kéo / thu phóng</button><button class="tl" data-t="delta">Đo 2 điểm (Δt, Δy)</button><button class="tl" data-t="region">Chọn vùng (thống kê)</button><button id="bFit">Hiện toàn bộ</button><span class="sl-toolsep"></span><details class="sl-menu" id="analysisMenu"><summary><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></svg><span>Phân tích</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><div class="sl-popup"><button id="bAnalysis">Thống kê và hồi quy</button><button id="bDer">Đạo hàm dy/dt</button><button id="bMath">Tính toán đồ thị (cộng, trừ, nhân, chia, nghịch đảo)</button><button id="bCrop" disabled>Giữ lại vùng chọn (cắt lấy phần đã chọn)</button><button id="bCut" disabled>Cắt bỏ vùng chọn (xóa phần đã chọn)</button><button id="bUndo" disabled>Hoàn tác</button></div></details><details class="sl-menu" id="displayMenu"><summary><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M19 5l-2 2M7 17l-2 2"/></svg><span>Hiển thị</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><div class="sl-popup"><label style="display:flex;gap:6px;align-items:center"><span class="ico" data-i="smooth" title="Làm mượt"></span><select id="smooth" title="Làm mượt" aria-label="Làm mượt"><option value="0">Tắt</option><option value="2">Nhẹ</option><option value="7">Vừa</option><option value="25">Mạnh</option></select></label><label style="display:flex;gap:6px;align-items:center"><span class="ico" data-i="mode" title="Kiểu hiển thị"></span><select id="mode" title="Kiểu hiển thị" aria-label="Kiểu hiển thị"><option value="line">Đường</option><option value="point">Điểm</option><option value="both" selected>Đường và điểm</option></select></label></div></details></div>
-<div id="slMeasure"><details class="sl-menu" id="measureSettings"><summary title="Cài đặt đo" aria-label="Cài đặt đo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="9" cy="6" r="2" fill="var(--panel)"/><circle cx="15" cy="12" r="2" fill="var(--panel)"/><circle cx="10" cy="18" r="2" fill="var(--panel)"/></svg><span>Cài đặt đo</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><div class="sl-popup"><div class="sl-setting"><label for="rate">Tốc độ lấy mẫu</label><select id="rate" aria-label="Tốc độ lấy mẫu"><option value="1">1 Hz</option><option value="10" selected>10 Hz</option><option value="50">50 Hz</option><option value="100">100 Hz</option><option value="500">500 Hz</option><option value="1000">1000 Hz</option><option value="5000">5000 Hz</option><option value="10000">10000 Hz</option><option value="20000">20000 Hz</option><option value="50000">50000 Hz</option><option value="100000">100000 Hz</option></select><small id="rateSyncStatus" hidden role="status"></small><button id="bSyncRate" type="button" hidden>Đồng bộ tốc độ</button></div><div class="sl-setting sl-duration"><label for="dur">Thời gian đo</label><div class="sl-time"><input id="dur" type="number" min="0" step="any" placeholder="∞" title="Thời gian đo (để trống = không giới hạn)" aria-label="Thời gian đo" style="width:104px;font:inherit;padding:5px 6px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink)"><select id="durU" title="Đơn vị thời gian đo" aria-label="Đơn vị thời gian đo"><option value="0.001">µs</option><option value="1">ms</option><option value="1000" selected>s</option></select></div><small id="offlinePreset" hidden></small></div></div></details><details class="sl-menu" id="measureMenu"><summary><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M19 5l-2 2M7 17l-2 2"/></svg><span>Chế độ đo</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><div class="sl-popup"><button id="bTrig">Trigger (cạnh lên / cạnh xuống)</button><button id="bManual">Đo thủ công (mỗi lần bấm lấy một mẫu)</button><button id="bOv">Lớp phủ thí nghiệm (so sánh nhiều lần đo)</button></div></details><button id="bSnap" style="display:none">Lấy một mẫu (phím Space)</button><span class="sl-flex"></span><button id="bClear">Xóa dữ liệu</button></div>
+<div id="slMeasure"><details class="sl-menu" id="measureSettings"><summary title="Cài đặt đo" aria-label="Cài đặt đo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="9" cy="6" r="2" fill="var(--panel)"/><circle cx="15" cy="12" r="2" fill="var(--panel)"/><circle cx="10" cy="18" r="2" fill="var(--panel)"/></svg><span>Cài đặt đo</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><div class="sl-popup"><div class="sl-setting"><label for="rate">Tốc độ lấy mẫu</label><select id="rate" aria-label="Tốc độ lấy mẫu"><option value="1">1 Hz</option><option value="10" selected>10 Hz</option><option value="50">50 Hz</option><option value="100">100 Hz</option><option value="500">500 Hz</option><option value="1000">1000 Hz</option><option value="5000">5000 Hz</option><option value="10000">10000 Hz</option><option value="20000">20000 Hz</option><option value="50000">50000 Hz</option><option value="100000">100000 Hz</option></select><small id="rateSyncStatus" hidden role="status"></small><button id="bSyncRate" type="button" hidden>Đồng bộ tốc độ</button></div><div class="sl-setting"><label for="rmsWindow">Cửa sổ đồng hồ (V/A)</label><select id="rmsWindow" aria-label="Cửa sổ đồng hồ (V/A)" title="200 ms phù hợp AC 50/60 Hz; ưu tiên lấy mẫu 400 Hz"><option value="200" selected>200 ms</option><option value="500">500 ms</option><option value="1000">1 s</option><option value="2000">2 s</option></select></div><div class="sl-setting sl-duration"><label for="dur">Thời gian đo</label><div class="sl-time"><input id="dur" type="number" min="0" step="any" placeholder="∞" title="Thời gian đo (để trống = không giới hạn)" aria-label="Thời gian đo" style="width:104px;font:inherit;padding:5px 6px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink)"><select id="durU" title="Đơn vị thời gian đo" aria-label="Đơn vị thời gian đo"><option value="0.001">µs</option><option value="1">ms</option><option value="1000" selected>s</option></select></div><small id="offlinePreset" hidden></small></div></div></details><details class="sl-menu" id="measureMenu"><summary><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M19 5l-2 2M7 17l-2 2"/></svg><span>Chế độ đo</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><div class="sl-popup"><button id="bTrig">Trigger (cạnh lên / cạnh xuống)</button><button id="bManual">Đo thủ công (mỗi lần bấm lấy một mẫu)</button><button id="bOv">Lớp phủ thí nghiệm (so sánh nhiều lần đo)</button></div></details><button id="bSnap" style="display:none">Lấy một mẫu (phím Space)</button><span class="sl-flex"></span><button id="bClear">Xóa dữ liệu</button></div>
 </div>
 </main></div>
 <div id="slToast" hidden>
@@ -283,9 +312,9 @@ main{container-type:inline-size}
 <h2>Hướng dẫn sử dụng</h2>
 <div class="hvi">
 <h3>1. Bắt đầu nhanh</h3><ul><li>Kết nối cảm biến thật bằng nút USB hoặc BLE (Chrome/Edge), hoặc bấm icon đồ thị hình sin để tạo cảm biến giả lập bằng hàm số y(t), hoặc dùng cảm biến có sẵn trên máy (micro, gia tốc, con quay, ánh sáng) bằng icon điện thoại.</li><li>Chọn tốc độ lấy mẫu, (tuỳ chọn) thời gian đo và trigger, rồi bấm nút xanh <b>Bắt đầu</b> dưới cột cảm biến. Nút đỏ <b>Tạm dừng</b> dừng ghi; bấm Bắt đầu để ghi tiếp.</li></ul>
-<h3>2. Kết nối thiết bị và cảm biến tích hợp</h3><ul><li>BLE: Service <code>12345678-1234-5678-1234-56789abcdef0</code>, Characteristic (Notify) <code>12345678-1234-5678-1234-56789abcdef1</code>.</li><li>Dữ liệu: gói nhị phân 12 byte (AA 55, ID, thời gian ms uint32, float32, XOR) hoặc dòng JSON/CSV. Bấm nút kết nối nhiều lần để nối nhiều thiết bị; cùng loại cảm biến ở thiết bị khác nhau là các kênh riêng.</li><li>Cảm biến tích hợp: bấm icon điện thoại để dùng micro (mức âm thanh dBFS, tần số âm thanh), gia tốc kế, con quay, góc nghiêng và cảm biến ánh sáng có sẵn trên laptop, máy tính bảng hoặc điện thoại. Tích chọn cảm biến cần dùng rồi bấm Thêm; trình duyệt sẽ hỏi quyền truy cập. Mỗi cảm biến là một kênh như cảm biến thường (bấm × trên thẻ để gỡ).</li><li>Lưu ý: các cảm biến này lấy mẫu tối đa 100 mẫu/giây; mức âm là dBFS tương đối, chưa hiệu chuẩn thành dB SPL; laptop thường không có cảm biến chuyển động; nếu micro bị chặn khi xem trong khung nhúng, hãy lưu trang về máy và mở trực tiếp bằng Chrome hoặc Edge. Trên Android hãy mở trang bằng trình duyệt Chrome chứ không qua ứng dụng; hộp thoại cảm biến tích hợp có dòng chẩn đoán cho biết khung nhúng có đang chặn cảm biến hay không.</li><li>Nếu trình duyệt báo “kết nối không an toàn” (Not secure), micro, cảm biến chuyển động, Bluetooth và USB sẽ bị chặn vì các tính năng này chỉ hoạt động trên trang HTTPS (hoặc localhost). Hãy mở trang qua địa chỉ https://.</li><li>Đo sóng âm: trong Cảm biến tích hợp, tích “Sóng âm (biên độ)” để ghi dạng sóng thật từ micro ở tần số lấy mẫu của micro (khoảng 44,1 hoặc 48 kHz). Thời gian đo tối đa khoảng 1 giây; có thể đặt thời gian ngắn hơn (ví dụ 20 ms). Dùng Trigger trên kênh này (mức 0, cạnh lên) để dừng sóng đứng yên như máy hiện sóng, rồi dùng Đo 2 điểm để đo chu kỳ T và tần số f = 1/T, hoặc đo thời gian âm đi giữa hai thời điểm để tính tốc độ âm.</li></ul>
-<h3>3. Ghi dữ liệu</h3><ul><li>Tốc độ 1 Hz đến 100000 Hz. Khi kết nối cảm biến thật có khai báo cấu hình (ví dụ cảm biến điện áp ADS1115), app chỉ hiện các mức tốc độ mà cảm biến hỗ trợ và tự đặt tốc độ mặc định của cảm biến. Từ 500 Hz trở lên thời gian đo tối đa bị giới hạn để app không bị chậm.</li><li>Thời gian đo (µs, ms, s): phép đo tự dừng khi đủ thời gian. Để trống là không giới hạn.</li><li>Trigger: chọn kênh nguồn, mức và cạnh lên/xuống; phép đo chỉ ghi (t = 0) khi tín hiệu cắt qua mức.</li><li>Đo thủ công: mỗi lần bấm nút dấu cộng (hoặc phím Space) lấy một mẫu.</li><li>Phát sóng: bấm icon loa để phát sóng sine hoặc vuông từ 0,1 Hz đến 1000 Hz ra loa hoặc tai nghe; chọn tần số bằng ô nhập, thanh trượt hoặc các nút gợi ý, và điều chỉnh biên độ (âm lượng). Icon loa sáng lên khi đang phát. Có thể kết hợp với đo sóng âm bằng micro để kiểm tra tần số.</li></ul>
-<h3>4. Xem đồ thị</h3><ul><li>Cuộn chuột hoặc chụm hai ngón để thu phóng, kéo để di chuyển. Nhấp/chạm vào một điểm để xem thời gian và giá trị.</li><li>Chọn kiểu đường/điểm, mức làm mượt; tích ô vuông ở thẻ cảm biến để hiện/ẩn kênh. Chuyển giữa Đồ thị, Bảng số liệu và Đồng hồ số.</li></ul>
+<h3>2. Kết nối thiết bị và cảm biến tích hợp</h3><ul><li>Bật cảm biến, bấm Kết nối BLE hoặc Kết nối USB và chọn thiết bị cần sử dụng. Bấm nút kết nối nhiều lần để nối nhiều thiết bị; các cảm biến thuộc thiết bị khác nhau được hiển thị thành các kênh riêng.</li><li>Cảm biến tích hợp: bấm icon điện thoại để dùng micro (mức âm thanh dBFS, tần số âm thanh), gia tốc kế, con quay, góc nghiêng và cảm biến ánh sáng có sẵn trên laptop, máy tính bảng hoặc điện thoại. Tích chọn cảm biến cần dùng rồi bấm Thêm; trình duyệt sẽ hỏi quyền truy cập. Mỗi cảm biến là một kênh như cảm biến thường (bấm × trên thẻ để gỡ).</li><li>Lưu ý: các cảm biến này lấy mẫu tối đa 100 mẫu/giây; mức âm là dBFS tương đối, chưa hiệu chuẩn thành dB SPL; laptop thường không có cảm biến chuyển động; nếu micro bị chặn khi xem trong khung nhúng, hãy lưu trang về máy và mở trực tiếp bằng Chrome hoặc Edge. Trên Android hãy mở trang bằng trình duyệt Chrome chứ không qua ứng dụng; hộp thoại cảm biến tích hợp có dòng chẩn đoán cho biết khung nhúng có đang chặn cảm biến hay không.</li><li>Nếu trình duyệt báo “kết nối không an toàn” (Not secure), micro, cảm biến chuyển động, Bluetooth và USB sẽ bị chặn vì các tính năng này chỉ hoạt động trên trang HTTPS (hoặc localhost). Hãy mở trang qua địa chỉ https://.</li><li>Đo sóng âm: trong Cảm biến tích hợp, tích “Sóng âm (biên độ)” để ghi dạng sóng thật từ micro ở tần số lấy mẫu của micro (khoảng 44,1 hoặc 48 kHz). Thời gian đo tối đa khoảng 1 giây; có thể đặt thời gian ngắn hơn (ví dụ 20 ms). Dùng Trigger trên kênh này (mức 0, cạnh lên) để dừng sóng đứng yên như máy hiện sóng, rồi dùng Đo 2 điểm để đo chu kỳ T và tần số f = 1/T, hoặc đo thời gian âm đi giữa hai thời điểm để tính tốc độ âm.</li></ul>
+<h3>3. Ghi dữ liệu</h3><ul><li>Tốc độ 1 Hz đến 100000 Hz. Khi kết nối cảm biến tương thích, phần mềm hiển thị các mức tốc độ được hỗ trợ và chọn tốc độ mặc định của cảm biến. Từ 500 Hz trở lên thời gian đo tối đa bị giới hạn để app không bị chậm.</li><li>Thời gian đo (µs, ms, s): phép đo tự dừng khi đủ thời gian. Để trống là không giới hạn.</li><li>Trigger: chọn kênh nguồn, mức và cạnh lên/xuống; phép đo chỉ ghi (t = 0) khi tín hiệu cắt qua mức.</li><li>Đo thủ công: mỗi lần bấm nút dấu cộng (hoặc phím Space) lấy một mẫu.</li><li>Phát sóng: bấm icon loa để phát sóng sine hoặc vuông từ 0,1 Hz đến 1000 Hz ra loa hoặc tai nghe; chọn tần số bằng ô nhập, thanh trượt hoặc các nút gợi ý, và điều chỉnh biên độ (âm lượng). Icon loa sáng lên khi đang phát. Có thể kết hợp với đo sóng âm bằng micro để kiểm tra tần số.</li></ul>
+<h3>Đồng hồ điện áp và dòng điện (AC/DC)</h3><ul><li>Chọn DC để xem giá trị trung bình có dấu; AC để xem RMS thành phần xoay chiều; AC + DC để xem RMS tổng; Tức thời để xem mẫu mới nhất. Mỗi thẻ và đồng hồ chỉ hiển thị một giá trị chính. Tốc độ điện áp/dòng điện: 1, 2, 5, 10, 25, 50, 100, 200, 400, 600, 700 Hz (cần firmware tương thích). Chọn cửa sổ 200 ms (mặc định), 500 ms, 1 s hoặc 2 s trong Cài đặt đo. Giá trị đồng hồ được cập nhật định kỳ, không làm thay đổi dạng sóng, bảng và dữ liệu lưu. Với AC 50/60 Hz, ưu tiên 400 Hz hoặc thử 600–700 Hz; kiểm tra tốc độ thực nhận. Kiểm tra tốc độ thực tế và số đoạn gián đoạn bên cạnh số mẫu. Tốc độ lấy mẫu được giữ cố định trong khi ghi. Thống kê/hồi quy vẫn tính RMS vùng đã chọn.</li></ul><h3>4. Xem đồ thị</h3><ul><li>Cuộn chuột hoặc chụm hai ngón để thu phóng, kéo để di chuyển. Nhấp/chạm vào một điểm để xem thời gian và giá trị.</li><li>Chọn kiểu đường/điểm, mức làm mượt; tích ô vuông ở thẻ cảm biến để hiện/ẩn kênh. Chuyển giữa Đồ thị, Bảng số liệu và Đồng hồ số.</li></ul>
 <h3>5. Công cụ phân tích</h3><ul><li>Đo 2 điểm: Δt, Δy, độ dốc và tần số f = 1/Δt.</li><li>Chọn vùng: Min, Max, trung bình, diện tích; sau đó có thể Giữ lại hoặc Cắt bỏ vùng đã chọn (có Hoàn tác).</li><li>Đạo hàm dy/dt (tìm điểm tương đương khi chuẩn độ pH) và Tính toán đồ thị (cộng, trừ, nhân, chia, nghịch đảo).</li></ul>
 <h3>6. Cảm biến</h3><ul><li>Tare đặt giá trị hiện tại về 0. Hiệu chuẩn pH 2 điểm (mặc định 4,1 và 7,1, sửa được) có ở thẻ cảm biến pH.</li></ul>
 <h3>7. So sánh, lưu và xuất</h3><ul><li>Lớp phủ thí nghiệm: lưu lần đo hiện tại làm nét đứt mờ rồi đo lần sau chồng lên.</li><li>Lưu/Mở kết quả đo (.dt), xuất CSV (cấu trúc như bảng số liệu) và lưu ảnh PNG đồ thị. Trên claude.ai tệp .dt được lưu với đuôi .dt.json.</li></ul>
@@ -293,9 +322,9 @@ main{container-type:inline-size}
 </div>
 <div class="hen">
 <h3>1. Quick start</h3><ul><li>Connect a real sensor with the USB or BLE button (Chrome/Edge), or press the sine-wave icon to create a simulated sensor from a function y(t), or use the sensors built into your device (microphone, accelerometer, gyroscope, light) with the phone icon.</li><li>Choose the sampling rate and, optionally, the measurement time and trigger, then press the green <b>Start</b> button below the sensor cards. The red <b>Pause</b> button stops recording; press Start to continue.</li></ul>
-<h3>2. Connecting devices and built-in sensors</h3><ul><li>BLE: Service <code>12345678-1234-5678-1234-56789abcdef0</code>, Characteristic (Notify) <code>12345678-1234-5678-1234-56789abcdef1</code>.</li><li>Data: 12-byte binary packets (AA 55, ID, uint32 time in ms, float32, XOR) or JSON/CSV lines. Press a connect button several times to connect several devices; sensors of the same type on different devices become separate channels.</li><li>Built-in sensors: press the phone icon to use the microphone (sound level in dBFS, sound frequency), accelerometer, gyroscope, tilt angles and light sensor of your laptop, tablet or phone. Tick the sensors you want and press Add; the browser will ask for permission. Each sensor becomes a channel like any other (press × on its card to remove it).</li><li>Notes: these sensors sample at up to 100 samples per second; the sound level is a relative dBFS value, not calibrated to dB SPL; laptops usually have no motion sensors; if the microphone is blocked in an embedded view, save the page to your computer and open it directly in Chrome or Edge. On Android, open the page in the Chrome browser rather than inside an app; the built-in sensors dialog has a diagnostics line that tells you whether the embedding frame is blocking the sensors.</li><li>If the browser reports “Not secure”, the microphone, motion sensors, Bluetooth and USB are blocked because these features only work on HTTPS pages (or localhost). Open the page from an https:// address.</li><li>Sound wave measurement: in Built-in sensors, tick “Sound wave (amplitude)” to record the real waveform from the microphone at its sampling rate (about 44.1 or 48 kHz). The maximum measurement time is about 1 second; you can set a shorter time (for example 20 ms). Use Trigger on this channel (level 0, rising edge) to hold the wave steady like an oscilloscope, then use Measure 2 points to read the period T and frequency f = 1/T, or the time delay of a sound between two moments to compute the speed of sound.</li></ul>
-<h3>3. Recording</h3><ul><li>Rates from 1 Hz to 100000 Hz. When a real sensor that reports its configuration is connected (for example the ADS1115 voltage sensor), the app shows only the rates the sensor supports and selects the sensor's default rate. From 500 Hz up, the maximum measurement time is limited to keep the app responsive.</li><li>Measurement time (µs, ms, s): the measurement stops automatically when it ends. Leave empty for no limit.</li><li>Trigger: choose a source channel, a level and a rising/falling edge; recording starts (t = 0) when the signal crosses the level.</li><li>Manual measurement: each press of the plus button (or the Space key) takes one sample.</li><li>Signal generator: press the speaker icon to play a sine or square wave from 0.1 Hz to 1000 Hz through the speaker or headphones; set the frequency with the number box, the slider or the preset buttons, and adjust the amplitude (volume). The speaker icon lights up while playing. You can combine it with the microphone sound wave measurement to check the frequency.</li></ul>
-<h3>4. Viewing the graph</h3><ul><li>Scroll or pinch to zoom, drag to pan. Click/tap a point to read its time and value.</li><li>Choose line/points style and a smoothing level; use the checkbox on a sensor card to show/hide a channel. Switch between Graph, Table and Meters.</li></ul>
+<h3>2. Connecting devices and built-in sensors</h3><ul><li>Turn on the sensor, press Connect BLE or Connect USB, then select the device. Press a connect button again to connect additional devices; sensors from different devices appear as separate channels.</li><li>Built-in sensors: press the phone icon to use the microphone (sound level in dBFS, sound frequency), accelerometer, gyroscope, tilt angles and light sensor of your laptop, tablet or phone. Tick the sensors you want and press Add; the browser will ask for permission. Each sensor becomes a channel like any other (press × on its card to remove it).</li><li>Notes: these sensors sample at up to 100 samples per second; the sound level is a relative dBFS value, not calibrated to dB SPL; laptops usually have no motion sensors; if the microphone is blocked in an embedded view, save the page to your computer and open it directly in Chrome or Edge. On Android, open the page in the Chrome browser rather than inside an app; the built-in sensors dialog has a diagnostics line that tells you whether the embedding frame is blocking the sensors.</li><li>If the browser reports “Not secure”, the microphone, motion sensors, Bluetooth and USB are blocked because these features only work on HTTPS pages (or localhost). Open the page from an https:// address.</li><li>Sound wave measurement: in Built-in sensors, tick “Sound wave (amplitude)” to record the real waveform from the microphone at its sampling rate (about 44.1 or 48 kHz). The maximum measurement time is about 1 second; you can set a shorter time (for example 20 ms). Use Trigger on this channel (level 0, rising edge) to hold the wave steady like an oscilloscope, then use Measure 2 points to read the period T and frequency f = 1/T, or the time delay of a sound between two moments to compute the speed of sound.</li></ul>
+<h3>3. Recording</h3><ul><li>Rates from 1 Hz to 100000 Hz. When a compatible sensor is connected, the app shows the supported sampling rates and selects the sensor's default rate. From 500 Hz up, the maximum measurement time is limited to keep the app responsive.</li><li>Measurement time (µs, ms, s): the measurement stops automatically when it ends. Leave empty for no limit.</li><li>Trigger: choose a source channel, a level and a rising/falling edge; recording starts (t = 0) when the signal crosses the level.</li><li>Manual measurement: each press of the plus button (or the Space key) takes one sample.</li><li>Signal generator: press the speaker icon to play a sine or square wave from 0.1 Hz to 1000 Hz through the speaker or headphones; set the frequency with the number box, the slider or the preset buttons, and adjust the amplitude (volume). The speaker icon lights up while playing. You can combine it with the microphone sound wave measurement to check the frequency.</li></ul>
+<h3>Voltage and current meters (AC/DC)</h3><ul><li>Select DC for the signed mean, AC for RMS of the AC component, AC + DC for total RMS or Instantaneous for the latest sample. Each card and meter shows one main value. Voltage/current rates: 1, 2, 5, 10, 25, 50, 100, 200, 400, 600, 700 Hz (compatible firmware required). Choose a 200 ms (default), 500 ms, 1 s or 2 s window in Measurement settings. Meter updates do not alter the waveform, table or saved samples. For 50/60 Hz AC, prefer 400 Hz or test 600–700 Hz; check the effective sampling rate. Check the effective sampling rate and timestamp gaps next to the sample count. Sampling rate stays fixed during recording. The statistics tool computes RMS of the selected region.</li></ul><h3>4. Viewing the graph</h3><ul><li>Scroll or pinch to zoom, drag to pan. Click/tap a point to read its time and value.</li><li>Choose line/points style and a smoothing level; use the checkbox on a sensor card to show/hide a channel. Switch between Graph, Table and Meters.</li></ul>
 <h3>5. Analysis tools</h3><ul><li>Measure 2 points: Δt, Δy, slope and frequency f = 1/Δt.</li><li>Select region: Min, Max, mean, area; then Keep or Cut out the selected part (with Undo).</li><li>Derivative dy/dt (finds the equivalence point in pH titrations) and Graph math (add, subtract, multiply, divide, reciprocal).</li></ul>
 <h3>6. Sensors</h3><ul><li>Tare sets the current value to 0. A 2-point pH calibration (default 4.1 and 7.1, editable) is on the pH sensor card.</li></ul>
 <h3>7. Compare, save and export</h3><ul><li>Experiment overlay: save the current run as a faded dashed line, then measure the next run on top of it.</li><li>Save/Open measurement (.dt), export CSV (same structure as the table) and save a PNG of the graph. On claude.ai the .dt file is saved with a .dt.json extension.</li></ul>
@@ -325,7 +354,7 @@ main{container-type:inline-size}
 <p>Nhập hàm số của thời gian t (giây). Cảm biến chạy sau khi bấm “Bắt đầu”, theo tốc độ lấy mẫu đã chọn.</p>
 <div class="calr">Tên: <input id="uName" type="text" value="Cảm biến X" style="width:150px" aria-label="Tên"> Đơn vị: <input id="uUnit" type="text" value="V" style="width:64px" aria-label="Đơn vị"></div>
 <div class="calr">y(t) = <input id="uExpr" type="text" value="5+3*sin(2*pi*0.5*t)" style="flex:1;min-width:200px" aria-label="y(t)"></div>
-<div class="calr">Ví dụ nhanh: <button data-ex="5+3*sin(2*pi*0.5*t)">Sin</button><button data-ex="10*exp(-t/8)*cos(2*pi*0.8*t)">Tắt dần</button><button data-ex="floor(t/5)*2">Bậc thang</button><button data-ex="20+2*rand()">Nhiễu</button><button data-ex="0.1*t^2">Parabol</button></div>
+<div class="calr">Ví dụ nhanh: <button data-ex="5+3*sin(2*pi*0.5*t)">Sin</button><button data-ex="5*sin(2*pi*50*t)">AC 50 Hz</button><button data-ex="10*exp(-t/8)*cos(2*pi*0.8*t)">Tắt dần</button><button data-ex="floor(t/5)*2">Bậc thang</button><button data-ex="20+2*rand()">Nhiễu</button><button data-ex="0.1*t^2">Parabol</button></div>
 <p>Toán tử: + - * / ^ %, dấu ngoặc. Hàm: sin, cos, tan, asin, acos, atan, exp, ln, log, sqrt, abs, floor, ceil, round, sign, min, max, pow, rand(), noise(a). Hằng số: pi, e. Biến: t (giây).</p>
 <div id="uMsg" style="min-height:24px;margin-top:6px"></div>
 <div class="calr"><button id="uAdd" class="on">Thêm cảm biến</button><button id="uClose">Đóng</button></div>
@@ -367,9 +396,162 @@ const BLE_SERVICE="12345678-1234-5678-1234-56789abcdef0",BLE_CHAR="12345678-1234
 const $=id=>document.getElementById(id);
 const APP_VERSION=document.querySelector('meta[name="application-version"]').content;
 const ch={},log=[];let activeId=null,running=false,runStart=0,acc=0,t0=null,view="graph",tool="pan",showDer=false;
-let x0=0,x1=10,follow=true,mouse=null,sel=null,pts=[],dirty=true,simOn=false,simT={},simTimer=null,serial=null,lastTbl=0;
+let x0=0,x1=10,follow=true,lockedElectricalRate=0,mouse=null,sel=null,pts=[],dirty=true,simOn=false,simT={},simTimer=null,serial=null,lastTbl=0;
 const MAXN=300000,clock=()=>running?performance.now()-runStart+acc:acc;
 const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+
+/* ---------- RMS tức thời (V/A) ---------- */
+const RMS_WINDOWS=[200,500,1000,2000],RMS_MAX_POINTS=210000;
+let rmsWindowMs=200;
+try{const stored=localStorage.getItem("sl_rms_window");if(stored!==null&&RMS_WINDOWS.includes(+stored))rmsWindowMs=+stored}catch(e){}
+$("rmsWindow").value=String(rmsWindowMs);
+function rmsEligible(c){return !!c&&!c.der&&(c.sid===4||c.sid===5)}
+// Waveform tools also work on user-created simulated signals expressed in V/A.
+function waveEligible(c){return !!c&&!c.der&&(rmsEligible(c)||!!c.usim&&/^[VA]$/i.test(String(c.unit).trim()))}
+// Count sample-time discontinuities using recent nominal interval and actual timestamps.
+function sampleTiming(c){
+  if(!waveEligible(c)||c.t.length<3)return null;
+  const t=c.t,n=t.length,now=performance.now(),cache=c.timingCache;
+  if(cache&&cache.times===t&&now-cache.checked<350)return cache.result;
+  const ds=[];
+  for(let i=Math.max(1,n-256);i<n;i++){const d=t[i]-t[i-1];if(d>0&&Number.isFinite(d))ds.push(d)}
+  if(!ds.length)return null;
+  ds.sort((a,b)=>a-b);const m=ds.length>>1;
+  const median=ds.length%2?ds[m]:(ds[m-1]+ds[m])/2;
+  const nominal=running&&!c.archive?Number(c.usim?lockedElectricalRate:srcCaps[c.src]?.current):0;
+  const dt=nominal>0?1000/nominal:median;
+  const limit=Math.max(dt*1.8,dt+1.25);
+  let gaps=0,maxGap=0;
+  for(let i=1;i<n;i++){const d=t[i]-t[i-1];if(d>limit||d<=0){gaps++;maxGap=Math.max(maxGap,d)}}
+  const effective=t[n-1]>t[0]?(n-1)*1000/(t[n-1]-t[0]):0;
+  const result={dt,limit,gaps,maxGap,effective};
+  c.timingCache={times:t,checked:now,result};return result;
+}
+function rmsReset(c){delete c.rmsLive;delete c.rmsArchiveCache;delete c.dmmDisplay;delete c.timingCache}
+const DMM_MODES=["DC","AC","ACDC","INST"];
+function dmmMode(c){return DMM_MODES.includes(c.dmmMode)?c.dmmMode:"DC"}
+function dmmRange(c){
+  const m=srcCaps[c.src]?.mode;
+  return c.sid===5&&m==="INA226"?3:c.sid===4&&m==="ADS1115"?20:null;
+}
+function rmsSample(c,t,v,source){
+  if(!rmsWindowMs||!rmsEligible(c)||!Number.isFinite(t)||!Number.isFinite(v)||!Number.isFinite(v*v))return;
+  const now=performance.now();
+  let r=c.rmsLive;
+  // A reset of the sensor clock, discontinuity or source change starts a new window.
+  // Use the actual declared/selected output rate only as a gap guard.
+  const hz=Number(srcCaps[c.src]?.current)||Number($("rate").value)||0;
+  const gapLimit=Math.max(rmsWindowMs*0.25,hz>0?3*1000/hz:0);
+  if(!r||r.source!==source||r.window!==rmsWindowMs||
+      t<r.last||t-r.last>gapLimit){
+    r=c.rmsLive={source,window:rmsWindowMs,points:[],head:0,sum:0,sumV:0,over:0,last:t,seen:now};
+  }
+  const range=dmmRange(c),over=range!==null&&Number.isFinite(c.raw)&&Math.abs(c.raw)>range?1:0;
+  r.points.push([t,v*v,v,over]);r.sum+=v*v;r.sumV+=v;r.over+=over;r.last=t;r.seen=now;
+  // A half-open rolling interval (t-window,t] avoids double-counting endpoints.
+  while(r.head<r.points.length&&(r.points[r.head][0]<=t-rmsWindowMs||r.points.length-r.head>RMS_MAX_POINTS)){
+    const p=r.points[r.head++];r.sum-=p[1];r.sumV-=p[2];r.over-=p[3];
+  }
+  if(r.head>2048&&r.head*2>=r.points.length){r.points=r.points.slice(r.head);r.head=0}
+}
+function rmsFromWindow(points,head,sum,sumV,end,window,over=0){
+  const n=points.length-head;
+  if(n<=0)return {state:"waiting",n:0};
+  const mean=sumV/n,meanSquare=Math.max(0,sum/n),total=Math.sqrt(meanSquare);
+  const ac=Math.sqrt(Math.max(0,meanSquare-mean*mean));
+  const span=end-points[head][0],measured=span>0?(n-1)*1000/span:0;
+  // DC can display a mean even at low rates; AC needs a complete window.
+  const complete=n>=5&&span>=Math.max(window*0.8,window-2*1000/Math.max(measured,1));
+  return {state:complete?"ok":"waiting",n,rate:measured,mean,value:total,ac,over:over>0};
+}
+function rmsArchive(c){
+  if(!c.t||!c.y||!c.t.length||c.t.length!==c.y.length)return {state:"waiting",n:0};
+  const n=c.t.length,end=c.t[n-1],last=c.y[n-1],cached=c.rmsArchiveCache;
+  if(cached&&cached.times===c.t&&cached.values===c.y&&cached.n===n&&cached.end===end&&cached.last===last&&cached.window===rmsWindowMs)return cached.result;
+  const points=[];let sum=0,sumV=0;
+  for(let i=n-1;i>=0&&c.t[i]>end-rmsWindowMs&&points.length<RMS_MAX_POINTS;i--){
+    if(Number.isFinite(c.t[i])&&Number.isFinite(c.y[i])&&Number.isFinite(c.y[i]*c.y[i])){points.push([c.t[i],c.y[i]*c.y[i],c.y[i],0]);sum+=c.y[i]*c.y[i];sumV+=c.y[i]}
+  }
+  points.reverse();
+  const result={...rmsFromWindow(points,0,sum,sumV,end,rmsWindowMs),recorded:true};
+  c.rmsArchiveCache={times:c.t,values:c.y,n,end,last,window:rmsWindowMs,result};
+  return result;
+}
+function rmsRead(c){
+  if(!rmsWindowMs||!rmsEligible(c))return {state:"hidden"};
+  const r=c.rmsLive,connected=!!c.src&&sourceLinks.has(c.src);
+  if(c.archive||(!connected&&!r&&c.t?.length))return rmsArchive(c);
+  if(!r)return {state:"waiting",n:0};
+  const hz=Number(srcCaps[c.src]?.current)||Number($("rate").value)||0;
+  const freshLimit=Math.max(1000,2*rmsWindowMs,hz>0?3*1000/hz:0);
+  if(connected&&performance.now()-r.seen>freshLimit)return {state:"stale"};
+  const result=rmsFromWindow(r.points,r.head,r.sum,r.sumV,r.last,rmsWindowMs,r.over);
+  if(!connected&&!running&&c.usim)result.recorded=true;
+  return result;
+}
+function dmmMarkup(c,prefix){
+  if(!rmsEligible(c))return "";
+  const mode=dmmMode(c),opts=[["DC","DC ⎓"],["AC","AC ∿"],["ACDC","AC + DC"],["INST","Tức thời"]];
+  return '<div class="sl-dmm-controls" id="'+prefix+c.id+'"><select class="sl-dmm-mode" data-dmm-id="'+c.id+'" aria-label="Chế độ đồng hồ AC/DC">'+opts.map(([key,label])=>'<option value="'+key+'"'+(key===mode?' selected':'')+'>'+label+'</option>').join("")+'</select><small class="sl-dmm-note" hidden></small></div>';
+}
+function dmmReading(c){
+  const mode=dmmMode(c),r=rmsRead(c),en=document.documentElement.lang==="en";
+  let value=null,note="",state="waiting";
+  if(r.state==="stale"){note=en?"No recent samples":"Không có mẫu mới";state="stale";}
+  else if(r.over){
+    const range=dmmRange(c);note=en?"Over range (±"+range+" "+c.unit+")":"Vượt dải ±"+range+" "+c.unit;state="over";
+  }else if(mode==="INST"&&c.last!=null&&Number.isFinite(c.last)){value=c.last;state="ok";}
+  else if(mode==="DC"&&Number.isFinite(r.mean)){value=r.mean;state="ok";}
+  else if((mode==="AC"||mode==="ACDC")&&r.state==="ok"){
+    value=mode==="AC"?r.ac:r.value;state="ok";
+    if(r.rate<250)note=en?"Low rate for 50/60 Hz AC":"Tốc độ thấp cho AC 50/60 Hz";
+  }else{note=en?"Waiting for samples":"Chưa đủ mẫu";}
+  if(state==="ok"&&r.recorded&&!note)note=en?"Recorded data":"Dữ liệu đã ghi";
+  // Like a DMM: refresh the large digits a few times per second, not each ADC sample.
+  const prior=c.dmmDisplay,now=performance.now(),hold=mode==="INST"?0:Math.max(200,Math.min(500,rmsWindowMs));
+  if(prior&&prior.mode===mode&&prior.state===state&&state==="ok"&&
+     prior.window===rmsWindowMs&&prior.note===note&&now-prior.when<hold){
+    return prior;
+  }
+  const result={mode,state,value,note,when:now,window:rmsWindowMs};
+  c.dmmDisplay=result;return result;
+}
+function dmmText(c,r,unit=false){
+  if(r.state==="over")return "OL";
+  if(r.state!=="ok"||!Number.isFinite(r.value))return "—";
+  const n=Math.abs(r.value)<0.0005?0:r.value;
+  return n.toFixed(3)+(unit?" "+c.unit:"");
+}
+function dmmApply(c,prefix,reading){
+  const el=$(prefix+c.id);if(!el)return;
+  const r=reading||dmmReading(c),sel=el.querySelector("select"),small=el.querySelector(".sl-dmm-note");
+  if(sel.value!==r.mode)sel.value=r.mode;
+  if(small.textContent!==r.note)small.textContent=r.note;
+  small.hidden=!r.note;
+  const en=document.documentElement.lang==="en",mode=r.mode;
+  const title=mode==="DC"?(en?"DC mean (signed)":"Giá trị trung bình DC có dấu"):
+    mode==="AC"?(en?"True RMS of the AC component, DC removed":"True RMS thành phần xoay chiều, loại bỏ DC"):
+    mode==="ACDC"?(en?"Total true RMS, including DC":"True RMS tổng, bao gồm DC"):(en?"Latest instantaneous sample":"Mẫu tức thời mới nhất");
+  if(el.title!==title)el.title=title;
+}
+document.addEventListener("change",e=>{
+  const el=e.target.closest?.(".sl-dmm-mode");
+  if(!el)return;
+  const c=ch[Number(el.dataset.dmmId)];
+  if(!rmsEligible(c)||!DMM_MODES.includes(el.value))return;
+  c.dmmMode=el.value;delete c.dmmDisplay;
+  // The card and meter refer to the same channel and mode, so they always agree.
+  const reading=dmmReading(c);
+  dmmApply(c,"dmmChip",reading);dmmApply(c,"dmmMeter",reading);
+  const cv=$("cv"+c.id),mv=$("mv"+c.id);
+  if(cv)cv.textContent=dmmText(c,reading);
+  if(mv)mv.textContent=dmmText(c,reading,true);
+});
+$("rmsWindow").onchange=()=>{
+  const w=+$("rmsWindow").value;if(!RMS_WINDOWS.includes(w))return;
+  rmsWindowMs=w;try{localStorage.setItem("sl_rms_window",String(w))}catch(e){}
+  Object.values(ch).forEach(rmsReset);dirty=true;
+};
 
 /* ---------- dữ liệu ---------- */
 function getCh(id){
@@ -379,8 +561,9 @@ function getCh(id){
   if(activeId===null)activeId=id;
   drawChips();return ch[id];
 }
-function push(id,t,v){
+function push(id,t,v,rmsStamp,rmsClock){
   const c=getCh(id);if(c.archive)return;c.raw=v;(c.rb||(c.rb=[])).push(v);if(c.rb.length>20)c.rb.shift();v=calib(c,v);c.cv=v;v-=c.off;c.last=v;
+  rmsSample(c,rmsStamp===undefined?(running?t:performance.now()):rmsStamp,v,rmsClock||(running?"simulated":"host"));
   if(!running)return;
   if(armed){if(+id!==+tg.ch)return;const pv=prevV[id];prevV[id]=v;if(pv==null||!(tg.edge==="up"?pv<tg.level&&v>=tg.level:pv>tg.level&&v<=tg.level))return;armed=false;trigT=t;info("Trigger kích hoạt tại t = "+ft(t)+".")}
   t-=trigT;if(t<0)return;{const D=durMs();if(D>0&&t>D+1e-9)return}
@@ -423,7 +606,7 @@ function mkDerived(op,a,b,k){
 function rmCh(id){const kill=new Set([+id]);let more=true;
   while(more){more=false;Object.values(ch).forEach(d=>{if(d.der&&!kill.has(+d.id)&&(kill.has(d.der.a)||kill.has(d.der.b))){kill.add(+d.id);more=true}})}
   kill.forEach(k=>{delete ch[k];delete USIM[k];delete BSEN[k]});micGC();const keep=log.filter(r=>!kill.has(+r[1]));log.length=0;keep.forEach(r=>log.push(r));
-  pins=pins.filter(p=>!kill.has(+p.id));if(!ch[activeId])activeId=+Object.keys(ch)[0]||null;$("meters").innerHTML="";drawChips();dirty=true}
+  pins=pins.filter(p=>!kill.has(+p.id));if(!ch[activeId])activeId=+Object.keys(ch)[0]||null;$("meters").innerHTML="";drawChips();updateRates();dirty=true}
 const mm=t=>$("mMsg").textContent=t;
 function fillM(){const o=Object.values(ch).map(c=>`<option value="${c.id}">${c.name}</option>`).join("");$("mA").innerHTML=o;$("mB").innerHTML=o;$("mBw").style.display=$("mOp").value==="inv"?"none":""}
 $("bMath").onclick=()=>{if(!Object.keys(ch).length)return info("Chưa có kênh nào để tính toán. Kết nối cảm biến hoặc tạo cảm biến giả lập trước.");mm("");fillM();$("mathD").showModal()};
@@ -461,7 +644,7 @@ function addUSim(name,unit,expr){
   const fn=compileExpr(expr),y0=fn(0),y1=fn(1);if(!isFinite(y0)&&!isFinite(y1))throw new Error("Hàm không cho giá trị hợp lệ");
   const id=++sn,y=isFinite(y0)?y0:y1;
   ch[id]={id,sid:null,src:0,name,unit,color:["#e8590c","#1098ad","#9c36b5","#2f9e44","#c92a2a","#3b5bdb"][id%6],t:[],y:[],vis:true,last:y,off:0,raw:y,cv:y,usim:expr};
-  USIM[id]={fn,expr};if(activeId===null)activeId=id;drawChips();dirty=true;return ch[id]}
+  USIM[id]={fn,expr};if(activeId===null)activeId=id;drawChips();updateRates();dirty=true;return ch[id]}
 const clean=s=>s.replace(/[<>&"']/g,"");
 $("bUsim").onclick=()=>{$("uMsg").textContent="";const n=$("uName").value;if(n==="Cảm biến X"||n==="Sensor X")$("uName").value=lang==="en"?"Sensor X":"Cảm biến X";$("simD").showModal()};
 $("uClose").onclick=()=>$("simD").close();
@@ -515,7 +698,7 @@ function drawOv(pw,ph){
     const[mn,mx]=ext(lc||{id:+id,t:[],y:[]}),py=v=>PAD.t+ph*(1-(v-mn)/(mx-mn));
     g.save();g.beginPath();g.rect(PAD.l,PAD.t,pw,ph);g.clip();g.globalAlpha=.55;g.strokeStyle=o.color;g.lineWidth=1.8;g.setLineDash([7,4]);g.beginPath();
     const a=Math.max(0,lb(o.t,x0)-1),b=Math.min(o.t.length,lb(o.t,x1)+1);o.archive=true;
-    displayIndices(o,a,b,pw).forEach((i,k)=>{const x=px(o.t[i]),y=py(o.y[i]);k===0?g.moveTo(x,y):g.lineTo(x,y)});g.stroke();g.restore()}});
+    strokeSeries(g,o,displayIndices(o,a,b,pw,0,x0,x1),py,0);g.restore()}});
   let ly=PAD.t+36;runs.forEach(r=>{if(!r.vis)return;g.save();g.globalAlpha=.85;g.strokeStyle=css("--ink");g.lineWidth=1.8;g.setLineDash([7,4]);g.beginPath();g.moveTo(W-PAD.r-120,ly-4);g.lineTo(W-PAD.r-92,ly-4);g.stroke();g.setLineDash([]);g.fillStyle=css("--ink");g.textAlign="left";g.font="12px system-ui";g.fillText(L(r.name),W-PAD.r-86,ly);g.restore();ly+=16})}
 const ovm=t=>$("ovMsg").textContent=t;
 function renderOv(){const el=$("ovList");
@@ -542,8 +725,8 @@ async function measurementBlob(o){
   await write(o);return new Blob(parts,{type:"application/json"});
 }
 $("bSave").onclick=async()=>{if(!hasData()&&!runs.length)return info("Chưa có dữ liệu để lưu.");pause();const button=$("bSave");button.disabled=true;try{
-  const o={format:"senselab.dt",version:1,appVersion:APP_VERSION,saved:new Date().toISOString(),settings:{rate:$("rate").value,dur:$("dur").value,durU:$("durU").value,trigger:tg},
-    channels:Object.values(ch).map(c=>({id:c.id,sid:c.sid??null,src:c.src||0,name:c.name,unit:c.unit,color:c.color,vis:c.vis,off:c.off||0,cal:c.cal||null,rng:c.rng||null,der:c.der||null,usim:c.usim||null,archive:!!c.archive,t:c.archive?c.t:c.t.slice(),y:c.archive?c.y:c.y.slice()})),
+  const o={format:"senselab.dt",version:1,appVersion:APP_VERSION,saved:new Date().toISOString(),settings:{rate:$("rate").value,dur:$("dur").value,durU:$("durU").value,trigger:tg,rmsWindow:rmsWindowMs},
+    channels:Object.values(ch).map(c=>({id:c.id,sid:c.sid??null,src:c.src||0,name:c.name,unit:c.unit,color:c.color,vis:c.vis,off:c.off||0,cal:c.cal||null,rng:c.rng||null,der:c.der||null,usim:c.usim||null,dmmMode:rmsEligible(c)?dmmMode(c):null,archive:!!c.archive,t:c.archive?c.t:c.t.slice(),y:c.archive?c.y:c.y.slice()})),
     sources:srcLab,srcN,dn,sn,runs,runN,activeId};
   const stamp=new Date().toISOString().slice(0,19).replace(/[:T]/g,"-");
   const m=await dl("senselab-"+stamp+".dt",await measurementBlob(o));info(m==="declined"?"Đã hủy lưu tệp.":m==="cap"?"Đã lưu kết quả đo. Tệp có đuôi .dt.json do nền tảng chỉ cho phép một số đuôi tệp; bạn có thể đổi tên thành .dt, và nút Mở nhận cả hai.":"Đã lưu kết quả đo vào tệp .dt.");}catch(e){info("Không thể lưu kết quả đo: "+clean(e.message||String(e)))}finally{button.disabled=false}};
@@ -552,12 +735,13 @@ function loadDT(txt,fname){
   const o=JSON.parse(txt);if(!o||o.format!=="senselab.dt"||!Array.isArray(o.channels))throw new Error("Tệp không đúng định dạng .dt của SenseLab.");
   pause();for(const k in ch)delete ch[k];for(const k in USIM)delete USIM[k];log.length=0;pins=[];simT={};armed=false;trigT=0;acc=0;
   let n=0;o.channels.forEach(c=>{if(!Array.isArray(c.t)||!Array.isArray(c.y)||c.t.length!==c.y.length)return;const last=c.y.length?c.y[c.y.length-1]:null;
-    ch[c.id]={id:c.id,sid:c.sid??null,src:c.src||0,name:String(c.name),unit:String(c.unit||""),color:c.color||"#1971c2",t:c.archive?Float64Array.from(c.t):c.t,y:c.archive?Float32Array.from(c.y):c.y,archive:!!c.archive,vis:c.vis!==false,last,off:c.off||0,raw:last,cv:last,cal:c.cal||null,rng:c.rng||undefined,der:c.der||undefined,usim:c.usim||undefined};
+    ch[c.id]={id:c.id,sid:c.sid??null,src:c.src||0,name:String(c.name),unit:String(c.unit||""),color:c.color||"#1971c2",t:c.archive?Float64Array.from(c.t):c.t,y:c.archive?Float32Array.from(c.y):c.y,archive:!!c.archive,vis:c.vis!==false,last,off:c.off||0,raw:last,cv:last,cal:c.cal||null,rng:c.rng||undefined,der:c.der||undefined,usim:c.usim||undefined,dmmMode:rmsEligible(c)&&DMM_MODES.includes(c.dmmMode)?c.dmmMode:undefined};
     if(c.usim){try{USIM[c.id]={fn:compileExpr(c.usim),expr:c.usim}}catch(e){}}
     if(c.t.length)log.push([c.t[c.t.length-1],c.id,last]);n+=c.t.length});
   for(const k in srcLab)delete srcLab[k];Object.assign(srcLab,o.sources||{});srcN=o.srcN||Object.keys(srcLab).length;dn=o.dn||dn;sn=o.sn||sn;
   runs=Array.isArray(o.runs)?o.runs:[];runN=o.runN||runs.length;activeId=ch[o.activeId]?o.activeId:(+Object.keys(ch)[0]||null);
-  const s=o.settings||{};if(s.rate)$("rate").value=s.rate;if(s.durU)$("durU").value=s.durU;$("dur").value=s.dur||"";if(s.trigger)Object.assign(tg,s.trigger);
+  updateRates();
+  const s=o.settings||{};if(s.rate&&Array.from($("rate").options).some(o=>Number(o.value)===Number(s.rate)))$("rate").value=String(s.rate);if(s.durU)$("durU").value=s.durU;$("dur").value=s.dur||"";if(s.trigger)Object.assign(tg,s.trigger);if(RMS_WINDOWS.includes(Number(s.rmsWindow))){rmsWindowMs=Number(s.rmsWindow);$("rmsWindow").value=String(rmsWindowMs)}
   follow=true;sel=null;pts=[];$("meters").innerHTML="";$("tbl").innerHTML="";drawChips();refreshLimit(false);dirty=true;
   info(`Đã mở ${fname||"tệp"}: ${Object.keys(ch).length} kênh, ${n} mẫu.`)}
 $("bOpen").onclick=()=>$("fOpen").click();
@@ -639,10 +823,11 @@ function waveCb(e){const id=waveId();if(!id||!mic)return;const d=e.inputBuffer.g
   for(let i=0;i<n;i++)push(id,wT0+(wN++)*step,d[i]);waveT=wT0+(wN-1)*step}
 function startWave(){if(!mic||mic.sp)return;const sp=mic.ctx.createScriptProcessor(2048,1,1),mute=mic.ctx.createGain();mute.gain.value=0;
   mic.src.connect(sp);sp.connect(mute);mute.connect(mic.ctx.destination);mic.sp=sp;sp.onaudioprocess=waveCb;$("durU").value="1";refreshLimit(false)}
-const BLE_CMD="12345678-1234-5678-1234-56789abcdef2",bleCmds=[],srcCaps={},RATES_ALL=[1,10,50,100,500,1000,5000,10000,20000,50000,100000];
+const BLE_CMD="12345678-1234-5678-1234-56789abcdef2",bleCmds=[],srcCaps={},RATES_ALL=[1,10,50,100,500,1000,5000,10000,20000,50000,100000],RATES_ELEC=[1,2,5,10,25,50,100,200,400,600,700];
 let syncingRateUI=false,rateRequest=null,rateTimer=0;
 function setRateUI(list,pick,disabled){
   const sel=$("rate"),old=+sel.value;
+  if(running&&lockedElectricalRate){pick=lockedElectricalRate;if(!list.includes(pick))list=[...list,pick].sort((a,b)=>a-b);disabled=true}
   sel.innerHTML=list.map(r=>`<option value="${r}">${r} Hz</option>`).join("");
   sel.value=pick;sel.disabled=disabled;
   // Chỉ đồng bộ giao diện, không gửi RATE ngược và không ghi đè NVS.
@@ -651,10 +836,12 @@ function setRateUI(list,pick,disabled){
 function finishRateRequest(){clearTimeout(rateTimer);rateRequest=null}
 function updateRates(){
   const caps=Object.values(srcCaps),known=caps.filter(c=>c.current!=null);
-  let list=RATES_ALL.slice(),disabled=false;
+  const simElectrical=Object.values(ch).some(c=>c.usim&&waveEligible(c));
+  let list=(simElectrical?RATES_ELEC:RATES_ALL).slice(),disabled=false;
   if(caps.length){
     let inter=caps[0].rates.slice();
     for(const c of caps.slice(1))inter=inter.filter(x=>c.rates.includes(x));
+    if(simElectrical)inter=inter.filter(x=>RATES_ELEC.includes(x));
     disabled=!inter.length;
     list=(disabled?caps[0].rates:inter).slice().sort((a,b)=>a-b);
   }
@@ -668,23 +855,30 @@ function updateRates(){
   const mixed=known.some(c=>c.current!==pick);
   const unsaved=known.some(c=>c.saved!=null&&c.saved!==c.current);
   msg.textContent=disabled?"Các cảm biến không có tốc độ chung.":rateRequest?"Đang chờ cảm biến xác nhận…":mixed?"Các cảm biến đang có tốc độ khác nhau. Chọn tốc độ chung để đồng bộ.":unsaved?"Tốc độ chưa được lưu trên cảm biến.":known.length===caps.length&&known.length&&known.every(c=>c.saved===pick)?"Đã lưu trên cảm biến.":"";
-  msg.hidden=!msg.textContent;btn.hidden=disabled||!!rateRequest||(!mixed&&!unsaved);
+  if(caps.some(c=>c.needsFirmware))msg.textContent=(msg.textContent?msg.textContent+" ":"")+"Cập nhật firmware điện áp/dòng điện để có đủ 11 tốc độ.";
+  msg.hidden=!msg.textContent;btn.hidden=disabled||!!rateRequest||!!lockedElectricalRate||(!mixed&&!unsaved);
 }
 function applyCaps(c,src){
-  const r=[...new Set((Array.isArray(c.rates)?c.rates:[]).map(Number).filter(x=>Number.isFinite(x)&&x>0))].sort((a,b)=>a-b);if(!r.length)return;
-  const current=r.includes(+c.current)?+c.current:null,saved=r.includes(+c.saved)?+c.saved:null;
+  const advertised=[...new Set((Array.isArray(c.rates)?c.rates:[]).map(Number).filter(x=>Number.isFinite(x)&&x>0))].sort((a,b)=>a-b);
+  if(!advertised.length)return;
+  const electrical=Number(c.id)===4||Number(c.id)===5;
+  const r=electrical?advertised.filter(x=>RATES_ELEC.includes(x)):advertised;
+  const needsFirmware=electrical&&(r.length!==RATES_ELEC.length||advertised.length!==RATES_ELEC.length);
+  if(!r.length){info("Cần cập nhật firmware điện áp/dòng điện để hỗ trợ tốc độ mới.");return;}
+  const current=advertised.includes(+c.current)?+c.current:null,saved=advertised.includes(+c.saved)?+c.saved:null;
   const duration=Number.isInteger(c.duration)&&c.duration>=0&&c.duration<=4294967295?c.duration:null;
   const offline=!!c.offline,pooled=!!c.pooled,logMax=Number.isInteger(c.logMax)&&c.logMax>=0?c.logMax:0;
   const firstOffline=offline&&!Object.values(srcCaps).some(x=>x.offline);
-  const key=JSON.stringify([r,c.default,current,saved,c.mode,duration,offline,pooled,logMax]),prev=srcCaps[src];
+  const key=JSON.stringify([r,needsFirmware,c.default,current,saved,c.mode,duration,offline,pooled,logMax]),prev=srcCaps[src];
   if(prev&&prev.key===key)return;
-  srcCaps[src]={rates:r,default:+c.default||null,current,saved,key,duration,offline,pooled,logMax,sensorId:+c.id||4};
+  srcCaps[src]={rates:r,default:+c.default||null,current,saved,key,duration,offline,pooled,logMax,sensorId:+c.id||4,mode:c.mode||"",needsFirmware};
+  if(prev&&prev.current!==current)Object.values(ch).filter(k=>k.src===src).forEach(rmsReset);
   updateRates();
   if(firstOffline&&duration!=null){$("durU").value="1000";$("dur").value=duration?duration/1000:"";refreshLimit(false)}
   updateOfflinePreset();
-  if(!prev){
+  if(!prev||prev.mode!==c.mode){
     const nm=(SENSORS[c.id]||[])[0]||("Kênh "+c.id);
-    info(`Đã nhận cấu hình từ cảm biến ${nm}: ${current!=null?current+" Hz.":"tốc độ lấy mẫu "+r[0]+"–"+r[r.length-1]+" Hz."}${c.mode==="SIM"?" CẢNH BÁO: chưa thấy ADS1115, đang dùng dữ liệu giả lập.":""}`);
+    info(`Đã nhận cấu hình từ cảm biến ${nm}: ${current!=null?current+" Hz.":"tốc độ lấy mẫu "+r[0]+"–"+r[r.length-1]+" Hz."}${c.mode==="SIM"?" CẢNH BÁO: chưa thấy IC đo, đang dùng dữ liệu giả lập.":c.mode==="ERROR"?" CẢNH BÁO: IC đo chưa sẵn sàng.":""}`);
   }
 }
 let gen=null;
@@ -710,17 +904,17 @@ $("gStop").onclick=()=>{if(!gen)return;const g0=gen;gen=null;g0.g.gain.setTarget
 function tare(c){
   if(c.der){info("Kênh tính toán không dùng Tare. Hãy Tare kênh gốc.");return}
   if(c.raw==null){info("Chưa có dữ liệu từ cảm biến này để Tare.");return}
-  c.off=c.cv;c.last=0;dirty=true;
+  c.off=c.cv;c.last=0;rmsReset(c);dirty=true;
   info(`<b>${c.name}</b>: đã Tare, giá trị hiện tại được đặt về 0 (offset ${c.off.toFixed(3)} ${c.unit}). Chỉ áp dụng cho dữ liệu mới, dữ liệu đã ghi giữ nguyên.`)}
 function drawChips(){
   const el=$("chips");el.innerHTML="";
   const ids=Object.keys(ch);if(!ids.length){el.innerHTML='<span style="color:var(--mut)">Chưa có cảm biến.</span>';return}
   ids.forEach(id=>{const c=ch[id],d=document.createElement("div"),link=sourceLinks.get(c.src),offline=!!c.src&&!link;
     d.className="chip"+(c.vis?"":" off")+(+id===activeId?" act":"");d.style.borderColor=c.color;d.style.setProperty("--channel",c.color);d.title="Tích ô vuông để hiện/ẩn đồ thị. Nhấn vào thẻ để chọn kênh chính.";
-    d.innerHTML=`<input type="checkbox" aria-label="Hiển thị ${c.name}" ${c.vis?"checked":""} style="accent-color:${c.color};width:16px;height:16px;margin:0;cursor:pointer"><span class="cn">${c.name}${offline?'<small class="sl-offline">'+(c.archive?'Thí nghiệm đã lưu':'Đã ngắt kết nối')+'</small>':""}</span><div class="cvv"><b id="cv${id}">–</b> <span class="cu">${c.unit}</span></div><div class="cbt">${c.sid===2?'<button class="calbtn" title="Hiệu chuẩn pH 2 điểm" aria-label="Hiệu chuẩn pH"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3M8 15h8"/></svg></button>':""}<button class="tare" title="Tare: đặt giá trị hiện tại về 0" aria-label="Tare ${c.name}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1" fill="currentColor"/></svg></button>${link?'<button class="delbtn disconnectbtn" title="Ngắt kết nối" aria-label="Ngắt kết nối" '+(link.closing?'disabled':'')+'>×</button>':c.der||c.usim||c.bsen||offline?'<button class="delbtn" title="Xóa kênh" aria-label="Xóa kênh">×</button>':""}</div>`;
-    d.onclick=e=>{if(e.target.closest(".disconnectbtn")){disconnectSource(c.src);return}if(e.target.closest(".delbtn")){rmCh(c.id);return}if(e.target.closest(".calbtn")){openCal(c);return}if(e.target.closest(".tare")){tare(c);return}if(e.target.type==="checkbox"){c.vis=e.target.checked}else{activeId=+id}drawChips();dirty=true};el.appendChild(d)});
+    d.innerHTML=`<input type="checkbox" aria-label="Hiển thị ${c.name}" ${c.vis?"checked":""} style="accent-color:${c.color};width:16px;height:16px;margin:0;cursor:pointer"><span class="cn">${c.name}${offline?'<small class="sl-offline">'+(c.archive?'Thí nghiệm đã lưu':'Đã ngắt kết nối')+'</small>':""}</span><div class="cvv"><b id="cv${id}">–</b> <span class="cu">${c.unit}</span><small id="slRange${id}" class="sl-range-alert" hidden></small>${dmmMarkup(c,"dmmChip")}</div><div class="cbt">${c.sid===2?'<button class="calbtn" title="Hiệu chuẩn pH 2 điểm" aria-label="Hiệu chuẩn pH"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3M8 15h8"/></svg></button>':""}<button class="tare" title="Tare: đặt giá trị hiện tại về 0" aria-label="Tare ${c.name}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1" fill="currentColor"/></svg></button>${link?'<button class="delbtn disconnectbtn" title="Ngắt kết nối" aria-label="Ngắt kết nối" '+(link.closing?'disabled':'')+'>×</button>':c.der||c.usim||c.bsen||offline?'<button class="delbtn" title="Xóa kênh" aria-label="Xóa kênh">×</button>':""}</div>`;
+    d.onclick=e=>{if(e.target.closest(".sl-dmm-controls"))return;if(e.target.closest(".disconnectbtn")){disconnectSource(c.src);return}if(e.target.closest(".delbtn")){rmCh(c.id);return}if(e.target.closest(".calbtn")){openCal(c);return}if(e.target.closest(".tare")){tare(c);return}if(e.target.type==="checkbox"){c.vis=e.target.checked}else{activeId=+id}drawChips();dirty=true};el.appendChild(d)});
 }
-const RNG={1:[0,100],2:[0,14],3:[-10,10],4:[-12,12],5:[-1,1],6:[0,1000],7:[40,200],8:[0,50]};
+const RNG={1:[0,100],2:[0,14],3:[-10,10],4:[-12,12],5:[-3,3],6:[0,1000],7:[40,200],8:[0,50]};
 function niceUp(x){const p=Math.pow(10,Math.floor(Math.log10(x))),f=x/p;return(f<=1?1:f<=2?2:f<=5?5:10)*p}
 function scaleSVG(lo,hi,u){const P=(r,a)=>[120+r*Math.sin(a*Math.PI/180),130-r*Math.cos(a*Math.PI/180)];
   let s=`<path d="M${P(96,-60)} A96 96 0 0 1 ${P(96,60)}" fill="none" style="stroke:var(--ink)" stroke-width="2"/>`;
@@ -728,8 +922,12 @@ function scaleSVG(lo,hi,u){const P=(r,a)=>[120+r*Math.sin(a*Math.PI/180),130-r*M
     s+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" style="stroke:var(--ink)" stroke-width="${mj?2:1}"/>`;
     if(mj){const v=lo+(hi-lo)*i/20,[lx,ly]=P(70,a);s+=`<text x="${lx}" y="${ly+3}" text-anchor="middle" font-size="10" style="fill:var(--mut)">${+(+v.toPrecision(3))}</text>`}}
   return s+`<text x="120" y="112" text-anchor="middle" font-size="13" style="fill:var(--mut)">${u}</text>`}
-function gaugeHTML(c){return `<div class="m" style="border-color:${c.color}"><div>${c.name}</div><svg viewBox="0 22 240 120" role="img" aria-label="Đồng hồ ${c.name}"><g id="sc${c.id}"></g><g id="nd${c.id}" style="transform-origin:120px 130px;transition:transform .12s linear"><line x1="120" y1="130" x2="120" y2="38" stroke="#e03131" stroke-width="2.5" stroke-linecap="round"/></g><circle cx="120" cy="130" r="7" style="fill:var(--ink)"/></svg><div class="v" id="mv${c.id}" style="color:${c.color}">–</div></div>`}
-function setGauge(c){const e=$("mv"+c.id);if(!e)return;const v=c.last;if(v!=null)e.textContent=v.toFixed(2)+" "+c.unit;
+function gaugeHTML(c){return `<div class="m" style="border-color:${c.color}"><div>${c.name}</div><svg viewBox="0 22 240 120" role="img" aria-label="Đồng hồ ${c.name}"><g id="sc${c.id}"></g><g id="nd${c.id}" style="transform-origin:120px 130px;transition:transform .12s linear"><line x1="120" y1="130" x2="120" y2="38" stroke="#e03131" stroke-width="2.5" stroke-linecap="round"/></g><circle cx="120" cy="130" r="7" style="fill:var(--ink)"/></svg><div class="v" id="mv${c.id}" style="color:${c.color}">–</div>${dmmMarkup(c,"dmmMeter")}</div>`}
+function setGauge(c){const e=$("mv"+c.id);if(!e)return;
+  const r=rmsEligible(c)?dmmReading(c):null,v=r?(r.state==="ok"?r.value:null):c.last;
+  const text=r?dmmText(c,r,true):v==null?"—":v.toFixed(2)+" "+c.unit;
+  if(e.textContent!==text)e.textContent=text;
+  if(r)dmmApply(c,"dmmMeter",r);
   const rg=c.rng||(c.rng=(RNG[c.sid]||[0,10]).slice());
   if(v!=null){if(v>rg[1])rg[1]=v>0?niceUp(v):0;if(v<rg[0])rg[0]=v<0?-niceUp(-v):0;if(rg[1]<=rg[0])rg[1]=rg[0]+1}
   const key=rg[0]+"|"+rg[1];if(c.gk!==key){c.gk=key;$("sc"+c.id).innerHTML=scaleSVG(rg[0],rg[1],c.unit)}
@@ -738,7 +936,12 @@ let archiveTablePage=0,archiveTableKey="",archiveTableId=null;
 function updateLive(){
   {const ok=sel&&Math.abs(sel[1]-sel[0])>1e-9;$("bCrop").disabled=$("bCut").disabled=!ok;$("bUndo").disabled=!undoS.length}
   if($("calD").open&&calCh&&calCh.raw!=null)$("rlive").textContent=calCh.raw.toFixed(3);
-  Object.values(ch).forEach(c=>{const e=$("cv"+c.id);if(e){const v=c.last==null?"–":c.last.toFixed(2);if(e.textContent!==v)e.textContent=v}});
+  Object.values(ch).forEach(c=>{
+    const e=$("cv"+c.id),r=rmsEligible(c)?dmmReading(c):null;
+    if(e){const v=r?dmmText(c,r):c.last==null?"–":c.last.toFixed(2);if(e.textContent!==v)e.textContent=v}
+    const alert=$("slRange"+c.id);if(alert)alert.hidden=true;
+    if(r)dmmApply(c,"dmmChip",r);
+  });
   // Hide the onboarding message as soon as a sensor is ready, even before recording.
   const hasSensor=usbN>0||bleN>0||simOn||Object.keys(USIM).length>0||Object.keys(BSEN).length>0;
   const showEmpty=view!=="xy"&&!hasSensor&&(view==="graph"?!hasData()&&!runs.length:!Object.keys(ch).length);
@@ -789,7 +992,7 @@ function sourceDisconnected(src){
   for(const c of Object.values(ch)){
     if(c.src!==src)continue;
     if(!c.t.length&&!Object.values(ch).some(d=>d.der&&(d.der.a===+c.id||d.der.b===+c.id)))rmCh(c.id);
-    else {c.last=c.y.length?c.y[c.y.length-1]:null;c.raw=null;}
+    else {c.last=c.y.length?c.y[c.y.length-1]:null;c.raw=null;rmsReset(c);}
   }
   if(running&&armed&&(!ch[tg.ch]||ch[tg.ch].src===src))pause();
   updateRates();updateOfflinePreset();offlineDisconnected(src);drawChips();dirty=true;
@@ -848,8 +1051,9 @@ function parseText(s){
 }
 function emit(id,t,v){
   if(!isFinite(v)||!isFinite(id))return;
-  if(t==null)t=clock();else if(!running){push(id+cur*1000,0,v);return}else{if(t0s[cur]==null)t0s[cur]=t;t=t-t0s[cur]}
-  push(id+cur*1000,t,v);
+  const stamped=t!=null&&Number.isFinite(Number(t)),rmsT=stamped?Number(t):performance.now(),rmsClock=stamped?"device":"host";
+  if(t==null)t=clock();else if(!running){push(id+cur*1000,0,v,rmsT,rmsClock);return}else{if(t0s[cur]==null)t0s[cur]=t;t=t-t0s[cur]}
+  push(id+cur*1000,t,v,rmsT,rmsClock);
 }
 
 /* ---------- giả lập ---------- */
@@ -861,7 +1065,8 @@ function simTick(){
   if(!running)for(const id in BSEN){const y=BSEN[id].read();if(y!=null&&isFinite(y))push(+id,0,y)}
   if(!running&&manual){const tt=(performance.now()-mstart)/1000;for(const id in USIM){const c=ch[id];if(!c)continue;const y=USIM[id].fn(tt);if(isFinite(y)){c.raw=y;c.cv=y;c.last=y-c.off}}}
   if(!running)return;
-  const D=durMs(),endT=armed||D<=0?Infinity:trigT+D,now=Math.min(clock(),endT),step=1000/(+$("rate").value);
+  const D=durMs(),endT=armed||D<=0?Infinity:trigT+D,now=Math.min(clock(),endT),step=1000/(lockedElectricalRate||+$("rate").value);
+  if(!Number.isFinite(step)||step<=0)return;
   for(const id in SIM){if(!simOn)break;simT[id]=simT[id]??0;let k=0;
     while(simT[id]<=now&&k++<2000){push(+id,simT[id],SIM[id](simT[id]/1000));simT[id]+=step}}
   for(const id of Object.keys(USIM).sort((a,b)=>(b==tg.ch)-(a==tg.ch))){const u=USIM[id];simT[id]=simT[id]??0;let k=0;while(simT[id]<=now&&k++<2000){const y=u.fn(simT[id]/1000);if(isFinite(y))push(+id,simT[id],y);simT[id]+=step}}
@@ -883,13 +1088,13 @@ function syncRecordingLED(){
   for(const w of serials)w.write(new TextEncoder().encode(command+"\n")).catch(()=>{});
   for(const c of bleCmds)sendBleCommand(c,command).catch(()=>{});
 }
-function start(){if(running||manual)return;anClear();const D=durMs();if(D>0&&hasData()&&acc>=trigT+D-1e-9)clearAll();running=true;runStart=performance.now();wasRun=false;armed=!!(tg.on&&ch[tg.ch])&&!hasData();if(armed){trigT=0;prevV={};info("Đang chờ trigger ...")}syncRecordingLED()}
-function pause(){if(!running)return;acc+=performance.now()-runStart;running=false;follow=true;dirty=true;syncRecordingLED()}
-function clearAll(){anClear();Object.values(ch).forEach(c=>{c.t=[];c.y=[];c.last=null});log.length=0;acc=0;runStart=performance.now();t0=null;for(const k in t0s)delete t0s[k];armed=false;trigT=0;prevV={};simT={};mstart=performance.now();sel=null;pts=[];follow=true;x0=0;x1=10;dirty=true;pins=[];$("tbl").innerHTML="";info("Đã xóa dữ liệu.")}
+function start(){if(running||manual)return;anClear();const D=durMs();if(D>0&&hasData()&&acc>=trigT+D-1e-9)clearAll();lockedElectricalRate=Object.values(ch).some(waveEligible)?(+$("rate").value||10):0;running=true;runStart=performance.now();if(lockedElectricalRate){$("rate").disabled=true;$("bSyncRate").hidden=true}wasRun=false;armed=!!(tg.on&&ch[tg.ch])&&!hasData();if(armed){trigT=0;prevV={};info("Đang chờ trigger ...")}syncRecordingLED()}
+function pause(){if(!running)return;acc+=performance.now()-runStart;running=false;lockedElectricalRate=0;updateRates();if(!waveEligible(ch[activeId]))follow=true;dirty=true;syncRecordingLED()}
+function clearAll(){anClear();Object.values(ch).forEach(c=>{c.t=[];c.y=[];c.last=null;rmsReset(c)});log.length=0;acc=0;runStart=performance.now();t0=null;for(const k in t0s)delete t0s[k];armed=false;trigT=0;prevV={};simT={};mstart=performance.now();sel=null;pts=[];follow=true;x0=0;x1=10;dirty=true;pins=[];$("tbl").innerHTML="";info("Đã xóa dữ liệu.")}
 $("bStart").onclick=start;$("bPause").onclick=pause;$("bClear").onclick=clearAll;
 
 function sendSelectedRate(){
-  if(syncingRateUI||$("rate").disabled)return;
+  if(syncingRateUI||$("rate").disabled||running&&lockedElectricalRate)return;
   const value=+$("rate").value;if(!Number.isFinite(value)||value<=0)return;
   const command="RATE:"+value,known=Object.values(srcCaps).filter(c=>c.current!=null);
   finishRateRequest();
@@ -964,7 +1169,7 @@ function offlineTime(seconds){
   return Math.floor(seconds)+" s";
 }
 function offlineModeLabel(r){
-  return L(r.mode==="SIM"?"Giả lập":r.mode==="ADS1115"?"Đo thực tế":"Chưa xác định nguồn đo");
+  return L(r.mode==="SIM"?"Giả lập":(r.mode==="ADS1115"||r.mode==="INA226")?"Đo thực tế":"Chưa xác định nguồn đo");
 }
 function offlineRunName(r){return L("Thí nghiệm")+" #"+r.seq+" · "+offlineModeLabel(r)}
 function renderOfflineList(data,src){
@@ -1119,7 +1324,7 @@ $("bUsb").onclick=async()=>{
     $("bUsb").classList.add("on");$("bUsb").title="USB: đã kết nối ("+usbN+")";
     info("Đã kết nối cảm biến qua USB.");
     let ticks=0;
-    beat=setInterval(()=>{if(closing)return;ticks++;const seen=Object.values(ch).some(c=>c.src===src&&c.last!=null);cmd(ticks%2===1?"HELLO":"PING").catch(()=>{});cmd(recordingCommand()).catch(()=>{});if(!seen&&ticks===3)info("Đã mở cổng USB nhưng chưa có mẫu đo. Kiểm tra USB CDC On Boot, cổng COM và ADS1115/ALERT-RDY.");},3000);
+    beat=setInterval(()=>{if(closing)return;ticks++;const seen=Object.values(ch).some(c=>c.src===src&&c.last!=null);cmd(ticks%2===1?"HELLO":"PING").catch(()=>{});cmd(recordingCommand()).catch(()=>{});if(!seen&&ticks===3)info("Đã mở cổng USB nhưng chưa có mẫu đo. Kiểm tra USB CDC On Boot, cổng COM và IC đo ADS1115/INA226.");},3000);
     cmd(recordingCommand()).catch(()=>{});
   }catch(e){
     const message=e.message||String(e);
@@ -1241,25 +1446,51 @@ function queryPlot(index,a,b){
 function extremaIndices(c,a,b,k=0){
   if(b<=a)return [-1,-1];const idx=plotIndex(c,k);
   if(idx)return queryPlot(idx,a,b);
-  let mn=a,mx=a,lv=k?ys(c,a):c.y[a],hv=lv;
-  // Live channels retain bounded drawing work; archived small channels scan every sample.
-  const step=c.archive?1:Math.max(1,Math.floor((b-a)/4000));
-  for(let i=a+step;i<b;i+=step){const v=k?ys(c,i):c.y[i];if(v<lv){mn=i;lv=v}if(v>hv){mx=i;hv=v}}
+  let mn=a,mx=a,lv=Infinity,hv=-Infinity;
+  // Exact extrema; for smoothing, maintain a rolling sum in O(n).
+  const n=c.y.length;let l=Math.max(0,a-k),r=l,sum=0;
+  for(let i=a;i<b;i++){
+    let v=c.y[i];
+    if(k){
+      const left=Math.max(0,i-k),right=Math.min(n,i+k+1);
+      while(r<right)sum+=c.y[r++];while(l<left)sum-=c.y[l++];
+      v=sum/(right-left);
+    }
+    if(v<lv){mn=i;lv=v}if(v>hv){mx=i;hv=v}
+  }
   return [mn,mx];
 }
-function displayIndices(c,a,b,width,k=0){
+function displayIndices(c,a,b,width,k=0,left=null,right=null){
   const bins=Math.max(1,Math.ceil(width));if(b<=a)return [];
-  if(!c.archive){const out=[],st=Math.max(1,Math.floor((b-a)/(bins*2)));for(let i=a;i<b;i+=st)out.push(i);return out}
   if(b-a<=bins*2)return Array.from({length:b-a},(_,i)=>a+i);
-  const out=[];
+  const out=[],t=c.t,useTime=Number.isFinite(left)&&Number.isFinite(right)&&right>left;
+  // Bin by screen-time rather than fixed sample stride. Never skip peaks.
   for(let j=0;j<bins;j++){
-    const l=a+Math.floor((b-a)*j/bins),r=a+Math.floor((b-a)*(j+1)/bins);
+    const l=j===0?a:useTime?Math.max(a,Math.min(b,lb(t,left+(right-left)*j/bins))):a+Math.floor((b-a)*j/bins);
+    const r=j===bins-1?b:useTime?Math.max(l,Math.min(b,lb(t,left+(right-left)*(j+1)/bins))):a+Math.floor((b-a)*(j+1)/bins);
+    if(r<=l)continue;
     const [mn,mx]=extremaIndices(c,l,r,k);
-    // Include first, last and extrema in chronological order; preserve short spikes.
     const points=[l,mn,mx,r-1].sort((x,y)=>x-y);
     for(const i of points)if(i>=l&&i<r&&out[out.length-1]!==i)out.push(i);
   }
   return out;
+}
+function strokeSeries(ctx,c,indices,py,k=0){
+  if(!indices.length)return;
+  const timing=sampleTiming(c),limit=timing?.limit??Infinity;
+  let prev=-1,count=0;
+  ctx.beginPath();
+  for(const i of indices){
+    const x=px(c.t[i]),y=py(k?ys(c,i):c.y[i]);
+    const actualGap=prev>=0&&i===prev+1&&(c.t[i]-c.t[prev]>limit||c.t[i]<=c.t[prev]);
+    if(prev<0||actualGap){ctx.moveTo(x,y)}
+    else{
+      if(count>=256){ctx.stroke();ctx.beginPath();ctx.moveTo(px(c.t[prev]),py(k?ys(c,prev):c.y[prev]));count=0}
+      ctx.lineTo(x,y);count++;
+    }
+    prev=i;
+  }
+  ctx.stroke();
 }
 function ext(c){
   let mn=Infinity,mx=-Infinity;
@@ -1286,9 +1517,9 @@ function draw(){
     const py=v=>PAD.t+ph*(1-(v-mn)/(mx-mn));
     g.save();g.beginPath();g.rect(PAD.l,PAD.t,pw,ph);g.clip();g.strokeStyle=c.color;g.lineWidth=c.id===activeId?2.2:1.4;g.beginPath();
     const i0=Math.max(0,lb(c.t,x0)-1),i1=Math.min(c.t.length,lb(c.t,x1)+1);
-    const indices=displayIndices(c,i0,i1,pw,smK);
-    if(dm!=="point"){indices.forEach((i,k)=>{const x=px(c.t[i]),y=py(ys(c,i));k===0?g.moveTo(x,y):g.lineTo(x,y)});g.stroke()}
-    if(dm!=="line"){g.fillStyle=c.color;const rr=c.id===activeId?3.2:2.6,sparse=i1-i0>pw*2,points=sparse?(dm==="point"?displayIndices(c,i0,i1,pw/4,smK):[]):indices;
+    const indices=displayIndices(c,i0,i1,pw,smK,x0,x1);
+    if(dm!=="point"){if(i1-i0>pw*2){g.lineWidth=1;g.globalAlpha=.72}strokeSeries(g,c,indices,py,smK);g.globalAlpha=1}
+    if(dm!=="line"){g.fillStyle=c.color;const rr=c.id===activeId?3.2:2.6,sparse=i1-i0>pw*2,points=sparse?(dm==="point"?displayIndices(c,i0,i1,pw/4,smK,x0,x1):[]):indices;
       for(const i of points){g.beginPath();g.arc(px(c.t[i]),py(ys(c,i)),rr,0,6.3);g.fill()}}
     if(showDer&&c.id===activeId){const d=deriv(c,i0,i1);if(d.length>2){let a=1e18,b=-1e18;d.forEach(p=>{a=Math.min(a,p[1]);b=Math.max(b,p[1])});if(b-a<1e-9)b=a+1;
       g.strokeStyle=css("--ink");g.setLineDash([5,4]);g.lineWidth=1.5;g.beginPath();d.forEach((p,i)=>{const y=PAD.t+ph*(1-(p[1]-a)/(b-a)*.9-.05);i?g.lineTo(px(p[0]),y):g.moveTo(px(p[0]),y)});g.stroke();g.setLineDash([]);
@@ -1735,7 +1966,7 @@ $("rate").title="Tốc độ lấy mẫu";
 })();
 /* i18n */
 let lang="vi";try{lang=localStorage.getItem("sl_lang")==="en"?"en":"vi"}catch(e){}
-const EN=[["Số cặp X–Y","X–Y pair count"],["Ghép theo thời gian tương đối.","Paired by relative time."],["Thống kê và hồi quy", "Statistics and regression"], ["Kênh đo", "Measurement channel"], ["Phạm vi", "Range"], ["Toàn bộ dữ liệu", "All data"], ["Vùng đã chọn", "Selected region"], ["Vùng đang hiển thị", "Visible region"], ["Hồi quy", "Regression"], ["Chỉ thống kê", "Statistics only"], ["Tuyến tính", "Linear"], ["Đa thức", "Polynomial"], ["Hàm mũ", "Exponential"], ["Bậc đa thức", "Polynomial degree"], ["Hiện đường hồi quy", "Show fit"], ["Bỏ đường hồi quy", "Remove fit"], ["Đại lượng", "Quantity"], ["Số mẫu", "Sample count"], ["Độ lệch chuẩn (σ)", "Population SD (σ)"], ["Độ lệch chuẩn mẫu (s)", "Sample SD (s)"], ["Khớp tuyến tính ln(Y); R² tính trên giá trị Y gốc.", "Linear fit of ln(Y); R² on original Y."], ["Hãy tạm dừng phép đo trước khi phân tích.", "Pause recording before analysis."], ["Hãy chọn kênh và phạm vi hợp lệ.", "Select a valid channel and range."], ["Đang tính toán…", "Calculating…"], ["Không có dữ liệu trong phạm vi đã chọn.", "No data in the selected range."], ["Không đủ giá trị X khác nhau để hồi quy.", "Not enough distinct X values for regression."], ["Hồi quy hàm mũ yêu cầu tất cả giá trị Y > 0.", "Exponential regression requires all Y values > 0."], ["Không thể tính hồi quy với dữ liệu này.", "Cannot fit these data."], ["Dữ liệu X không đủ độc lập để tính hệ số hồi quy.", "Insufficient independent X values to fit coefficients."],["Đồ thị X–Y","X–Y graph"],["Trục X","X axis"],["Trục Y","Y axis"],["Đổi trục X–Y","Swap axes"],["Chọn kênh","Select channel"],["Chọn hai kênh khác nhau.","Select two different channels."],["Chưa có mẫu cùng khoảng thời gian.","No samples in the common time interval."],["cặp X–Y","X–Y pairs"],["Rút gọn hiển thị","Display downsampled"],["Thu nhỏ","Zoom out"],["Phóng to","Zoom in"],["Cảm biến đang đo độc lập. Hãy chờ kết thúc phép đo hoặc bấm nút trên cảm biến để dừng trước khi kết nối.","The sensor is recording independently. Wait until the measurement finishes or press the sensor button to stop before connecting."],["Cảm biến đang được thiết bị khác sử dụng qua BLE. Hãy ngắt kết nối BLE trước.","The sensor is already in use over BLE. Disconnect that device first."],["Đang yêu cầu quyền kết nối cảm biến qua USB…","Requesting exclusive USB access…"],["Đã kết nối cảm biến qua USB.","Sensor connected over USB."],["Chưa nhận được xác nhận từ cảm biến. Kiểm tra cổng COM, firmware và thử lại.","No sensor confirmation received. Check the COM port and firmware, then retry."],["Trang","Page"],["mẫu/giây","samples/s"],["Tải nhanh","Fast transfer"],["(khi bộ nhớ trống)","(when storage is empty)"],["Bộ nhớ trống","Free storage"],["mẫu theo dung lượng còn trống","samples based on free space"],["Khi đủ 5 lần hoặc thiếu chỗ, lần đo cũ nhất sẽ tự bị xóa.","When 5 runs are saved or space is low, the oldest run is automatically deleted."],["giờ","h"],["phút","min"],["Giả lập","Simulated"],["Đo thực tế","Real measurement"],["Chưa xác định nguồn đo","Unknown measurement source"],["Thí nghiệm lưu trên cảm biến","Experiments stored on sensor"],["Thí nghiệm đã lưu","Saved experiment"],["Thí nghiệm","Experiment"],["Làm mới","Refresh"],["Khởi tạo bộ nhớ","Initialize storage"],["Xem lại","Open"],["mẫu/lần.","samples/run."],["thí nghiệm","experiments"],["Đã tải","Downloaded"],["Thời gian đo đã lưu.","Duration saved."],["Chưa đồng bộ thời gian đo.","Duration not synced."],["Đang tải thí nghiệm…","Downloading experiment…"],["Đang đọc bộ nhớ cảm biến…","Reading sensor storage…"],["Khởi tạo sẽ định dạng phân vùng LittleFS chưa truy cập được. Dữ liệu trên phân vùng này có thể bị xóa. Tiếp tục?","Initialize the inaccessible LittleFS partition? Existing data on this partition may be erased."],["Thông tin phần mềm","About software"],["Phiên bản","Version"],["Đồng bộ tốc độ","Sync sampling rate"],["Đã lưu trên cảm biến.","Saved on sensor."],["Đang chờ cảm biến xác nhận…","Waiting for sensor confirmation…"],["Các cảm biến đang có tốc độ khác nhau. Chọn tốc độ chung để đồng bộ.","Sensors have different rates. Choose a common rate to sync."],["Tốc độ chưa được lưu trên cảm biến.","Rate has not been saved on the sensor."],["Các cảm biến không có tốc độ chung.","Sensors have no common sampling rate."],["Chưa xác nhận lưu tốc độ lấy mẫu. Kiểm tra kết nối cảm biến.","Saving the sampling rate was not confirmed. Check the sensor connection."],["Cài đặt đo","Measurement settings"],["Đóng thông báo","Dismiss notification"],["Ngắt kết nối","Disconnect"],["Đã ngắt kết nối","Disconnected"],["Đã ngắt kết nối cảm biến. Dữ liệu đã ghi được giữ nguyên.","Sensor disconnected. Recorded data is preserved."],["Mất kết nối BLE. Dữ liệu đã ghi được giữ nguyên.","BLE connection lost. Recorded data is preserved."],["Cổng USB này đã kết nối.","This USB port is already connected."],["Cảm biến BLE này đã kết nối hoặc đang kết nối.","This BLE sensor is already connected or connecting."],["Không thể ngắt kết nối: ","Could not disconnect: "],["Kết nối USB","Connect USB"],["Kết nối BLE","Connect BLE"],["USB: đã kết nối","USB: connected"],["đã kết nối","connected"],["Chạy dữ liệu giả lập","Run simulated data"],["Bắt đầu","Start"],["Tạm dừng","Pause"],["Xóa dữ liệu","Clear data"],["Xuất CSV","Export CSV"],["Lưu ảnh PNG","Save PNG image"],["Tốc độ lấy mẫu","Sampling rate"],
+const EN=[["gián đoạn","gaps"],["Tốc độ thực tế và số khoảng trống thời gian giữa các mẫu","Effective sample rate and timestamp gaps"],["Cập nhật firmware điện áp/dòng điện để có đủ 11 tốc độ.","Update voltage/current firmware to enable all 11 rates."],["Cần cập nhật firmware điện áp/dòng điện để hỗ trợ tốc độ mới.","Update voltage/current firmware to support the new rates."],["Chế độ đồng hồ AC/DC","AC/DC meter mode"],["Tức thời","Instantaneous"],["Cửa sổ đồng hồ (V/A)","Meter window (V/A)"],["200 ms phù hợp AC 50/60 Hz; ưu tiên lấy mẫu 400 Hz","200 ms suits 50/60 Hz AC; prefer 400 Hz"],["Số cặp X–Y","X–Y pair count"],["Ghép theo thời gian tương đối.","Paired by relative time."],["Thống kê và hồi quy", "Statistics and regression"], ["Kênh đo", "Measurement channel"], ["Phạm vi", "Range"], ["Toàn bộ dữ liệu", "All data"], ["Vùng đã chọn", "Selected region"], ["Vùng đang hiển thị", "Visible region"], ["Hồi quy", "Regression"], ["Chỉ thống kê", "Statistics only"], ["Tuyến tính", "Linear"], ["Đa thức", "Polynomial"], ["Hàm mũ", "Exponential"], ["Bậc đa thức", "Polynomial degree"], ["Hiện đường hồi quy", "Show fit"], ["Bỏ đường hồi quy", "Remove fit"], ["Đại lượng", "Quantity"], ["Số mẫu", "Sample count"], ["Độ lệch chuẩn (σ)", "Population SD (σ)"], ["Độ lệch chuẩn mẫu (s)", "Sample SD (s)"], ["Khớp tuyến tính ln(Y); R² tính trên giá trị Y gốc.", "Linear fit of ln(Y); R² on original Y."], ["Hãy tạm dừng phép đo trước khi phân tích.", "Pause recording before analysis."], ["Hãy chọn kênh và phạm vi hợp lệ.", "Select a valid channel and range."], ["Đang tính toán…", "Calculating…"], ["Không có dữ liệu trong phạm vi đã chọn.", "No data in the selected range."], ["Không đủ giá trị X khác nhau để hồi quy.", "Not enough distinct X values for regression."], ["Hồi quy hàm mũ yêu cầu tất cả giá trị Y > 0.", "Exponential regression requires all Y values > 0."], ["Không thể tính hồi quy với dữ liệu này.", "Cannot fit these data."], ["Dữ liệu X không đủ độc lập để tính hệ số hồi quy.", "Insufficient independent X values to fit coefficients."],["Đồ thị X–Y","X–Y graph"],["Trục X","X axis"],["Trục Y","Y axis"],["Đổi trục X–Y","Swap axes"],["Chọn kênh","Select channel"],["Chọn hai kênh khác nhau.","Select two different channels."],["Chưa có mẫu cùng khoảng thời gian.","No samples in the common time interval."],["cặp X–Y","X–Y pairs"],["Rút gọn hiển thị","Display downsampled"],["Thu nhỏ","Zoom out"],["Phóng to","Zoom in"],["Cảm biến đang đo độc lập. Hãy chờ kết thúc phép đo hoặc bấm nút trên cảm biến để dừng trước khi kết nối.","The sensor is recording independently. Wait until the measurement finishes or press the sensor button to stop before connecting."],["Cảm biến đang được thiết bị khác sử dụng qua BLE. Hãy ngắt kết nối BLE trước.","The sensor is already in use over BLE. Disconnect that device first."],["Đang yêu cầu quyền kết nối cảm biến qua USB…","Requesting exclusive USB access…"],["Đã kết nối cảm biến qua USB.","Sensor connected over USB."],["Chưa nhận được xác nhận từ cảm biến. Kiểm tra cổng COM, firmware và thử lại.","No sensor confirmation received. Check the COM port and firmware, then retry."],["Trang","Page"],["mẫu/giây","samples/s"],["Tải nhanh","Fast transfer"],["(khi bộ nhớ trống)","(when storage is empty)"],["Bộ nhớ trống","Free storage"],["mẫu theo dung lượng còn trống","samples based on free space"],["Khi đủ 5 lần hoặc thiếu chỗ, lần đo cũ nhất sẽ tự bị xóa.","When 5 runs are saved or space is low, the oldest run is automatically deleted."],["giờ","h"],["phút","min"],["Giả lập","Simulated"],["Đo thực tế","Real measurement"],["Chưa xác định nguồn đo","Unknown measurement source"],["Thí nghiệm lưu trên cảm biến","Experiments stored on sensor"],["Thí nghiệm đã lưu","Saved experiment"],["Thí nghiệm","Experiment"],["Làm mới","Refresh"],["Khởi tạo bộ nhớ","Initialize storage"],["Xem lại","Open"],["mẫu/lần.","samples/run."],["thí nghiệm","experiments"],["Đã tải","Downloaded"],["Thời gian đo đã lưu.","Duration saved."],["Chưa đồng bộ thời gian đo.","Duration not synced."],["Đang tải thí nghiệm…","Downloading experiment…"],["Đang đọc bộ nhớ cảm biến…","Reading sensor storage…"],["Khởi tạo sẽ định dạng phân vùng LittleFS chưa truy cập được. Dữ liệu trên phân vùng này có thể bị xóa. Tiếp tục?","Initialize the inaccessible LittleFS partition? Existing data on this partition may be erased."],["Thông tin phần mềm","About software"],["Phiên bản","Version"],["Đồng bộ tốc độ","Sync sampling rate"],["Đã lưu trên cảm biến.","Saved on sensor."],["Đang chờ cảm biến xác nhận…","Waiting for sensor confirmation…"],["Các cảm biến đang có tốc độ khác nhau. Chọn tốc độ chung để đồng bộ.","Sensors have different rates. Choose a common rate to sync."],["Tốc độ chưa được lưu trên cảm biến.","Rate has not been saved on the sensor."],["Các cảm biến không có tốc độ chung.","Sensors have no common sampling rate."],["Chưa xác nhận lưu tốc độ lấy mẫu. Kiểm tra kết nối cảm biến.","Saving the sampling rate was not confirmed. Check the sensor connection."],["Cài đặt đo","Measurement settings"],["Đóng thông báo","Dismiss notification"],["Ngắt kết nối","Disconnect"],["Đã ngắt kết nối","Disconnected"],["Đã ngắt kết nối cảm biến. Dữ liệu đã ghi được giữ nguyên.","Sensor disconnected. Recorded data is preserved."],["Mất kết nối BLE. Dữ liệu đã ghi được giữ nguyên.","BLE connection lost. Recorded data is preserved."],["Cổng USB này đã kết nối.","This USB port is already connected."],["Cảm biến BLE này đã kết nối hoặc đang kết nối.","This BLE sensor is already connected or connecting."],["Không thể ngắt kết nối: ","Could not disconnect: "],["Kết nối USB","Connect USB"],["Kết nối BLE","Connect BLE"],["USB: đã kết nối","USB: connected"],["đã kết nối","connected"],["Chạy dữ liệu giả lập","Run simulated data"],["Bắt đầu","Start"],["Tạm dừng","Pause"],["Xóa dữ liệu","Clear data"],["Xuất CSV","Export CSV"],["Lưu ảnh PNG","Save PNG image"],["Tốc độ lấy mẫu","Sampling rate"],
 ["Chưa có cảm biến. Kết nối thiết bị hoặc bấm “Tạo cảm biến giả lập”.","No sensors yet. Connect a device or press “Create simulated sensor”."],["Chưa có cảm biến.","No sensors yet."],["Đồ thị","Graph"],["Bảng số liệu","Table"],["Đồng hồ số","Meters"],["Đồng hồ ","Meter "],
 ["Kéo / thu phóng","Pan / zoom"],["Đo 2 điểm (Δt, Δy)","Measure 2 points (Δt, Δy)"],["Chọn vùng (thống kê)","Select region (statistics)"],["Đạo hàm dy/dt","Derivative dy/dt"],["Hiện toàn bộ","Fit all"],["Làm mượt","Smoothing"],["Kiểu hiển thị","Display style"],["Tính toán đồ thị (cộng, trừ, nhân, chia, nghịch đảo)","Graph math (add, subtract, multiply, divide, reciprocal)"],["Tính toán đồ thị","Graph math"],
 ["Tắt","Off"],["Nhẹ","Light"],["Vừa","Medium"],["Mạnh","Strong"],["Đường và điểm","Line and points"],["Đường","Line"],["Điểm","Points"],
@@ -1795,7 +2026,10 @@ $('slTry').onclick=()=>$('bUsim').click();
 let stateKey='';
 function updateUI(){
  const n=Object.keys(ch).length,base=ch[activeId],samples=base?base.t.length:0;
- const state=manual?'Đo thủ công':running?(armed?'Chờ trigger':'Đang đo'):hasData()?'Tạm dừng':'Sẵn sàng';
+ const timing=sampleTiming(base),timingEl=$("slTiming");
+ if(timing){const txt=timing.effective.toFixed(1)+" Hz · "+timing.gaps+" "+L("gián đoạn");if(timingEl.textContent!==txt)timingEl.textContent=txt;timingEl.title=L("Tốc độ thực tế và số khoảng trống thời gian giữa các mẫu")+": "+timing.maxGap.toFixed(2)+" ms";timingEl.style.color=timing.gaps?"#d9480f":"";timingEl.hidden=false}
+ else timingEl.hidden=true;
+ const state=manual?'Đo thủ công' :running?(armed?'Chờ trigger':'Đang đo'):hasData()?'Tạm dừng':'Sẵn sàng';
  const key=state+'|'+lang;
  if(key!==stateKey){$('slStateText').textContent=L(state);$('slState').classList.toggle('recording',running);stateKey=key}
  const elapsed=manual?(performance.now()-mstart):armed?0:Math.max(0,clock()-trigT),sec=elapsed/1000;
@@ -1815,13 +2049,29 @@ if(lang==="en")setLang("en",true);
 // Keep dropdowns outside the scrolling toolbar's clipping area.
 (function(){
  const bar=$('slBottom');
- function place(m){if(!m.open)return;const p=m.querySelector('.sl-popup'),r=m.querySelector('summary').getBoundingClientRect();
- p.style.left=Math.max(6,Math.min(r.right-p.offsetWidth,innerWidth-p.offsetWidth-6))+'px';
- p.style.bottom=Math.max(6,innerHeight-r.top+6)+'px';
- p.style.maxHeight=Math.max(60,r.top-12)+'px';}
- bar.querySelectorAll('details').forEach(m=>{m.addEventListener('toggle',()=>place(m));m.querySelector('summary').setAttribute('aria-label',m.querySelector('summary span').textContent);});
+ function place(m){
+   if(!m.open)return;
+   const p=m.querySelector('.sl-popup'),r=m.querySelector('summary').getBoundingClientRect();
+   if(!p)return;
+   const vv=window.visualViewport;
+   const left=vv?.offsetLeft||0,top=vv?.offsetTop||0;
+   const right=left+(vv?.width||innerWidth),bottom=top+(vv?.height||innerHeight);
+   const gap=6,availUp=Math.max(0,r.top-top-2*gap),availDown=Math.max(0,bottom-r.bottom-2*gap);
+   const above=availUp>=Math.min(p.scrollHeight||p.offsetHeight,180)||availUp>=availDown;
+   p.style.maxWidth=Math.max(0,right-left-2*gap)+'px';
+   p.style.maxHeight=Math.max(44,above?availUp:availDown)+'px';
+   const w=p.offsetWidth;
+   p.style.left=Math.max(left+gap,Math.min(r.right-w,right-w-gap))+'px';
+   if(above){p.style.top='auto';p.style.bottom=Math.max(0,innerHeight-r.top+gap)+'px'}
+   else{p.style.bottom='auto';p.style.top=Math.max(top+gap,r.bottom+gap)+'px'}
+ }
+ bar.querySelectorAll('details').forEach(m=>{
+   m.addEventListener('toggle',()=>{if(m.open){place(m);requestAnimationFrame(()=>place(m))}});
+   const summary=m.querySelector('summary'),label=summary.querySelector('span');if(label)summary.setAttribute('aria-label',label.textContent);
+ });
  function reposition(){bar.querySelectorAll('details[open]').forEach(place)}
  bar.addEventListener('scroll',reposition,{passive:true});window.addEventListener('resize',reposition);
+ window.visualViewport?.addEventListener('resize',reposition);window.visualViewport?.addEventListener('scroll',reposition);
 })();
 
 </script>
