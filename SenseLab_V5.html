@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="application-version" content="5.7.14">
-<title>SenseLab v5.7.14 – Thu thập dữ liệu thí nghiệm</title>
+<meta name="application-version" content="5.8.1">
+<title>SenseLab v5.8.1 – Thu thập dữ liệu thí nghiệm</title>
 <style>
 :root{--bg:#f3f5f9;--panel:#fff;--ink:#14213d;--mut:#5d6b85;--line:#d9dfeb;--acc:#0b3d91;--acc2:#e8eefb;--grid:#e6eaf2;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1424;--panel:#161e33;--ink:#e6ebf7;--mut:#93a0bd;--line:#2a3550;--acc:#6ea0ff;--acc2:#1d2a4a;--grid:#232d47}}
@@ -245,10 +245,15 @@ main{container-type:inline-size}
 #colorD{width:min(368px,94vw);max-height:90dvh;overflow:auto;padding:16px}
 #colorD h2{margin:0;font-size:17px}
 .sl-style-field{display:grid;gap:5px;margin:12px 0;font-size:13px;font-weight:600}
-#colorName,#colorWidth{width:100%;min-height:44px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:8px 10px;font:inherit}
-#colorName:focus-visible,#colorWidth:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
-.sl-style-preview{display:flex;align-items:center;justify-content:center;height:32px;padding:0 5px;margin:0 0 14px;border:1px solid var(--line);border-radius:8px;background:var(--surface,var(--bg))}
+#colorName,#colorWidth,#colorSmooth,#colorMode{width:100%;min-height:44px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:8px 10px;font:inherit}
+#colorName:focus-visible,#colorWidth:focus-visible,#colorSmooth:focus-visible,#colorMode:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+.sl-style-pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:10px}.sl-style-pair .sl-style-field{margin:0 0 12px;min-width:0}.sl-style-preview{position:relative;display:flex;align-items:center;justify-content:center;height:32px;padding:0 5px;margin:0 0 14px;border:1px solid var(--line);border-radius:8px;background:var(--surface,var(--bg))}
 #colorLine{display:block;width:85%;height:2px;background:#1971c2;border-radius:6px}
+.sl-preview-points{position:absolute;inset:0 7.5%;display:flex;align-items:center;justify-content:space-between;pointer-events:none}
+.sl-preview-points i{width:6px;height:6px;border-radius:50%;background:var(--preview-color,#1971c2)}
+.sl-style-preview[data-mode="line"] .sl-preview-points{display:none}
+.sl-style-preview[data-mode="point"] #colorLine{visibility:hidden}
+
 .sl-style-title{display:block;font-size:13px;font-weight:600;margin:8px 0 6px}
 #colorPalette{display:grid;grid-template-columns:repeat(6,minmax(44px,1fr));gap:6px}
 #colorPalette button{position:relative;min-width:44px;min-height:44px;padding:0;border:2px solid var(--line);background:var(--swatch);border-radius:8px}
@@ -287,7 +292,7 @@ main{container-type:inline-size}
 <canvas id="cv"></canvas><canvas id="xyCanvas" aria-label="Đồ thị X–Y"></canvas><div id="tbl"></div><div id="meters"></div>
 <div class="empty" id="empty"><div class="sl-empty-inner"><span class="sl-empty-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 15h4l3-9 4 13 3-7h4"/></svg></span><strong>Chưa có dữ liệu</strong><span>Kết nối cảm biến hoặc tạo cảm biến giả lập để bắt đầu.</span><button id="slTry" type="button">Thử cảm biến giả lập</button></div></div>
 </div>
-<div id="slBottom"><div class="bar" id="tools"><button class="tl on" data-t="pan">Kéo / thu phóng</button><button class="tl" data-t="delta">Đo 2 điểm (Δt, Δy)</button><button class="tl" data-t="region">Chọn vùng (thống kê)</button><button id="bFit">Hiện toàn bộ</button><span class="sl-toolsep"></span><details class="sl-menu" id="analysisMenu"><summary><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></svg><span>Phân tích</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><div class="sl-popup"><button id="bAnalysis">Thống kê và hồi quy</button><button id="bDer">Đạo hàm dy/dt</button><button id="bMath">Tính toán đồ thị (cộng, trừ, nhân, chia, nghịch đảo)</button><button id="bCrop" disabled>Giữ lại vùng chọn (cắt lấy phần đã chọn)</button><button id="bCut" disabled>Cắt bỏ vùng chọn (xóa phần đã chọn)</button><button id="bUndo" disabled>Hoàn tác</button></div></details><details class="sl-menu" id="displayMenu"><summary><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M19 5l-2 2M7 17l-2 2"/></svg><span>Hiển thị</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><div class="sl-popup"><label style="display:flex;gap:6px;align-items:center"><span class="ico" data-i="smooth" title="Làm mượt"></span><select id="smooth" title="Làm mượt" aria-label="Làm mượt"><option value="0">Tắt</option><option value="2">Nhẹ</option><option value="7">Vừa</option><option value="25">Mạnh</option></select></label><label style="display:flex;gap:6px;align-items:center"><span class="ico" data-i="mode" title="Kiểu hiển thị"></span><select id="mode" title="Kiểu hiển thị" aria-label="Kiểu hiển thị"><option value="line">Đường</option><option value="point">Điểm</option><option value="both" selected>Đường và điểm</option></select></label></div></details></div>
+<div id="slBottom"><div class="bar" id="tools"><button class="tl on" data-t="pan">Kéo / thu phóng</button><button class="tl" data-t="delta">Đo 2 điểm (Δt, Δy)</button><button class="tl" data-t="region">Chọn vùng (thống kê)</button><button id="bFit">Hiện toàn bộ</button><span class="sl-toolsep"></span><details class="sl-menu" id="analysisMenu"><summary><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></svg><span>Phân tích</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><div class="sl-popup"><button id="bAnalysis">Thống kê và hồi quy</button><button id="bDer">Đạo hàm dy/dt</button><button id="bMath">Tính toán đồ thị (cộng, trừ, nhân, chia, nghịch đảo)</button><button id="bCrop" disabled>Giữ lại vùng chọn (cắt lấy phần đã chọn)</button><button id="bCut" disabled>Cắt bỏ vùng chọn (xóa phần đã chọn)</button><button id="bUndo" disabled>Hoàn tác</button></div></details></div>
 <div id="slMeasure"><details class="sl-menu" id="measureSettings"><summary title="Cài đặt đo" aria-label="Cài đặt đo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="9" cy="6" r="2" fill="var(--panel)"/><circle cx="15" cy="12" r="2" fill="var(--panel)"/><circle cx="10" cy="18" r="2" fill="var(--panel)"/></svg><span>Cài đặt đo</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><div class="sl-popup"><div class="sl-setting"><label for="rate">Tốc độ lấy mẫu</label><select id="rate" aria-label="Tốc độ lấy mẫu"><option value="1">1 Hz</option><option value="10" selected>10 Hz</option><option value="50">50 Hz</option><option value="100">100 Hz</option><option value="500">500 Hz</option><option value="1000">1000 Hz</option><option value="5000">5000 Hz</option><option value="10000">10000 Hz</option><option value="20000">20000 Hz</option><option value="50000">50000 Hz</option><option value="100000">100000 Hz</option></select><small id="rateSyncStatus" hidden role="status"></small><button id="bSyncRate" type="button" hidden>Đồng bộ tốc độ</button></div><div class="sl-setting"><label for="rmsWindow">Cửa sổ đồng hồ (V/A)</label><select id="rmsWindow" aria-label="Cửa sổ đồng hồ (V/A)" title="200 ms phù hợp AC 50/60 Hz; ưu tiên lấy mẫu 400 Hz"><option value="200" selected>200 ms</option><option value="500">500 ms</option><option value="1000">1 s</option><option value="2000">2 s</option></select></div><div class="sl-setting sl-duration"><label for="dur">Thời gian đo</label><div class="sl-time"><input id="dur" type="number" min="0" step="any" placeholder="∞" title="Thời gian đo (để trống = không giới hạn)" aria-label="Thời gian đo" style="width:104px;font:inherit;padding:5px 6px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink)"><select id="durU" title="Đơn vị thời gian đo" aria-label="Đơn vị thời gian đo"><option value="0.001">µs</option><option value="1">ms</option><option value="1000" selected>s</option></select></div><small id="offlinePreset" hidden></small></div></div></details><details class="sl-menu" id="measureMenu"><summary><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M19 5l-2 2M7 17l-2 2"/></svg><span>Chế độ đo</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><div class="sl-popup"><button id="bTrig">Trigger (cạnh lên / cạnh xuống)</button><button id="bManual">Đo thủ công (mỗi lần bấm lấy một mẫu)</button><button id="bOv">Lớp phủ thí nghiệm (so sánh nhiều lần đo)</button></div></details><button id="bSnap" style="display:none">Lấy một mẫu (phím Space)</button><span class="sl-flex"></span><button id="bClear">Xóa dữ liệu</button></div>
 </div>
 </main></div>
@@ -340,7 +345,7 @@ main{container-type:inline-size}
 <h3>1. Bắt đầu nhanh</h3><ul><li>Kết nối cảm biến thật bằng nút USB hoặc BLE (Chrome/Edge), hoặc bấm icon đồ thị hình sin để tạo cảm biến giả lập bằng hàm số y(t), hoặc dùng cảm biến có sẵn trên máy (micro, gia tốc, con quay, ánh sáng) bằng icon điện thoại.</li><li>Chọn tốc độ lấy mẫu, (tuỳ chọn) thời gian đo và trigger, rồi bấm nút xanh <b>Bắt đầu</b> dưới cột cảm biến. Nút đỏ <b>Tạm dừng</b> dừng ghi; bấm Bắt đầu để ghi tiếp.</li></ul>
 <h3>2. Kết nối thiết bị và cảm biến tích hợp</h3><ul><li>Bật cảm biến, bấm Kết nối BLE hoặc Kết nối USB và chọn thiết bị cần sử dụng. Bấm nút kết nối nhiều lần để nối nhiều thiết bị; các cảm biến thuộc thiết bị khác nhau được hiển thị thành các kênh riêng.</li><li>Cảm biến tích hợp: bấm icon điện thoại để dùng micro (mức âm thanh dBFS, tần số âm thanh), gia tốc kế, con quay, góc nghiêng và cảm biến ánh sáng có sẵn trên laptop, máy tính bảng hoặc điện thoại. Tích chọn cảm biến cần dùng rồi bấm Thêm; trình duyệt sẽ hỏi quyền truy cập. Mỗi cảm biến là một kênh như cảm biến thường (bấm × trên thẻ để gỡ).</li><li>Lưu ý: các cảm biến này lấy mẫu tối đa 100 mẫu/giây; mức âm là dBFS tương đối, chưa hiệu chuẩn thành dB SPL; laptop thường không có cảm biến chuyển động; nếu micro bị chặn khi xem trong khung nhúng, hãy lưu trang về máy và mở trực tiếp bằng Chrome hoặc Edge. Trên Android hãy mở trang bằng trình duyệt Chrome chứ không qua ứng dụng; hộp thoại cảm biến tích hợp có dòng chẩn đoán cho biết khung nhúng có đang chặn cảm biến hay không.</li><li>Nếu trình duyệt báo “kết nối không an toàn” (Not secure), micro, cảm biến chuyển động, Bluetooth và USB sẽ bị chặn vì các tính năng này chỉ hoạt động trên trang HTTPS (hoặc localhost). Hãy mở trang qua địa chỉ https://.</li><li>Đo sóng âm: trong Cảm biến tích hợp, tích “Sóng âm (biên độ)” để ghi dạng sóng thật từ micro ở tần số lấy mẫu của micro (khoảng 44,1 hoặc 48 kHz). Thời gian đo tối đa khoảng 1 giây; có thể đặt thời gian ngắn hơn (ví dụ 20 ms). Dùng Trigger trên kênh này (mức 0, cạnh lên) để dừng sóng đứng yên như máy hiện sóng, rồi dùng Đo 2 điểm để đo chu kỳ T và tần số f = 1/T, hoặc đo thời gian âm đi giữa hai thời điểm để tính tốc độ âm.</li></ul>
 <h3>3. Ghi dữ liệu</h3><ul><li>Tốc độ 1 Hz đến 100000 Hz. Khi kết nối cảm biến tương thích, phần mềm hiển thị các mức tốc độ được hỗ trợ và chọn tốc độ mặc định của cảm biến. Từ 500 Hz trở lên thời gian đo tối đa bị giới hạn để app không bị chậm.</li><li>Thời gian đo (µs, ms, s): phép đo tự dừng khi đủ thời gian. Để trống là không giới hạn.</li><li>Trigger: chọn kênh nguồn, mức và cạnh lên/xuống; phép đo chỉ ghi (t = 0) khi tín hiệu cắt qua mức.</li><li>Đo thủ công: mỗi lần bấm nút dấu cộng (hoặc phím Space) lấy một mẫu.</li><li>Phát sóng: bấm icon loa để phát sóng sine hoặc vuông từ 0,1 Hz đến 1000 Hz ra loa hoặc tai nghe; chọn tần số bằng ô nhập, thanh trượt hoặc các nút gợi ý, và điều chỉnh biên độ (âm lượng). Icon loa sáng lên khi đang phát. Có thể kết hợp với đo sóng âm bằng micro để kiểm tra tần số.</li></ul>
-<h3>Đồng hồ điện áp và dòng điện (AC/DC)</h3><ul><li>Chọn DC để xem giá trị trung bình có dấu; AC để xem RMS thành phần xoay chiều; AC + DC để xem RMS tổng; Tức thời để xem mẫu mới nhất. Mỗi thẻ và đồng hồ chỉ hiển thị một giá trị chính. Tốc độ điện áp/dòng điện: 1, 2, 5, 10, 25, 50, 100, 200, 400, 600, 700 Hz (cần firmware tương thích). Chọn cửa sổ 200 ms (mặc định), 500 ms, 1 s hoặc 2 s trong Cài đặt đo. Giá trị đồng hồ được cập nhật định kỳ, không làm thay đổi dạng sóng, bảng và dữ liệu lưu. Với AC 50/60 Hz, ưu tiên 400 Hz hoặc thử 600–700 Hz; kiểm tra tốc độ thực nhận. Kiểm tra tốc độ thực tế và số đoạn gián đoạn bên cạnh số mẫu. Tốc độ lấy mẫu được giữ cố định trong khi ghi. Thống kê/hồi quy vẫn tính RMS vùng đã chọn.</li></ul><h3>4. Xem đồ thị</h3><ul><li>Cuộn chuột hoặc chụm hai ngón để thu phóng, kéo để di chuyển. Nhấp/chạm vào một điểm để xem thời gian và giá trị.</li><li>Chọn kiểu đường/điểm, mức làm mượt; tích ô vuông ở thẻ cảm biến để hiện/ẩn kênh. Chuyển giữa Đồ thị, Bảng số liệu và Đồng hồ số.</li></ul>
+<h3>Đồng hồ điện áp và dòng điện (AC/DC)</h3><ul><li>Chọn DC để xem giá trị trung bình có dấu; AC để xem RMS thành phần xoay chiều; AC + DC để xem RMS tổng; Tức thời để xem mẫu mới nhất. Mỗi thẻ và đồng hồ chỉ hiển thị một giá trị chính. Tốc độ điện áp/dòng điện: 1, 2, 5, 10, 25, 50, 100, 200, 400, 600, 700 Hz (cần firmware tương thích). Chọn cửa sổ 200 ms (mặc định), 500 ms, 1 s hoặc 2 s trong Cài đặt đo. Giá trị đồng hồ được cập nhật định kỳ, không làm thay đổi dạng sóng, bảng và dữ liệu lưu. Với AC 50/60 Hz, ưu tiên 400 Hz hoặc thử 600–700 Hz; kiểm tra tốc độ thực nhận. Kiểm tra tốc độ thực tế và số đoạn gián đoạn bên cạnh số mẫu. Tốc độ lấy mẫu được giữ cố định trong khi ghi. Thống kê/hồi quy vẫn tính RMS vùng đã chọn.</li></ul><h3>4. Xem đồ thị</h3><ul><li>Cuộn chuột hoặc chụm hai ngón để thu phóng, kéo để di chuyển. Nhấp/chạm vào một điểm để xem thời gian và giá trị.</li><li>Nhấn dấu chấm màu trên thẻ cảm biến để chỉnh tên, màu, độ dày, kiểu đường/điểm và mức làm mượt riêng cho kênh đó. Làm mượt chỉ thay đổi đồ thị và đạo hàm, không thay đổi dữ liệu gốc. Tích ô vuông để hiện/ẩn kênh. Chuyển giữa Đồ thị, Bảng số liệu và Đồng hồ số.</li></ul>
 <h3>5. Công cụ phân tích</h3><ul><li>Đo 2 điểm: Δt, Δy, độ dốc và tần số f = 1/Δt.</li><li>Chọn vùng: Min, Max, trung bình, diện tích; sau đó có thể Giữ lại hoặc Cắt bỏ vùng đã chọn (có Hoàn tác).</li><li>Đạo hàm dy/dt (tìm điểm tương đương khi chuẩn độ pH) và Tính toán đồ thị (cộng, trừ, nhân, chia, nghịch đảo).</li></ul>
 <h3>6. Cảm biến</h3><ul><li>Chạm nút hình tròn màu trên thẻ cảm biến để đổi tên, màu và độ dày đường đồ thị của kênh (0,5–6 px hoặc Tự động). Các thiết lập được lưu cùng kết quả đo (.dt). Đồ thị X–Y dùng màu và độ dày của kênh Y.</li><li>Tare đặt giá trị hiện tại về 0. Hiệu chuẩn pH 2 điểm (mặc định 4,1 và 7,1, sửa được) có ở thẻ cảm biến pH.</li></ul>
 <h3>7. So sánh, lưu và xuất</h3><ul><li>Lớp phủ thí nghiệm: lưu lần đo hiện tại làm nét đứt mờ rồi đo lần sau chồng lên.</li><li>Lưu/Mở kết quả đo (.dt), xuất CSV (cấu trúc như bảng số liệu) và lưu ảnh PNG đồ thị. Trên claude.ai tệp .dt được lưu với đuôi .dt.json.</li></ul>
@@ -350,7 +355,7 @@ main{container-type:inline-size}
 <h3>1. Quick start</h3><ul><li>Connect a real sensor with the USB or BLE button (Chrome/Edge), or press the sine-wave icon to create a simulated sensor from a function y(t), or use the sensors built into your device (microphone, accelerometer, gyroscope, light) with the phone icon.</li><li>Choose the sampling rate and, optionally, the measurement time and trigger, then press the green <b>Start</b> button below the sensor cards. The red <b>Pause</b> button stops recording; press Start to continue.</li></ul>
 <h3>2. Connecting devices and built-in sensors</h3><ul><li>Turn on the sensor, press Connect BLE or Connect USB, then select the device. Press a connect button again to connect additional devices; sensors from different devices appear as separate channels.</li><li>Built-in sensors: press the phone icon to use the microphone (sound level in dBFS, sound frequency), accelerometer, gyroscope, tilt angles and light sensor of your laptop, tablet or phone. Tick the sensors you want and press Add; the browser will ask for permission. Each sensor becomes a channel like any other (press × on its card to remove it).</li><li>Notes: these sensors sample at up to 100 samples per second; the sound level is a relative dBFS value, not calibrated to dB SPL; laptops usually have no motion sensors; if the microphone is blocked in an embedded view, save the page to your computer and open it directly in Chrome or Edge. On Android, open the page in the Chrome browser rather than inside an app; the built-in sensors dialog has a diagnostics line that tells you whether the embedding frame is blocking the sensors.</li><li>If the browser reports “Not secure”, the microphone, motion sensors, Bluetooth and USB are blocked because these features only work on HTTPS pages (or localhost). Open the page from an https:// address.</li><li>Sound wave measurement: in Built-in sensors, tick “Sound wave (amplitude)” to record the real waveform from the microphone at its sampling rate (about 44.1 or 48 kHz). The maximum measurement time is about 1 second; you can set a shorter time (for example 20 ms). Use Trigger on this channel (level 0, rising edge) to hold the wave steady like an oscilloscope, then use Measure 2 points to read the period T and frequency f = 1/T, or the time delay of a sound between two moments to compute the speed of sound.</li></ul>
 <h3>3. Recording</h3><ul><li>Rates from 1 Hz to 100000 Hz. When a compatible sensor is connected, the app shows the supported sampling rates and selects the sensor's default rate. From 500 Hz up, the maximum measurement time is limited to keep the app responsive.</li><li>Measurement time (µs, ms, s): the measurement stops automatically when it ends. Leave empty for no limit.</li><li>Trigger: choose a source channel, a level and a rising/falling edge; recording starts (t = 0) when the signal crosses the level.</li><li>Manual measurement: each press of the plus button (or the Space key) takes one sample.</li><li>Signal generator: press the speaker icon to play a sine or square wave from 0.1 Hz to 1000 Hz through the speaker or headphones; set the frequency with the number box, the slider or the preset buttons, and adjust the amplitude (volume). The speaker icon lights up while playing. You can combine it with the microphone sound wave measurement to check the frequency.</li></ul>
-<h3>Voltage and current meters (AC/DC)</h3><ul><li>Select DC for the signed mean, AC for RMS of the AC component, AC + DC for total RMS or Instantaneous for the latest sample. Each card and meter shows one main value. Voltage/current rates: 1, 2, 5, 10, 25, 50, 100, 200, 400, 600, 700 Hz (compatible firmware required). Choose a 200 ms (default), 500 ms, 1 s or 2 s window in Measurement settings. Meter updates do not alter the waveform, table or saved samples. For 50/60 Hz AC, prefer 400 Hz or test 600–700 Hz; check the effective sampling rate. Check the effective sampling rate and timestamp gaps next to the sample count. Sampling rate stays fixed during recording. The statistics tool computes RMS of the selected region.</li></ul><h3>4. Viewing the graph</h3><ul><li>Scroll or pinch to zoom, drag to pan. Click/tap a point to read its time and value.</li><li>Choose line/points style and a smoothing level; use the checkbox on a sensor card to show/hide a channel. Switch between Graph, Table and Meters.</li></ul>
+<h3>Voltage and current meters (AC/DC)</h3><ul><li>Select DC for the signed mean, AC for RMS of the AC component, AC + DC for total RMS or Instantaneous for the latest sample. Each card and meter shows one main value. Voltage/current rates: 1, 2, 5, 10, 25, 50, 100, 200, 400, 600, 700 Hz (compatible firmware required). Choose a 200 ms (default), 500 ms, 1 s or 2 s window in Measurement settings. Meter updates do not alter the waveform, table or saved samples. For 50/60 Hz AC, prefer 400 Hz or test 600–700 Hz; check the effective sampling rate. Check the effective sampling rate and timestamp gaps next to the sample count. Sampling rate stays fixed during recording. The statistics tool computes RMS of the selected region.</li></ul><h3>4. Viewing the graph</h3><ul><li>Scroll or pinch to zoom, drag to pan. Click/tap a point to read its time and value.</li><li>Tap the colored dot on a sensor card to set its name, color, line width, line/points style and smoothing level independently. Smoothing affects only the graph and derivative, not raw measurements. Tick the checkbox to show/hide the channel. Switch between Graph, Table and Meters.</li></ul>
 <h3>5. Analysis tools</h3><ul><li>Measure 2 points: Δt, Δy, slope and frequency f = 1/Δt.</li><li>Select region: Min, Max, mean, area; then Keep or Cut out the selected part (with Undo).</li><li>Derivative dy/dt (finds the equivalence point in pH titrations) and Graph math (add, subtract, multiply, divide, reciprocal).</li></ul>
 <h3>6. Sensors</h3><ul><li>Tap the colored circle on a sensor card to change its name, color and line width (0.5–6 px or Auto). These settings are saved with the measurement (.dt). The X–Y plot uses the Y channel’s color and width.</li><li>Tare sets the current value to 0. A 2-point pH calibration (default 4.1 and 7.1, editable) is on the pH sensor card.</li></ul>
 <h3>7. Compare, save and export</h3><ul><li>Experiment overlay: save the current run as a faded dashed line, then measure the next run on top of it.</li><li>Save/Open measurement (.dt), export CSV (same structure as the table) and save a PNG of the graph. On claude.ai the .dt file is saved with a .dt.json extension.</li></ul>
@@ -411,7 +416,8 @@ main{container-type:inline-size}
 <h2 id="colorHeading">Cài đặt cảm biến</h2>
 <div class="sl-style-field"><label for="colorName">Tên cảm biến</label><input id="colorName" type="text" maxlength="100" required autocomplete="off" spellcheck="false"></div>
 <div class="sl-style-field"><label for="colorWidth">Độ dày đường đồ thị</label><select id="colorWidth"><option value="">Tự động</option><option value="0.5">0.5 px</option><option value="1">1 px</option><option value="1.5">1.5 px</option><option value="2">2 px</option><option value="2.5">2.5 px</option><option value="3">3 px</option><option value="3.5">3.5 px</option><option value="4">4 px</option><option value="4.5">4.5 px</option><option value="5">5 px</option><option value="5.5">5.5 px</option><option value="6">6 px</option></select></div>
-<div class="sl-style-preview" aria-hidden="true"><span id="colorLine"></span></div>
+<div class="sl-style-pair"><div class="sl-style-field"><label for="colorSmooth">Làm mượt</label><select id="colorSmooth" title="Làm mượt" aria-label="Làm mượt"><option value="0">Tắt</option><option value="2">Nhẹ</option><option value="7">Vừa</option><option value="25">Mạnh</option></select></div><div class="sl-style-field"><label for="colorMode">Kiểu hiển thị</label><select id="colorMode" title="Kiểu hiển thị" aria-label="Kiểu hiển thị"><option value="line">Đường</option><option value="point">Điểm</option><option value="both" selected>Đường và điểm</option></select></div></div>
+<div class="sl-style-preview" aria-hidden="true" data-mode="both"><span id="colorLine"></span><span class="sl-preview-points"><i></i><i></i><i></i><i></i><i></i></span></div>
 <span class="sl-style-title">Màu đường đồ thị</span>
 <div id="colorPalette" role="group" aria-label="Bảng màu"></div>
 <div class="sl-color-custom"><label for="colorCustom">Màu tùy chỉnh</label><input id="colorCustom" type="color" value="#1971c2"><output id="colorHex" for="colorCustom">#1971C2</output></div>
@@ -735,7 +741,11 @@ function drawOv(pw,ph){
     const[mn,mx]=ext(lc||{id:+id,t:[],y:[]}),py=v=>PAD.t+ph*(1-(v-mn)/(mx-mn));
     g.save();g.beginPath();g.rect(PAD.l,PAD.t,pw,ph);g.clip();g.globalAlpha=.55;g.strokeStyle=o.color;g.lineWidth=channelLineWidth(o,1.8);g.setLineDash([7,4]);g.beginPath();
     const a=Math.max(0,lb(o.t,x0)-1),b=Math.min(o.t.length,lb(o.t,x1)+1);o.archive=true;
-    strokeSeries(g,o,displayIndices(o,a,b,pw,0,x0,x1),py,0);g.restore()}});
+    const k=channelSmooth(o),mode=channelPlotMode(o,"line"),indices=displayIndices(o,a,b,pw,k,x0,x1);
+    if(mode!=="point")strokeSeries(g,o,indices,py,k);
+    if(mode!=="line"){g.fillStyle=o.color;const dots=b-a>pw*2?(mode==="point"?displayIndices(o,a,b,pw/4,k,x0,x1):[]):indices;
+      for(const i of dots){g.beginPath();g.arc(px(o.t[i]),py(ys(o,i)),2.6,0,6.3);g.fill()}}
+    g.restore()}});
   let ly=PAD.t+36;runs.forEach(r=>{if(!r.vis)return;g.save();g.globalAlpha=.85;g.strokeStyle=css("--ink");g.lineWidth=1.8;g.setLineDash([7,4]);g.beginPath();g.moveTo(W-PAD.r-120,ly-4);g.lineTo(W-PAD.r-92,ly-4);g.stroke();g.setLineDash([]);g.fillStyle=css("--ink");g.textAlign="left";g.font="12px system-ui";g.fillText(L(r.name),W-PAD.r-86,ly);g.restore();ly+=16})}
 const ovm=t=>$("ovMsg").textContent=t;
 function renderOv(){const el=$("ovList");
@@ -747,7 +757,7 @@ $("ovClose").onclick=()=>$("ovD").close();
 $("ovSave").onclick=()=>{const cs=Object.values(ch).filter(c=>c.t.length);
   if(!cs.length)return ovm("Chưa có dữ liệu để lưu làm lớp phủ.");
   if(runs.length>=4)return ovm("Tối đa 4 lớp phủ. Hãy xóa bớt một lớp.");
-  const r={name:"Lần đo "+(++runN),vis:true,ch:{}};cs.forEach(c=>{r.ch[c.id]={name:c.name,unit:c.unit,color:c.color,lineWidth:lineWidthSetting(c.lineWidth),archive:true,t:c.archive?c.t:c.t.slice(),y:c.archive?c.y:c.y.slice()}});
+  const r={name:"Lần đo "+(++runN),vis:true,ch:{}};cs.forEach(c=>{r.ch[c.id]={name:c.name,unit:c.unit,color:c.color,lineWidth:lineWidthSetting(c.lineWidth),smoothK:channelSmooth(c),plotMode:channelPlotMode(c),archive:true,t:c.archive?c.t:c.t.slice(),y:c.archive?c.y:c.y.slice()}});
   runs.push(r);pause();clearAll();$("ovD").close();info(`Đã lưu ${r.name} làm lớp phủ. Dữ liệu hiện tại đã xóa, bấm Bắt đầu để đo lần tiếp theo chồng lên lớp phủ.`)};
 async function measurementBlob(o){
   const parts=[],chunk=16384;let ticks=0;
@@ -763,7 +773,7 @@ async function measurementBlob(o){
 }
 $("bSave").onclick=async()=>{if(!hasData()&&!runs.length)return info("Chưa có dữ liệu để lưu.");pause();const button=$("bSave");button.disabled=true;try{
   const o={format:"senselab.dt",version:1,appVersion:APP_VERSION,saved:new Date().toISOString(),settings:{rate:$("rate").value,dur:$("dur").value,durU:$("durU").value,trigger:tg,rmsWindow:rmsWindowMs},
-    channels:Object.values(ch).map(c=>({id:c.id,sid:c.sid??null,src:c.src||0,name:c.name,unit:c.unit,color:c.color,lineWidth:lineWidthSetting(c.lineWidth),vis:c.vis,off:c.off||0,cal:c.cal||null,rng:c.rng||null,der:c.der||null,usim:c.usim||null,dmmMode:rmsEligible(c)?dmmMode(c):null,archive:!!c.archive,t:c.archive?c.t:c.t.slice(),y:c.archive?c.y:c.y.slice()})),
+    channels:Object.values(ch).map(c=>({id:c.id,sid:c.sid??null,src:c.src||0,name:c.name,unit:c.unit,color:c.color,lineWidth:lineWidthSetting(c.lineWidth),smoothK:channelSmooth(c),plotMode:channelPlotMode(c),vis:c.vis,off:c.off||0,cal:c.cal||null,rng:c.rng||null,der:c.der||null,usim:c.usim||null,dmmMode:rmsEligible(c)?dmmMode(c):null,archive:!!c.archive,t:c.archive?c.t:c.t.slice(),y:c.archive?c.y:c.y.slice()})),
     sources:srcLab,srcN,dn,sn,runs,runN,activeId};
   const stamp=new Date().toISOString().slice(0,19).replace(/[:T]/g,"-");
   const m=await dl("senselab-"+stamp+".dt",await measurementBlob(o));info(m==="declined"?"Đã hủy lưu tệp.":m==="cap"?"Đã lưu kết quả đo. Tệp có đuôi .dt.json do nền tảng chỉ cho phép một số đuôi tệp; bạn có thể đổi tên thành .dt, và nút Mở nhận cả hai.":"Đã lưu kết quả đo vào tệp .dt.");}catch(e){info("Không thể lưu kết quả đo: "+clean(e.message||String(e)))}finally{button.disabled=false}};
@@ -772,7 +782,7 @@ function loadDT(txt,fname){
   const o=JSON.parse(txt);if(!o||o.format!=="senselab.dt"||!Array.isArray(o.channels))throw new Error("Tệp không đúng định dạng .dt của SenseLab.");
   pause();for(const k in ch)delete ch[k];for(const k in USIM)delete USIM[k];log.length=0;pins=[];simT={};armed=false;trigT=0;acc=0;
   let n=0;o.channels.forEach(c=>{if(!Array.isArray(c.t)||!Array.isArray(c.y)||c.t.length!==c.y.length)return;const last=c.y.length?c.y[c.y.length-1]:null;
-    ch[c.id]={id:c.id,sid:c.sid??null,src:c.src||0,name:String(c.name),unit:String(c.unit||""),color:c.color||"#1971c2",lineWidth:lineWidthSetting(c.lineWidth),t:c.archive?Float64Array.from(c.t):c.t,y:c.archive?Float32Array.from(c.y):c.y,archive:!!c.archive,vis:c.vis!==false,last,off:c.off||0,raw:last,cv:last,cal:c.cal||null,rng:c.rng||undefined,der:c.der||undefined,usim:c.usim||undefined,dmmMode:rmsEligible(c)&&DMM_MODES.includes(c.dmmMode)?c.dmmMode:undefined};
+    ch[c.id]={id:c.id,sid:c.sid??null,src:c.src||0,name:String(c.name),unit:String(c.unit||""),color:c.color||"#1971c2",lineWidth:lineWidthSetting(c.lineWidth),smoothK:channelSmooth(c),plotMode:channelPlotMode(c),t:c.archive?Float64Array.from(c.t):c.t,y:c.archive?Float32Array.from(c.y):c.y,archive:!!c.archive,vis:c.vis!==false,last,off:c.off||0,raw:last,cv:last,cal:c.cal||null,rng:c.rng||undefined,der:c.der||undefined,usim:c.usim||undefined,dmmMode:rmsEligible(c)&&DMM_MODES.includes(c.dmmMode)?c.dmmMode:undefined};
     if(c.usim){try{USIM[c.id]={fn:compileExpr(c.usim),expr:c.usim}}catch(e){}}
     if(c.t.length)log.push([c.t[c.t.length-1],c.id,last]);n+=c.t.length});
   for(const k in srcLab)delete srcLab[k];Object.assign(srcLab,o.sources||{});srcN=o.srcN||Object.keys(srcLab).length;dn=o.dn||dn;sn=o.sn||sn;
@@ -955,9 +965,12 @@ function lineWidthSetting(value){
   return Number.isFinite(n)&&n>=0.5&&n<=6&&Number.isInteger(n*2)?n:null;
 }
 function channelLineWidth(c,fallback){return lineWidthSetting(c?.lineWidth)??fallback}
+function channelSmooth(c){const k=Number(c?.smoothK);return [0,2,7,25].includes(k)?k:0}
+function channelPlotMode(c,fallback="both"){return ["line","point","both"].includes(c?.plotMode)?c.plotMode:fallback}
 function refreshColorPreview(){
   const w=lineWidthSetting($("colorWidth").value)??(colorTarget?.id===activeId?2.2:1.4);
   $("colorLine").style.background=colorDraft;$("colorLine").style.height=w+"px";
+  const preview=$("colorLine").parentElement;preview.dataset.mode=$("colorMode").value;preview.style.setProperty("--preview-color",colorDraft);
 }
 function channelHex(value){
   // Canvas converts the HSL colors of connected channels to a native input-compatible hex.
@@ -976,6 +989,7 @@ function openChannelColor(c){
   colorTarget=c;
   $("colorName").value=c.name;$("colorName").setCustomValidity("");
   $("colorWidth").value=String(lineWidthSetting(c.lineWidth)??"");
+  $("colorSmooth").value=String(channelSmooth(c));$("colorMode").value=channelPlotMode(c);
   const palette=$("colorPalette");palette.replaceChildren();
   SENSOR_COLORS.forEach(([hex,name])=>{
     const b=document.createElement("button");b.type="button";b.dataset.color=hex;b.style.setProperty("--swatch",hex);b.title=name;b.setAttribute("aria-label",name);
@@ -983,11 +997,11 @@ function openChannelColor(c){
   });
   setColorDraft(channelHex(c.color));$("colorD").showModal();
 }
-function applyChannelStyle(c,name,hex,width){
+function applyChannelStyle(c,name,hex,width,smooth=channelSmooth(c),mode=channelPlotMode(c)){
   if(!c||ch[c.id]!==c||!/^#[0-9a-f]{6}$/i.test(hex))return false;
   name=String(name).trim();
   if(!name||(name!==c.name&&name.length>100))return false;
-  c.name=name;c.lineWidth=lineWidthSetting(width);
+  c.name=name;c.lineWidth=lineWidthSetting(width);c.smoothK=channelSmooth({smoothK:smooth});c.plotMode=channelPlotMode({plotMode:mode});
   if(hex.toLowerCase()!==channelHex(c.color))c.color=hex.toLowerCase();
   const chip=$("cv"+c.id)?.closest(".chip");
   if(chip){
@@ -1010,11 +1024,11 @@ $("colorCustom").oninput=e=>setColorDraft(e.target.value);
 $("colorCustom").onchange=e=>setColorDraft(e.target.value);
 $("colorCancel").onclick=()=>$("colorD").close();
 $("colorName").oninput=()=>$("colorName").setCustomValidity("");
-$("colorWidth").onchange=refreshColorPreview;
+$("colorWidth").onchange=refreshColorPreview;$("colorMode").onchange=refreshColorPreview;
 $("colorApply").onclick=()=>{
   const input=$("colorName"),name=input.value.trim();
   if(!name){input.setCustomValidity(L("Vui lòng nhập tên cảm biến."));input.reportValidity();return}
-  if(applyChannelStyle(colorTarget,name,colorDraft,$("colorWidth").value))$("colorD").close();
+  if(applyChannelStyle(colorTarget,name,colorDraft,$("colorWidth").value,$("colorSmooth").value,$("colorMode").value))$("colorD").close();
   else if(!colorTarget||ch[colorTarget.id]!==colorTarget)$("colorD").close();
   else{input.setCustomValidity(L("Tên cảm biến tối đa 100 ký tự."));input.reportValidity()}
 };
@@ -1498,8 +1512,6 @@ document.querySelectorAll(".tl").forEach(b=>b.onclick=()=>{tool=b.dataset.t;docu
   info(tool==="delta"?"Nhấp lên đồ thị để chọn lần lượt 2 điểm.":tool==="region"?"Kéo chuột để bôi đen một vùng.":"Chạm hoặc nhấp vào một điểm trên đường để xem thời gian và giá trị. Cuộn hoặc chụm để thu phóng, kéo để di chuyển.")});
 $("bDer").onclick=()=>{showDer=!showDer;lastDerivativeToast="";if(!showDer&&toastKind==="derivative")hideToast();$("bDer").classList.toggle("on",showDer);dirty=true};
 $("bFit").onclick=()=>{follow=true;dirty=true};
-$("mode").onchange=e=>{dm=e.target.value;dirty=true};
-$("smooth").onchange=e=>{smK=+e.target.value;dirty=true;info(smK?`Đang làm mượt bằng trung bình trượt ${2*smK+1} điểm (chỉ áp dụng cho đồ thị và đạo hàm; dữ liệu gốc và file CSV giữ nguyên).`:"Đã tắt làm mượt.")};
 
 /* ---------- xuất file ---------- */
 function dl(name,blob){return(async()=>{try{const d=window.claude&&await claude.use("downloads");
@@ -1523,8 +1535,7 @@ const cv=$("cv"),g=cv.getContext("2d"),PAD={l:62,r:14,t:14,b:30};let W=0,H=0;
 function resize(){const r=cv.getBoundingClientRect(),d=devicePixelRatio||1;W=r.width;H=r.height;cv.width=W*d;cv.height=H*d;g.setTransform(d,0,0,d,0,0);dirty=true}
 new ResizeObserver(resize).observe($("stage"));
 const px=t=>PAD.l+(t-x0)/(x1-x0)*(W-PAD.l-PAD.r),tx=p=>x0+(p-PAD.l)/(W-PAD.l-PAD.r)*(x1-x0);
-let smK=0;
-function ys(c,i){if(!smK)return c.y[i];const cached=plotIndex(c,smK);if(cached)return cached.values[i];const a=Math.max(0,i-smK),b=Math.min(c.y.length-1,i+smK);let s=0;for(let j=a;j<=b;j++)s+=c.y[j];return s/(b-a+1)}
+function ys(c,i){const smK=channelSmooth(c);if(!smK)return c.y[i];const cached=plotIndex(c,smK);if(cached)return cached.values[i];const a=Math.max(0,i-smK),b=Math.min(c.y.length-1,i+smK);let s=0;for(let j=a;j<=b;j++)s+=c.y[j];return s/(b-a+1)}
 function lb(a,x){let lo=0,hi=a.length;while(lo<hi){const m=lo+hi>>1;a[m]<x?lo=m+1:hi=m}return lo}
 // Immutable archive: a segment tree over blocks of 32 points; use exact min/max per displayed bin.
 const plotCaches=new WeakMap(),PLOT_BLOCK=32;
@@ -1609,8 +1620,8 @@ function ext(c){
   let mn=Infinity,mx=-Infinity;
   const take=(o,k)=>{const a=Math.max(0,lb(o.t,x0)-1),b=Math.min(o.t.length,lb(o.t,x1)+1),q=extremaIndices(o,a,b,k);
     if(q[0]>=0){const lo=k?ys(o,q[0]):o.y[q[0]],hi=k?ys(o,q[1]):o.y[q[1]];mn=Math.min(mn,lo);mx=Math.max(mx,hi)}};
-  take(c,smK);
-  runs.forEach(r=>{const o=r.vis&&r.ch[c.id];if(o){o.archive=true;take(o,0)}});
+  take(c,channelSmooth(c));
+  runs.forEach(r=>{const o=r.vis&&r.ch[c.id];if(o){o.archive=true;take(o,channelSmooth(o))}});
   if(mn>mx){mn=0;mx=1}if(mx-mn<1e-9){mn-=1;mx+=1}const p=(mx-mn)*.08;return[mn-p,mx+p];
 }
 function deriv(c,i0,i1){const k=Math.max(2,((i1-i0)/300)|0),out=[];
@@ -1630,7 +1641,7 @@ function draw(){
     const py=v=>PAD.t+ph*(1-(v-mn)/(mx-mn));
     g.save();g.beginPath();g.rect(PAD.l,PAD.t,pw,ph);g.clip();g.strokeStyle=c.color;g.lineWidth=channelLineWidth(c,c.id===activeId?2.2:1.4);g.beginPath();
     const i0=Math.max(0,lb(c.t,x0)-1),i1=Math.min(c.t.length,lb(c.t,x1)+1);
-    const indices=displayIndices(c,i0,i1,pw,smK,x0,x1);
+    const smK=channelSmooth(c),dm=channelPlotMode(c),indices=displayIndices(c,i0,i1,pw,smK,x0,x1);
     if(dm!=="point"){if(i1-i0>pw*2){g.lineWidth=channelLineWidth(c,1);g.globalAlpha=.72}strokeSeries(g,c,indices,py,smK);g.globalAlpha=1}
     if(dm!=="line"){g.fillStyle=c.color;const rr=c.id===activeId?3.2:2.6,sparse=i1-i0>pw*2,points=sparse?(dm==="point"?displayIndices(c,i0,i1,pw/4,smK,x0,x1):[]):indices;
       for(const i of points){g.beginPath();g.arc(px(c.t[i]),py(ys(c,i)),rr,0,6.3);g.fill()}}
@@ -1673,7 +1684,7 @@ function draw(){
 }
 function ni(c,t){const n=c.t.length,i=lb(c.t,t);if(i<=0)return 0;if(i>=n)return n-1;return t-c.t[i-1]<=c.t[i]-t?i-1:i}
 function* candidateIndices(c,a,b,t){
-  if(c.archive&&b-a>4096){yield* displayIndices(c,a,b,96,smK);yield ni(c,t)}
+  if(c.archive&&b-a>4096){yield* displayIndices(c,a,b,96,channelSmooth(c));yield ni(c,t)}
   else for(let i=a;i<b;i++)yield i;
 }
 function snap(x,y){const ph=H-PAD.t-PAD.b,lim=45;let best=null,bd=lim;
@@ -1715,7 +1726,7 @@ function info(h,kind="notice"){
   toastTimer=setTimeout(hideToast,kind==="notice"?4500:12000);
 }
 $("slToastClose").onclick=hideToast;
-let drag=null,dm="both";const ptr=new Map();let pinch=null,tap=null,pins=[],lastSc={};
+let drag=null;const ptr=new Map();let pinch=null,tap=null,pins=[],lastSc={};
 function addPin(x,y){
   if(x<PAD.l||x>W-PAD.r)return;const ph=H-PAD.t-PAD.b;let best=null,bd=30;
   Object.values(ch).forEach(c=>{const s=lastSc[c.id];if(!c.vis||!c.t.length||!s)return;
