@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="application-version" content="5.8.1">
-<title>SenseLab v5.8.1 – Thu thập dữ liệu thí nghiệm</title>
+<meta name="application-version" content="5.8.2">
+<title>SenseLab v5.8.2 – Thu thập dữ liệu thí nghiệm</title>
 <style>
 :root{--bg:#f3f5f9;--panel:#fff;--ink:#14213d;--mut:#5d6b85;--line:#d9dfeb;--acc:#0b3d91;--acc2:#e8eefb;--grid:#e6eaf2;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1424;--panel:#161e33;--ink:#e6ebf7;--mut:#93a0bd;--line:#2a3550;--acc:#6ea0ff;--acc2:#1d2a4a;--grid:#232d47}}
@@ -321,7 +321,7 @@ main{container-type:inline-size}
 
 <div id="bsDiag" style="font-size:12px;color:var(--mut);margin-top:8px"></div>
 <div class="calr" id="bsUrlRow" style="display:none"><input id="bsUrl" type="text" readonly style="flex:1;min-width:220px;font:inherit;padding:4px 6px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)" aria-label="Địa chỉ trang"><button id="bsOpen">Mở trang ở tab riêng</button></div>
-<div id="bsMsg" style="min-height:24px;margin-top:6px"></div>
+<div id="bsMsg" role="status" aria-live="polite" style="min-height:24px;margin-top:6px"></div>
 <div class="calr"><button id="bsAdd" class="on">Thêm cảm biến đã chọn</button><button id="bsClose">Đóng</button></div>
 </dialog>
 <dialog id="offlineD" aria-labelledby="offHeading">
@@ -343,7 +343,7 @@ main{container-type:inline-size}
 <h2>Hướng dẫn sử dụng</h2>
 <div class="hvi">
 <h3>1. Bắt đầu nhanh</h3><ul><li>Kết nối cảm biến thật bằng nút USB hoặc BLE (Chrome/Edge), hoặc bấm icon đồ thị hình sin để tạo cảm biến giả lập bằng hàm số y(t), hoặc dùng cảm biến có sẵn trên máy (micro, gia tốc, con quay, ánh sáng) bằng icon điện thoại.</li><li>Chọn tốc độ lấy mẫu, (tuỳ chọn) thời gian đo và trigger, rồi bấm nút xanh <b>Bắt đầu</b> dưới cột cảm biến. Nút đỏ <b>Tạm dừng</b> dừng ghi; bấm Bắt đầu để ghi tiếp.</li></ul>
-<h3>2. Kết nối thiết bị và cảm biến tích hợp</h3><ul><li>Bật cảm biến, bấm Kết nối BLE hoặc Kết nối USB và chọn thiết bị cần sử dụng. Bấm nút kết nối nhiều lần để nối nhiều thiết bị; các cảm biến thuộc thiết bị khác nhau được hiển thị thành các kênh riêng.</li><li>Cảm biến tích hợp: bấm icon điện thoại để dùng micro (mức âm thanh dBFS, tần số âm thanh), gia tốc kế, con quay, góc nghiêng và cảm biến ánh sáng có sẵn trên laptop, máy tính bảng hoặc điện thoại. Tích chọn cảm biến cần dùng rồi bấm Thêm; trình duyệt sẽ hỏi quyền truy cập. Mỗi cảm biến là một kênh như cảm biến thường (bấm × trên thẻ để gỡ).</li><li>Lưu ý: các cảm biến này lấy mẫu tối đa 100 mẫu/giây; mức âm là dBFS tương đối, chưa hiệu chuẩn thành dB SPL; laptop thường không có cảm biến chuyển động; nếu micro bị chặn khi xem trong khung nhúng, hãy lưu trang về máy và mở trực tiếp bằng Chrome hoặc Edge. Trên Android hãy mở trang bằng trình duyệt Chrome chứ không qua ứng dụng; hộp thoại cảm biến tích hợp có dòng chẩn đoán cho biết khung nhúng có đang chặn cảm biến hay không.</li><li>Nếu trình duyệt báo “kết nối không an toàn” (Not secure), micro, cảm biến chuyển động, Bluetooth và USB sẽ bị chặn vì các tính năng này chỉ hoạt động trên trang HTTPS (hoặc localhost). Hãy mở trang qua địa chỉ https://.</li><li>Đo sóng âm: trong Cảm biến tích hợp, tích “Sóng âm (biên độ)” để ghi dạng sóng thật từ micro ở tần số lấy mẫu của micro (khoảng 44,1 hoặc 48 kHz). Thời gian đo tối đa khoảng 1 giây; có thể đặt thời gian ngắn hơn (ví dụ 20 ms). Dùng Trigger trên kênh này (mức 0, cạnh lên) để dừng sóng đứng yên như máy hiện sóng, rồi dùng Đo 2 điểm để đo chu kỳ T và tần số f = 1/T, hoặc đo thời gian âm đi giữa hai thời điểm để tính tốc độ âm.</li></ul>
+<h3>2. Kết nối thiết bị và cảm biến tích hợp</h3><ul><li>Bật cảm biến, bấm Kết nối BLE hoặc Kết nối USB và chọn thiết bị cần sử dụng. Bấm nút kết nối nhiều lần để nối nhiều thiết bị; các cảm biến thuộc thiết bị khác nhau được hiển thị thành các kênh riêng.</li><li>Cảm biến tích hợp: bấm icon điện thoại để dùng micro (mức âm thanh dBA ước tính, tần số âm thanh), gia tốc kế, con quay, góc nghiêng và cảm biến ánh sáng có sẵn trên laptop, máy tính bảng hoặc điện thoại. Tích chọn cảm biến cần dùng rồi bấm Thêm; trình duyệt sẽ hỏi quyền truy cập. Mỗi cảm biến là một kênh như cảm biến thường (bấm × trên thẻ để gỡ).</li><li>Lưu ý: các cảm biến này lấy mẫu tối đa 100 mẫu/giây; mức âm dBA được tính với trọng số A và tự lấy âm nền làm mốc giả định 45 dBA trong khoảng 1,5 giây khi thêm cảm biến. Giữ yên lặng lúc hiệu chuẩn; kết quả chỉ dùng để so sánh tương đối, không thay thế máy đo âm thanh đã hiệu chuẩn. Xóa và thêm lại cảm biến để lấy mốc mới; laptop thường không có cảm biến chuyển động; nếu micro bị chặn khi xem trong khung nhúng, hãy lưu trang về máy và mở trực tiếp bằng Chrome hoặc Edge. Trên Android hãy mở trang bằng trình duyệt Chrome chứ không qua ứng dụng; hộp thoại cảm biến tích hợp có dòng chẩn đoán cho biết khung nhúng có đang chặn cảm biến hay không.</li><li>Nếu trình duyệt báo “kết nối không an toàn” (Not secure), micro, cảm biến chuyển động, Bluetooth và USB sẽ bị chặn vì các tính năng này chỉ hoạt động trên trang HTTPS (hoặc localhost). Hãy mở trang qua địa chỉ https://.</li><li>Đo sóng âm: trong Cảm biến tích hợp, tích “Sóng âm (biên độ)” để ghi dạng sóng thật từ micro ở tần số lấy mẫu của micro (khoảng 44,1 hoặc 48 kHz). Thời gian đo tối đa khoảng 1 giây; có thể đặt thời gian ngắn hơn (ví dụ 20 ms). Dùng Trigger trên kênh này (mức 0, cạnh lên) để dừng sóng đứng yên như máy hiện sóng, rồi dùng Đo 2 điểm để đo chu kỳ T và tần số f = 1/T, hoặc đo thời gian âm đi giữa hai thời điểm để tính tốc độ âm.</li></ul>
 <h3>3. Ghi dữ liệu</h3><ul><li>Tốc độ 1 Hz đến 100000 Hz. Khi kết nối cảm biến tương thích, phần mềm hiển thị các mức tốc độ được hỗ trợ và chọn tốc độ mặc định của cảm biến. Từ 500 Hz trở lên thời gian đo tối đa bị giới hạn để app không bị chậm.</li><li>Thời gian đo (µs, ms, s): phép đo tự dừng khi đủ thời gian. Để trống là không giới hạn.</li><li>Trigger: chọn kênh nguồn, mức và cạnh lên/xuống; phép đo chỉ ghi (t = 0) khi tín hiệu cắt qua mức.</li><li>Đo thủ công: mỗi lần bấm nút dấu cộng (hoặc phím Space) lấy một mẫu.</li><li>Phát sóng: bấm icon loa để phát sóng sine hoặc vuông từ 0,1 Hz đến 1000 Hz ra loa hoặc tai nghe; chọn tần số bằng ô nhập, thanh trượt hoặc các nút gợi ý, và điều chỉnh biên độ (âm lượng). Icon loa sáng lên khi đang phát. Có thể kết hợp với đo sóng âm bằng micro để kiểm tra tần số.</li></ul>
 <h3>Đồng hồ điện áp và dòng điện (AC/DC)</h3><ul><li>Chọn DC để xem giá trị trung bình có dấu; AC để xem RMS thành phần xoay chiều; AC + DC để xem RMS tổng; Tức thời để xem mẫu mới nhất. Mỗi thẻ và đồng hồ chỉ hiển thị một giá trị chính. Tốc độ điện áp/dòng điện: 1, 2, 5, 10, 25, 50, 100, 200, 400, 600, 700 Hz (cần firmware tương thích). Chọn cửa sổ 200 ms (mặc định), 500 ms, 1 s hoặc 2 s trong Cài đặt đo. Giá trị đồng hồ được cập nhật định kỳ, không làm thay đổi dạng sóng, bảng và dữ liệu lưu. Với AC 50/60 Hz, ưu tiên 400 Hz hoặc thử 600–700 Hz; kiểm tra tốc độ thực nhận. Kiểm tra tốc độ thực tế và số đoạn gián đoạn bên cạnh số mẫu. Tốc độ lấy mẫu được giữ cố định trong khi ghi. Thống kê/hồi quy vẫn tính RMS vùng đã chọn.</li></ul><h3>4. Xem đồ thị</h3><ul><li>Cuộn chuột hoặc chụm hai ngón để thu phóng, kéo để di chuyển. Nhấp/chạm vào một điểm để xem thời gian và giá trị.</li><li>Nhấn dấu chấm màu trên thẻ cảm biến để chỉnh tên, màu, độ dày, kiểu đường/điểm và mức làm mượt riêng cho kênh đó. Làm mượt chỉ thay đổi đồ thị và đạo hàm, không thay đổi dữ liệu gốc. Tích ô vuông để hiện/ẩn kênh. Chuyển giữa Đồ thị, Bảng số liệu và Đồng hồ số.</li></ul>
 <h3>5. Công cụ phân tích</h3><ul><li>Đo 2 điểm: Δt, Δy, độ dốc và tần số f = 1/Δt.</li><li>Chọn vùng: Min, Max, trung bình, diện tích; sau đó có thể Giữ lại hoặc Cắt bỏ vùng đã chọn (có Hoàn tác).</li><li>Đạo hàm dy/dt (tìm điểm tương đương khi chuẩn độ pH) và Tính toán đồ thị (cộng, trừ, nhân, chia, nghịch đảo).</li></ul>
@@ -353,7 +353,7 @@ main{container-type:inline-size}
 </div>
 <div class="hen">
 <h3>1. Quick start</h3><ul><li>Connect a real sensor with the USB or BLE button (Chrome/Edge), or press the sine-wave icon to create a simulated sensor from a function y(t), or use the sensors built into your device (microphone, accelerometer, gyroscope, light) with the phone icon.</li><li>Choose the sampling rate and, optionally, the measurement time and trigger, then press the green <b>Start</b> button below the sensor cards. The red <b>Pause</b> button stops recording; press Start to continue.</li></ul>
-<h3>2. Connecting devices and built-in sensors</h3><ul><li>Turn on the sensor, press Connect BLE or Connect USB, then select the device. Press a connect button again to connect additional devices; sensors from different devices appear as separate channels.</li><li>Built-in sensors: press the phone icon to use the microphone (sound level in dBFS, sound frequency), accelerometer, gyroscope, tilt angles and light sensor of your laptop, tablet or phone. Tick the sensors you want and press Add; the browser will ask for permission. Each sensor becomes a channel like any other (press × on its card to remove it).</li><li>Notes: these sensors sample at up to 100 samples per second; the sound level is a relative dBFS value, not calibrated to dB SPL; laptops usually have no motion sensors; if the microphone is blocked in an embedded view, save the page to your computer and open it directly in Chrome or Edge. On Android, open the page in the Chrome browser rather than inside an app; the built-in sensors dialog has a diagnostics line that tells you whether the embedding frame is blocking the sensors.</li><li>If the browser reports “Not secure”, the microphone, motion sensors, Bluetooth and USB are blocked because these features only work on HTTPS pages (or localhost). Open the page from an https:// address.</li><li>Sound wave measurement: in Built-in sensors, tick “Sound wave (amplitude)” to record the real waveform from the microphone at its sampling rate (about 44.1 or 48 kHz). The maximum measurement time is about 1 second; you can set a shorter time (for example 20 ms). Use Trigger on this channel (level 0, rising edge) to hold the wave steady like an oscilloscope, then use Measure 2 points to read the period T and frequency f = 1/T, or the time delay of a sound between two moments to compute the speed of sound.</li></ul>
+<h3>2. Connecting devices and built-in sensors</h3><ul><li>Turn on the sensor, press Connect BLE or Connect USB, then select the device. Press a connect button again to connect additional devices; sensors from different devices appear as separate channels.</li><li>Built-in sensors: press the phone icon to use the microphone (estimated dBA sound level, sound frequency), accelerometer, gyroscope, tilt angles and light sensor of your laptop, tablet or phone. Tick the sensors you want and press Add; the browser will ask for permission. Each sensor becomes a channel like any other (press × on its card to remove it).</li><li>Notes: these sensors sample at up to 100 samples per second; the estimated dBA level uses A-weighting and assumes ambient sound is 45 dBA after about 1.5 seconds of automatic reference measurement when added. Keep quiet while calibrating; results are for relative comparison, not a substitute for a calibrated sound level meter. Remove and add the sensor again to set a new reference; laptops usually have no motion sensors; if the microphone is blocked in an embedded view, save the page to your computer and open it directly in Chrome or Edge. On Android, open the page in the Chrome browser rather than inside an app; the built-in sensors dialog has a diagnostics line that tells you whether the embedding frame is blocking the sensors.</li><li>If the browser reports “Not secure”, the microphone, motion sensors, Bluetooth and USB are blocked because these features only work on HTTPS pages (or localhost). Open the page from an https:// address.</li><li>Sound wave measurement: in Built-in sensors, tick “Sound wave (amplitude)” to record the real waveform from the microphone at its sampling rate (about 44.1 or 48 kHz). The maximum measurement time is about 1 second; you can set a shorter time (for example 20 ms). Use Trigger on this channel (level 0, rising edge) to hold the wave steady like an oscilloscope, then use Measure 2 points to read the period T and frequency f = 1/T, or the time delay of a sound between two moments to compute the speed of sound.</li></ul>
 <h3>3. Recording</h3><ul><li>Rates from 1 Hz to 100000 Hz. When a compatible sensor is connected, the app shows the supported sampling rates and selects the sensor's default rate. From 500 Hz up, the maximum measurement time is limited to keep the app responsive.</li><li>Measurement time (µs, ms, s): the measurement stops automatically when it ends. Leave empty for no limit.</li><li>Trigger: choose a source channel, a level and a rising/falling edge; recording starts (t = 0) when the signal crosses the level.</li><li>Manual measurement: each press of the plus button (or the Space key) takes one sample.</li><li>Signal generator: press the speaker icon to play a sine or square wave from 0.1 Hz to 1000 Hz through the speaker or headphones; set the frequency with the number box, the slider or the preset buttons, and adjust the amplitude (volume). The speaker icon lights up while playing. You can combine it with the microphone sound wave measurement to check the frequency.</li></ul>
 <h3>Voltage and current meters (AC/DC)</h3><ul><li>Select DC for the signed mean, AC for RMS of the AC component, AC + DC for total RMS or Instantaneous for the latest sample. Each card and meter shows one main value. Voltage/current rates: 1, 2, 5, 10, 25, 50, 100, 200, 400, 600, 700 Hz (compatible firmware required). Choose a 200 ms (default), 500 ms, 1 s or 2 s window in Measurement settings. Meter updates do not alter the waveform, table or saved samples. For 50/60 Hz AC, prefer 400 Hz or test 600–700 Hz; check the effective sampling rate. Check the effective sampling rate and timestamp gaps next to the sample count. Sampling rate stays fixed during recording. The statistics tool computes RMS of the selected region.</li></ul><h3>4. Viewing the graph</h3><ul><li>Scroll or pinch to zoom, drag to pan. Click/tap a point to read its time and value.</li><li>Tap the colored dot on a sensor card to set its name, color, line width, line/points style and smoothing level independently. Smoothing affects only the graph and derivative, not raw measurements. Tick the checkbox to show/hide the channel. Switch between Graph, Table and Meters.</li></ul>
 <h3>5. Analysis tools</h3><ul><li>Measure 2 points: Δt, Δy, slope and frequency f = 1/Δt.</li><li>Select region: Min, Max, mean, area; then Keep or Cut out the selected part (with Undo).</li><li>Derivative dy/dt (finds the equivalence point in pH titrations) and Graph math (add, subtract, multiply, divide, reciprocal).</li></ul>
@@ -773,16 +773,16 @@ async function measurementBlob(o){
 }
 $("bSave").onclick=async()=>{if(!hasData()&&!runs.length)return info("Chưa có dữ liệu để lưu.");pause();const button=$("bSave");button.disabled=true;try{
   const o={format:"senselab.dt",version:1,appVersion:APP_VERSION,saved:new Date().toISOString(),settings:{rate:$("rate").value,dur:$("dur").value,durU:$("durU").value,trigger:tg,rmsWindow:rmsWindowMs},
-    channels:Object.values(ch).map(c=>({id:c.id,sid:c.sid??null,src:c.src||0,name:c.name,unit:c.unit,color:c.color,lineWidth:lineWidthSetting(c.lineWidth),smoothK:channelSmooth(c),plotMode:channelPlotMode(c),vis:c.vis,off:c.off||0,cal:c.cal||null,rng:c.rng||null,der:c.der||null,usim:c.usim||null,dmmMode:rmsEligible(c)?dmmMode(c):null,archive:!!c.archive,t:c.archive?c.t:c.t.slice(),y:c.archive?c.y:c.y.slice()})),
+    channels:Object.values(ch).map(c=>({id:c.id,sid:c.sid??null,src:c.src||0,name:c.name,unit:c.unit,color:c.color,lineWidth:lineWidthSetting(c.lineWidth),smoothK:channelSmooth(c),plotMode:channelPlotMode(c),vis:c.vis,off:c.off||0,cal:c.cal||null,rng:c.rng||null,der:c.der||null,usim:c.usim||null,dmmMode:rmsEligible(c)?dmmMode(c):null,soundRefDbA:c.soundRefDbA??null,archive:!!c.archive,t:c.archive?c.t:c.t.slice(),y:c.archive?c.y:c.y.slice()})),
     sources:srcLab,srcN,dn,sn,runs,runN,activeId};
   const stamp=new Date().toISOString().slice(0,19).replace(/[:T]/g,"-");
   const m=await dl("senselab-"+stamp+".dt",await measurementBlob(o));info(m==="declined"?"Đã hủy lưu tệp.":m==="cap"?"Đã lưu kết quả đo. Tệp có đuôi .dt.json do nền tảng chỉ cho phép một số đuôi tệp; bạn có thể đổi tên thành .dt, và nút Mở nhận cả hai.":"Đã lưu kết quả đo vào tệp .dt.");}catch(e){info("Không thể lưu kết quả đo: "+clean(e.message||String(e)))}finally{button.disabled=false}};
 function loadDT(txt,fname){
   anClear();
   const o=JSON.parse(txt);if(!o||o.format!=="senselab.dt"||!Array.isArray(o.channels))throw new Error("Tệp không đúng định dạng .dt của SenseLab.");
-  pause();for(const k in ch)delete ch[k];for(const k in USIM)delete USIM[k];log.length=0;pins=[];simT={};armed=false;trigT=0;acc=0;
+  pause();for(const k in ch)delete ch[k];for(const k in USIM)delete USIM[k];for(const k in BSEN)delete BSEN[k];micGC();log.length=0;pins=[];simT={};armed=false;trigT=0;acc=0;
   let n=0;o.channels.forEach(c=>{if(!Array.isArray(c.t)||!Array.isArray(c.y)||c.t.length!==c.y.length)return;const last=c.y.length?c.y[c.y.length-1]:null;
-    ch[c.id]={id:c.id,sid:c.sid??null,src:c.src||0,name:String(c.name),unit:String(c.unit||""),color:c.color||"#1971c2",lineWidth:lineWidthSetting(c.lineWidth),smoothK:channelSmooth(c),plotMode:channelPlotMode(c),t:c.archive?Float64Array.from(c.t):c.t,y:c.archive?Float32Array.from(c.y):c.y,archive:!!c.archive,vis:c.vis!==false,last,off:c.off||0,raw:last,cv:last,cal:c.cal||null,rng:c.rng||undefined,der:c.der||undefined,usim:c.usim||undefined,dmmMode:rmsEligible(c)&&DMM_MODES.includes(c.dmmMode)?c.dmmMode:undefined};
+    ch[c.id]={id:c.id,sid:c.sid??null,src:c.src||0,name:String(c.name),unit:String(c.unit||""),color:c.color||"#1971c2",lineWidth:lineWidthSetting(c.lineWidth),smoothK:channelSmooth(c),plotMode:channelPlotMode(c),soundRefDbA:c.soundRefDbA===45?45:undefined,t:c.archive?Float64Array.from(c.t):c.t,y:c.archive?Float32Array.from(c.y):c.y,archive:!!c.archive,vis:c.vis!==false,last,off:c.off||0,raw:last,cv:last,cal:c.cal||null,rng:c.rng||undefined,der:c.der||undefined,usim:c.usim||undefined,dmmMode:rmsEligible(c)&&DMM_MODES.includes(c.dmmMode)?c.dmmMode:undefined};
     if(c.usim){try{USIM[c.id]={fn:compileExpr(c.usim),expr:c.usim}}catch(e){}}
     if(c.t.length)log.push([c.t[c.t.length-1],c.id,last]);n+=c.t.length});
   for(const k in srcLab)delete srcLab[k];Object.assign(srcLab,o.sources||{});srcN=o.srcN||Object.keys(srcLab).length;dn=o.dn||dn;sn=o.sn||sn;
@@ -816,14 +816,66 @@ $("bAbout").onclick=()=>$("aboutD").showModal();$("aboutClose").onclick=()=>$("a
 $("bHelp").onclick=()=>$("helpD").showModal();$("helpClose").onclick=()=>$("helpD").close();
 const BSEN={};let bn=300000,mic=null;
 const mot={ax:null,ay:null,az:null,rx:null,ry:null,rz:null,oa:null,ob:null,og:null,lux:null,got:false,on:false,lightOn:false};
-function micLevel(){if(!mic)return null;mic.an.getFloatTimeDomainData(mic.td);let s=0;for(let i=0;i<mic.td.length;i++)s+=mic.td[i]*mic.td[i];const r=Math.sqrt(s/mic.td.length);return Math.max(-100,20*Math.log10(r||1e-5))}
+// Relative, A-weighted level. Ambient 45 dBA is an assumed reference, not an acoustic calibration.
+const MIC_REF_DBA=45;
+function aWeightRatio(f){
+  if(!(f>0))return 0;
+  const q=f*f,f1=20.6**2,f2=107.7**2,f3=737.9**2,f4=12194**2;
+  return f4*q*q/((q+f1)*Math.sqrt((q+f2)*(q+f3))*(q+f4));
+}
+function aWeightPowers(n,sampleRate){
+  const w=new Float64Array(n),a1=aWeightRatio(1000);
+  for(let k=1;k<n;k++){const r=aWeightRatio(k*sampleRate/(2*n))/a1;w[k]=r*r}
+  return w;
+}
+function weightedSpectrumPower(db,w){
+  let p=0;for(let k=1;k<db.length;k++)if(Number.isFinite(db[k]))p+=Math.pow(10,db[k]/10)*w[k];
+  return Number.isFinite(p)&&p>1e-15?p:null;
+}
+function micWeightedPower(m){
+  if(!m||!m.levelAn||m.ctx.state!=="running"||m.stream.getAudioTracks().some(t=>t.muted||t.readyState==="ended"||!t.enabled))return null;
+  const now=performance.now();
+  if(now-m.levelTime<25)return m.levelPower;
+  m.levelAn.getFloatFrequencyData(m.levelFd);m.levelTime=now;
+  return m.levelPower=weightedSpectrumPower(m.levelFd,m.levelWeights);
+}
+function micLevelFromPower(power,reference){
+  if(!(power>0)||!(reference>0)||!Number.isFinite(power)||!Number.isFinite(reference))return null;
+  return Math.round((MIC_REF_DBA+10*Math.log10(power/reference))*10)/10;
+}
+function micLevel(){return mic?micLevelFromPower(micWeightedPower(mic),mic.levelReference):null}
+const micDelay=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+async function calibrateMic45(m){
+  if(!m||mic!==m)throw new Error(L("Không có tín hiệu micro để hiệu chuẩn."));
+  if(!m.levelAn){
+    const an=m.ctx.createAnalyser();an.fftSize=8192;an.smoothingTimeConstant=0;
+    m.src.connect(an);m.levelAn=an;m.levelFd=new Float32Array(an.frequencyBinCount);m.levelWeights=aWeightPowers(an.frequencyBinCount,m.ctx.sampleRate);
+  }
+  m.levelReference=null;m.levelTime=-Infinity;m.levelPower=null;
+  // Let the microphone and the FFT window settle before sampling.
+  if(m.ctx.state!=="running"&&m.ctx.resume)m.ctx.resume().catch(()=>{});
+  await micDelay(300);
+  let sum=0,n=0;
+  for(let i=0;i<12;i++){
+    if(mic!==m)throw new Error(L("Không có tín hiệu micro để hiệu chuẩn."));
+    const p=micWeightedPower(m);if(p!==null){sum+=p;n++}
+    await micDelay(100);
+  }
+  if(n<8||!(sum>0)||mic!==m)throw new Error(L("Không có tín hiệu micro đủ ổn định để hiệu chuẩn. Kiểm tra micro rồi thử lại."));
+  m.levelReference=sum/n;
+  return MIC_REF_DBA;
+}
 function micFreq(){if(!mic)return null;mic.an.getFloatFrequencyData(mic.fd);const n=mic.fd.length,bw=mic.ctx.sampleRate/2/n,k0=Math.max(2,Math.floor(50/bw)),k1=Math.min(n-2,Math.floor(8000/bw));let bi=-1,bv=-Infinity;
   for(let k=k0;k<=k1;k++)if(mic.fd[k]>bv){bv=mic.fd[k];bi=k}if(bi<0||bv<-85)return null;
   const a=mic.fd[bi-1],b=mic.fd[bi],c=mic.fd[bi+1],d=a-2*b+c,p=d?0.5*(a-c)/d:0;return(bi+p)*bw}
 async function startMic(){if(mic)return;const stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
-  const ctx=new(window.AudioContext||window.webkitAudioContext)(),an=ctx.createAnalyser();an.fftSize=8192;if(ctx.resume)ctx.resume();an.smoothingTimeConstant=.2;const src=ctx.createMediaStreamSource(stream);src.connect(an);
+  const ctx=new(window.AudioContext||window.webkitAudioContext)(),an=ctx.createAnalyser();an.fftSize=8192;if(ctx.resume)ctx.resume().catch(()=>{});an.smoothingTimeConstant=.2;const src=ctx.createMediaStreamSource(stream);src.connect(an);
   mic={stream,ctx,an,src,td:new Float32Array(an.fftSize),fd:new Float32Array(an.frequencyBinCount)}}
-function micGC(){if(mic&&!Object.keys(BSEN).some(k=>BSEN[k].grp==="mic")){if(mic.sp){mic.sp.onaudioprocess=null;mic.sp.disconnect()}mic.stream.getTracks().forEach(t=>t.stop());mic.ctx.close();mic=null}}
+function micGC(){
+  if(!mic)return;
+  if(mic.levelAn&&!Object.values(ch).some(c=>c.bsen==="mic.l")){try{mic.src.disconnect(mic.levelAn)}catch(e){}mic.levelAn=null;mic.levelReference=null}
+  if(!Object.keys(BSEN).some(k=>BSEN[k].grp==="mic")){if(mic.sp){mic.sp.onaudioprocess=null;mic.sp.disconnect()}mic.stream.getTracks().forEach(t=>t.stop());mic.ctx.close();mic=null}
+}
 async function startMotion(){if(mot.on)return;
   for(const E of [window.DeviceMotionEvent,window.DeviceOrientationEvent]){if(E&&typeof E.requestPermission==="function"){if(await E.requestPermission()!=="granted")throw new Error("Bị từ chối quyền truy cập cảm biến chuyển động.")}}
   addEventListener("devicemotion",e=>{const a=e.accelerationIncludingGravity,r=e.rotationRate;if(a&&a.x!=null){mot.ax=a.x;mot.ay=a.y;mot.az=a.z;mot.got=true}if(r&&r.alpha!=null){mot.rz=r.alpha;mot.rx=r.beta;mot.ry=r.gamma;mot.got=true}});
@@ -832,26 +884,51 @@ async function startMotion(){if(mot.on)return;
 function startLight(){if(mot.lightOn)return;if(!("AmbientLightSensor" in window))throw new Error("Trình duyệt không hỗ trợ cảm biến ánh sáng (AmbientLightSensor).");
   const s=new AmbientLightSensor({frequency:20});s.addEventListener("reading",()=>{mot.lux=s.illuminance});s.addEventListener("error",e=>info("Cảm biến ánh sáng: "+e.error.message));s.start();mot.lightOn=true}
 const BSG=[
- {gn:"Micro (thu âm)",grp:"mic",items:[{k:"mic.l",name:"Mức âm thanh",unit:"dBFS",color:"#d6336c",read:micLevel},{k:"mic.f",name:"Tần số âm thanh",unit:"Hz",color:"#7048e8",read:micFreq},{k:"mic.w",name:"Sóng âm (biên độ)",unit:"FS",color:"#0ca678",read:()=>null,wave:true}]},
+ {gn:"Micro (thu âm)",grp:"mic",items:[{k:"mic.l",name:"Mức âm thanh (ước tính)",unit:"dBA",color:"#d6336c",read:micLevel},{k:"mic.f",name:"Tần số âm thanh",unit:"Hz",color:"#7048e8",read:micFreq},{k:"mic.w",name:"Sóng âm (biên độ)",unit:"FS",color:"#0ca678",read:()=>null,wave:true}]},
  {gn:"Gia tốc kế (có trọng lực)",grp:"motion",items:[{k:"acc.x",name:"Gia tốc X",unit:"m/s²",color:"#e03131",read:()=>mot.ax},{k:"acc.y",name:"Gia tốc Y",unit:"m/s²",color:"#2f9e44",read:()=>mot.ay},{k:"acc.z",name:"Gia tốc Z",unit:"m/s²",color:"#1c7ed6",read:()=>mot.az},{k:"acc.t",name:"Gia tốc tổng",unit:"m/s²",color:"#343a40",read:()=>mot.ax==null?null:Math.hypot(mot.ax,mot.ay,mot.az)}]},
  {gn:"Con quay (tốc độ quay)",grp:"motion",items:[{k:"gyr.x",name:"Tốc độ quay X",unit:"°/s",color:"#f76707",read:()=>mot.rx},{k:"gyr.y",name:"Tốc độ quay Y",unit:"°/s",color:"#0c8599",read:()=>mot.ry},{k:"gyr.z",name:"Tốc độ quay Z",unit:"°/s",color:"#5f3dc4",read:()=>mot.rz}]},
  {gn:"Hướng và góc nghiêng",grp:"motion",items:[{k:"ori.a",name:"Hướng (alpha)",unit:"°",color:"#868e96",read:()=>mot.oa},{k:"ori.b",name:"Nghiêng trước–sau (beta)",unit:"°",color:"#c2255c",read:()=>mot.ob},{k:"ori.g",name:"Nghiêng trái–phải (gamma)",unit:"°",color:"#37b24d",read:()=>mot.og}]},
  {gn:"Cảm biến ánh sáng",grp:"light",items:[{k:"lux",name:"Ánh sáng",unit:"lux",color:"#f08c00",read:()=>mot.lux}]}];
 function addBsen(i,grp){if(Object.values(ch).some(c=>c.bsen===i.k))return;const id=++bn;
-  ch[id]={id,sid:null,src:0,name:i.name,unit:i.unit,color:i.color,t:[],y:[],vis:true,last:null,off:0,raw:null,bsen:i.k};BSEN[id]={read:i.read,grp,wave:i.wave};if(activeId===null)activeId=id;drawChips();dirty=true}
+  ch[id]={id,sid:null,src:0,name:i.name,unit:i.unit,color:i.color,t:[],y:[],vis:true,last:i.k==="mic.l"?MIC_REF_DBA:null,off:0,raw:i.k==="mic.l"?MIC_REF_DBA:null,cv:i.k==="mic.l"?MIC_REF_DBA:null,bsen:i.k,soundRefDbA:i.k==="mic.l"?MIC_REF_DBA:undefined};BSEN[id]={read:i.read,grp,wave:i.wave};if(activeId===null)activeId=id;drawChips();dirty=true}
 const bsm=t=>$("bsMsg").textContent=t;
 $("bBuiltin").onclick=()=>{bsm("");$("bsDiag").textContent=diagText();
-  {const u=location.href;let emb=false;try{emb=window.top!==window}catch(e){emb=true}$("bsUrlRow").style.display=/^https?:/.test(u)&&emb?"":"none";$("bsUrl").value=u}$("bsList").innerHTML=BSG.map(g=>`<h3 style="font-size:14px;margin:10px 0 4px">${g.gn}</h3>`+g.items.map(it=>`<label style="display:block;margin:2px 0"><input type="checkbox" data-k="${it.k}"${Object.values(ch).some(c=>c.bsen===it.k)?" checked disabled":""}> ${it.name} (${it.unit})</label>`).join("")).join("");$("bsD").showModal()};
+  {const u=location.href;let emb=false;try{emb=window.top!==window}catch(e){emb=true}$("bsUrlRow").style.display=/^https?:/.test(u)&&emb?"":"none";$("bsUrl").value=u}$("bsList").innerHTML=BSG.map(g=>`<h3 style="font-size:14px;margin:10px 0 4px">${g.gn}</h3>`+g.items.map(it=>`<label style="display:block;margin:2px 0"><input type="checkbox" data-k="${it.k}"${Object.values(ch).some(c=>c.bsen===it.k)?" checked disabled":""}> ${it.name} (${it.unit})${it.k==="mic.l"?'<small style="display:block;margin-left:24px;color:var(--mut)">Tự hiệu chuẩn theo âm nền 45 dBA (ước tính).</small>':""}</label>`).join("")).join("");$("bsD").showModal()};
 $("bsClose").onclick=()=>$("bsD").close();
 $("bsUrl").onclick=e=>e.target.select();
 $("bsOpen").onclick=()=>{const w=window.open(location.href,"_blank");if(!w)bsm("Không mở được tab mới. Hãy chọn và sao chép địa chỉ ở ô bên cạnh rồi dán vào trình duyệt Chrome.")};
-$("bsAdd").onclick=async()=>{const sel=[...$("bsList").querySelectorAll("input:checked:not(:disabled)")].map(e=>e.dataset.k);
-  if(!sel.length)return bsm("Hãy chọn ít nhất một cảm biến.");
-  let added=0;const errs=[];
-  for(const g of ["mic","motion","light"]){const its=BSG.filter(x=>x.grp===g).flatMap(x=>x.items).filter(i=>sel.includes(i.k));if(!its.length)continue;
-    try{if(g==="mic")await startMic();else if(g==="motion")await startMotion();else startLight();its.forEach(i=>{addBsen(i,g);added++;if(i.wave)startWave()})}
-    catch(e){const rs=g==="mic"?await micReason():"";errs.push(g==="mic"?rs+" "+`Không truy cập được micro (${e.name||e.message}). Hãy cho phép micro cho trang này; nếu vẫn bị chặn (ví dụ khi xem trong khung nhúng), hãy lưu trang về máy và mở trực tiếp bằng Chrome hoặc Edge.`+"":e.message)}}
-  if(added){$("bsD").close();info(`Đã thêm ${added} cảm biến tích hợp. Bấm Bắt đầu để ghi.${errs.length?" "+errs.join(" "):""}`)}else bsm(errs.join(" "))};
+let bsBusy=false;
+$("bsAdd").onclick=async()=>{
+  if(bsBusy)return;
+  const sel=[...$("bsList").querySelectorAll("input:checked:not(:disabled)")].map(e=>e.dataset.k);
+  if(!sel.length)return bsm(L("Hãy chọn ít nhất một cảm biến."));
+  bsBusy=true;$("bsAdd").disabled=true;
+  let added=0,calibrated=false;const errs=[];
+  try{
+    for(const g of ["mic","motion","light"]){
+      const its=BSG.filter(x=>x.grp===g).flatMap(x=>x.items).filter(i=>sel.includes(i.k));if(!its.length)continue;
+      try{
+        if(g==="mic")await startMic();else if(g==="motion")await startMotion();else startLight();
+        for(const i of its){
+          if(!$("bsD").open)break;
+          if(i.k==="mic.l"){
+            bsm(L("Đang tự hiệu chuẩn 45 dBA… Hãy giữ yên lặng trong khoảng 1,5 giây."));
+            try{await calibrateMic45(mic)}catch(e){errs.push(e.message);continue}
+            if(!$("bsD").open)break;
+            calibrated=true;
+          }
+          addBsen(i,g);added++;if(i.wave)startWave();
+        }
+      }catch(e){
+        const rs=g==="mic"?await micReason():"";
+        errs.push(g==="mic"?rs+" "+`Không truy cập được micro (${e.name||e.message}). Hãy cho phép micro cho trang này; nếu vẫn bị chặn (ví dụ khi xem trong khung nhúng), hãy lưu trang về máy và mở trực tiếp bằng Chrome hoặc Edge.`:e.message)
+      }
+      if(!$("bsD").open)break;
+    }
+    if(added){$("bsD").close();info(`Đã thêm ${added} cảm biến tích hợp. Bấm Bắt đầu để ghi.${calibrated?" "+L("Đã tự hiệu chuẩn âm nền 45 dBA (ước tính)."):""}${errs.length?" "+errs.join(" "):""}`)}
+    else if($("bsD").open)bsm(errs.join(" "));
+  }finally{micGC();bsBusy=false;$("bsAdd").disabled=false}
+};
 function diagText(){const pp=document.permissionsPolicy||document.featurePolicy,en=lang==="en";
   const al=f=>pp&&pp.allowsFeature?(pp.allowsFeature(f)?(en?"allowed":"cho phép"):(en?"blocked":"bị chặn")):(en?"unknown":"không rõ");
   let emb=false;try{emb=window.top!==window}catch(e){emb=true}
@@ -949,6 +1026,7 @@ $("gGo").onclick=async()=>{try{if(gen){gSet(false);return}
   catch(e){$("gMsg").textContent="Không phát được âm thanh: "+(e.message||e.name)}};
 $("gStop").onclick=()=>{if(!gen)return;const g0=gen;gen=null;g0.g.gain.setTargetAtTime(0,g0.ctx.currentTime,0.02);setTimeout(()=>{try{g0.osc.stop();g0.ctx.close()}catch(e){}},250);$("bGen").classList.remove("on");$("gMsg").textContent="Đã dừng phát sóng."};
 function tare(c){
+  if(c.unit==="dBA"&&c.soundRefDbA===MIC_REF_DBA){info(L("Mức âm dBA dùng mốc 45 dBA. Xóa và thêm lại cảm biến để tự hiệu chuẩn lại."));return}
   if(c.der){info("Kênh tính toán không dùng Tare. Hãy Tare kênh gốc.");return}
   if(c.raw==null){info("Chưa có dữ liệu từ cảm biến này để Tare.");return}
   c.off=c.cv;c.last=0;rmsReset(c);dirty=true;
@@ -1052,7 +1130,7 @@ function scaleSVG(lo,hi,u){const P=(r,a)=>[120+r*Math.sin(a*Math.PI/180),130-r*M
 function gaugeHTML(c){return `<div class="m" style="border-color:${c.color}"><div class="sl-meter-name">${channelNameHTML(c.name)}</div><svg viewBox="0 22 240 120" role="img" aria-label="Đồng hồ ${channelNameHTML(c.name)}"><g id="sc${c.id}"></g><g id="nd${c.id}" style="transform-origin:120px 130px;transition:transform .12s linear"><line x1="120" y1="130" x2="120" y2="38" stroke="#e03131" stroke-width="2.5" stroke-linecap="round"/></g><circle cx="120" cy="130" r="7" style="fill:var(--ink)"/></svg><div class="v" id="mv${c.id}" style="color:${c.color}">–</div>${dmmMarkup(c,"dmmMeter")}</div>`}
 function setGauge(c){const e=$("mv"+c.id);if(!e)return;
   const r=rmsEligible(c)?dmmReading(c):null,v=r?(r.state==="ok"?r.value:null):c.last;
-  const text=r?dmmText(c,r,true):v==null?"—":v.toFixed(2)+" "+c.unit;
+  const text=r?dmmText(c,r,true):v==null?"—":v.toFixed(c.soundRefDbA===45?1:2)+" "+c.unit;
   if(e.textContent!==text)e.textContent=text;
   if(r)dmmApply(c,"dmmMeter",r);
   const rg=c.rng||(c.rng=(RNG[c.sid]||[0,10]).slice());
@@ -1065,7 +1143,7 @@ function updateLive(){
   if($("calD").open&&calCh&&calCh.raw!=null)$("rlive").textContent=calCh.raw.toFixed(3);
   Object.values(ch).forEach(c=>{
     const e=$("cv"+c.id),r=rmsEligible(c)?dmmReading(c):null;
-    if(e){const v=r?dmmText(c,r):c.last==null?"–":c.last.toFixed(2);if(e.textContent!==v)e.textContent=v}
+    if(e){const v=r?dmmText(c,r):c.last==null?"–":c.last.toFixed(c.soundRefDbA===45?1:2);if(e.textContent!==v)e.textContent=v}
     const alert=$("slRange"+c.id);if(alert)alert.hidden=true;
     if(r)dmmApply(c,"dmmChip",r);
   });
@@ -2116,6 +2194,15 @@ const EN=[["gián đoạn","gaps"],["Tốc độ thực tế và số khoảng t
 EN.push(...[["Cảm biến", "Sensors"], ["Tệp", "File"], ["Chế độ đo", "Measurement mode"], ["Phân tích", "Analysis"], ["Hiển thị", "Display"], ["Cảm biến giả lập", "Simulated sensor"], ["Cảm biến tích hợp", "Built-in sensors"], ["Máy phát sóng", "Signal generator"], ["Mở kết quả", "Open run"], ["Lưu kết quả", "Save run"], ["So sánh lần đo", "Compare runs"], ["Lấy mẫu", "Sample"], ["Toàn bộ", "Fit all"], ["Đạo hàm", "Derivative"], ["Giữ vùng chọn", "Keep region"], ["Cắt vùng chọn", "Cut region"], ["Kéo / Zoom", "Pan / Zoom"], ["Đo 2 điểm", "2 points"], ["Chọn vùng", "Region"], ["Chưa có dữ liệu", "No data yet"], ["Kết nối cảm biến hoặc tạo cảm biến giả lập để bắt đầu.", "Connect a sensor or create a simulated sensor to begin."], ["Thử cảm biến giả lập", "Try simulated sensor"], ["Sẵn sàng", "Ready"], ["Đang đo", "Recording"], ["Chờ trigger", "Waiting for trigger"], ["Đo thủ công", "Manual"], ["mẫu", "samples"]]);
 EN.push(...[["Đổi màu cảm biến","Change sensor color"],["Bảng màu","Color palette"],["Màu tùy chỉnh","Custom color"],["Hủy","Cancel"],["Màu đỏ","Red"],["Màu cam","Orange"],["Màu vàng cam","Amber"],["Màu xanh lá","Green"],["Màu xanh ngọc","Teal"],["Màu xanh dương","Blue"],["Màu chàm","Indigo"],["Màu tím","Purple"],["Màu hồng","Pink"],["Màu nâu","Brown"],["Màu xám","Gray"],["Màu đen","Black"]]);
 EN.push(...[["Cài đặt cảm biến","Sensor settings"],["Tên cảm biến","Sensor name"],["Độ dày đường đồ thị","Graph line width"],["Màu đường đồ thị","Graph line color"],["Tự động","Auto"],["Vui lòng nhập tên cảm biến.","Please enter a sensor name."],["Tên cảm biến tối đa 100 ký tự.","Sensor name must be at most 100 characters."]]);
+EN.push(...[
+["Mức âm thanh (ước tính)","Sound level (estimated)"],
+["Tự hiệu chuẩn theo âm nền 45 dBA (ước tính).","Automatic ambient reference of 45 dBA (estimated)."],
+["Đang tự hiệu chuẩn 45 dBA… Hãy giữ yên lặng trong khoảng 1,5 giây.","Setting the 45 dBA reference… Keep quiet for about 1.5 seconds."],
+["Đã tự hiệu chuẩn âm nền 45 dBA (ước tính).","Ambient reference set to 45 dBA (estimated)."],
+["Không có tín hiệu micro để hiệu chuẩn.","No microphone signal for calibration."],
+["Không có tín hiệu micro đủ ổn định để hiệu chuẩn. Kiểm tra micro rồi thử lại.","Not enough valid microphone signal for calibration. Check the microphone and try again."],
+["Mức âm dBA dùng mốc 45 dBA. Xóa và thêm lại cảm biến để tự hiệu chuẩn lại.","The dBA channel uses a 45 dBA reference. Remove and add the sensor again to recalibrate."]
+]);
 const ENS=EN.slice().sort((a,b)=>b[0].length-a[0].length);
 function trn(s){let r=s;for(const[k,e]of ENS){if(r.includes(k))r=r.split(k).join(e)}return r}
 const L=s=>lang==="en"?trn(s):s;
