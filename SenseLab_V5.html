@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="application-version" content="5.9.2">
-<title>DTLab v5.9.2 – Thu thập dữ liệu thí nghiệm</title>
+<meta name="application-version" content="5.9.4">
+<title>DTLab v5.9.4 – Thu thập dữ liệu thí nghiệm</title>
 <style>
 :root{--bg:#f3f5f9;--panel:#fff;--ink:#14213d;--mut:#5d6b85;--line:#d9dfeb;--acc:#0b3d91;--acc2:#e8eefb;--grid:#e6eaf2;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1424;--panel:#161e33;--ink:#e6ebf7;--mut:#93a0bd;--line:#2a3550;--acc:#6ea0ff;--acc2:#1d2a4a;--grid:#232d47}}
@@ -670,7 +670,8 @@ $("rmsWindow").onchange=()=>{
 function getCh(id){
   if(ch[id])return ch[id];
   const sid=+id%1000,src=((+id)/1000)|0,s=SENSORS[sid]||["Kênh "+sid,"",`hsl(${sid*57%360} 65% 45%)`];
-  ch[id]={id,sid,src,name:s[0]+(src?` [${srcLab[src]}]`:""),unit:s[1],color:src?`hsl(${(sid*57+src*47)%360} 65% 42%)`:s[2],t:[],y:[],vis:true,last:null,off:0,raw:null};
+  ch[id]={id,sid,src,name:s[0]+(src?` [${srcLab[src]}]`:""),unit:s[1],color:src?connectedChannelColor(src,sid):s[2],t:[],y:[],vis:true,last:null,off:0,raw:null};
+  if(src)attachLiveChannel(ch[id]);
   if(activeId===null)activeId=id;
   syncDurationLimit();drawChips();return ch[id];
 }
@@ -896,7 +897,7 @@ function takeSample(){
   dirty=true;const n=Math.max(...Object.values(ch).map(c=>c.t.length));info(`Đã lấy mẫu số ${n} tại t = ${ft(t)}`)}
 $("bManual").onclick=()=>{manual=!manual;
   if(manual){pause();if(hasData())clearAll();mstart=performance.now();info("Chế độ đo thủ công: bấm nút “Lấy một mẫu” hoặc phím Space để ghi từng mẫu.")}else info("Đã tắt chế độ đo thủ công.");
-  triggerBadges();$("bManual").setAttribute("aria-pressed",String(manual));
+  syncRecordingLED();triggerBadges();$("bManual").setAttribute("aria-pressed",String(manual));
   $("bManual").classList.toggle("on",manual);$("bSnap").style.display=manual?"":"none";$("bStart").disabled=$("bPause").disabled=manual;dirty=true};
 $("bSnap").onclick=takeSample;
 document.addEventListener("keydown",e=>{if(manual&&e.code==="Space"&&!e.repeat&&!/^(INPUT|SELECT|TEXTAREA|BUTTON)$/.test(e.target.tagName)&&!document.querySelector("dialog[open]")){e.preventDefault();takeSample()}});
@@ -1288,6 +1289,7 @@ function updateRates(){
   msg.hidden=!msg.textContent;btn.hidden=disabled||!!rateRequest||!!lockedElectricalRate||(!mixed&&!unsaved);
 }
 function applyCaps(c,src){
+  configureSensorLED(src,c);
   const advertised=[...new Set((Array.isArray(c.rates)?c.rates:[]).map(Number).filter(x=>Number.isFinite(x)&&x>0))].sort((a,b)=>a-b);
   if(!advertised.length)return;
   const electrical=Number(c.id)===4||Number(c.id)===5;
@@ -1385,7 +1387,7 @@ function applyChannelStyle(c,name,hex,width,smooth=channelSmooth(c),mode=channel
   name=String(name).trim();
   if(!name||(name!==c.name&&name.length>100))return false;
   c.name=name;c.lineWidth=lineWidthSetting(width);c.smoothK=channelSmooth({smoothK:smooth});c.plotMode=channelPlotMode({plotMode:mode});
-  if(hex.toLowerCase()!==channelHex(c.color))c.color=hex.toLowerCase();
+  if(hex.toLowerCase()!==channelHex(c.color)){c.color=hex.toLowerCase();rememberSensorColor(c)}
   const chip=$("cv"+c.id)?.closest(".chip");
   if(chip){
     chip.style.borderColor=c.color;chip.style.setProperty("--channel",c.color);
@@ -1580,10 +1582,58 @@ function sendBleCommand(c,command){
   const next=pending.catch(()=>{}).then(()=>c.writeValueWithoutResponse(new TextEncoder().encode(command+"\n")));
   bleCommandQueue.set(c,next);return next;
 }
-const recordingCommand=()=>running?"REC:START":"REC:STOP";
+// One LED per device. Never infer ownership from a name or a channel loaded from a file.
+const liveSensorLinks=new WeakMap();
+const sessionSensorColors=new Map();
+function ledPreferenceKey(link,sid){
+  return link?.deviceId?"dtlab.rgb."+link.deviceId+"."+sid:"";
+}
+function connectedChannelColor(src,sid){
+  const link=sourceLinks.get(src),key=ledPreferenceKey(link,sid);
+  if(key){
+    let stored=sessionSensorColors.get(key);
+    if(!stored)try{stored=localStorage.getItem(key)}catch(e){}
+    if(/^#[0-9a-f]{6}$/i.test(stored))return stored.toLowerCase();
+  }
+  return channelHex("hsl("+((sid*57+src*47)%360)+" 65% 42%)");
+}
+function attachLiveChannel(c){
+  const link=sourceLinks.get(c.src);
+  if(!link||link.type!=="BLE"||link.closing)return;
+  liveSensorLinks.set(c,link);
+  if(link.rgbSid===c.sid&&link.rgbHex!==c.color){
+    link.rgbHex=channelHex(c.color);syncDeviceLED(link);
+  }
+}
+function rememberSensorColor(c){
+  const link=liveSensorLinks.get(c);
+  if(!link||link!==sourceLinks.get(c.src)||link.closing||c.archive||c.der||c.usim)return;
+  const key=ledPreferenceKey(link,c.sid);
+  if(key){
+    sessionSensorColors.set(key,c.color);
+    try{localStorage.setItem(key,c.color)}catch(e){}
+  }
+  if(link.rgbSid!==c.sid)return;
+  link.rgbHex=c.color;
+  syncDeviceLED(link);
+}
+function configureSensorLED(src,caps){
+  const link=sourceLinks.get(src),sid=Number(caps.id);
+  if(!link||link.closing||caps.rgb!==1||!Number.isInteger(sid)||sid<1||sid>255||link.rgbSid===sid)return;
+  link.rgbSid=sid;
+  const c=ch[src*1000+sid];
+  link.rgbHex=c&&liveSensorLinks.get(c)===link?channelHex(c.color):connectedChannelColor(src,sid);
+  syncDeviceLED(link);
+}
+function syncDeviceLED(link,recording=running||manual){
+  if(!link?.send||link.closing||link.type!=="BLE")return;
+  let command=recording?"REC:START":"REC:STOP";
+  // A single write carries both values and fits even at the minimum BLE MTU.
+  if(link.rgbSid&&/^#[0-9a-f]{6}$/i.test(link.rgbHex))command+=":"+link.rgbHex.slice(1);
+  link.send(command).catch(()=>{}); // The regular heartbeat resends the current state.
+}
 function syncRecordingLED(){
-  const command=recordingCommand();
-  for(const c of bleCmds)sendBleCommand(c,command).catch(()=>{});
+  for(const link of sourceLinks.values())syncDeviceLED(link);
 }
 function resetInputClocks(){
   acc=0;runStart=performance.now();t0=null;for(const k in t0s)delete t0s[k];
@@ -1805,9 +1855,9 @@ $("offInit").onclick=()=>{if(confirm(L("Khởi tạo sẽ định dạng phân v
 $("offClose").onclick=()=>$("offlineD").close();
 $("offlineD").addEventListener("close",()=>{offJob++;offBusy=false;for(const w of [...offWait.values()])w.reject(new Error("cancelled"));$("offProgress").hidden=true;$("offRefresh").disabled=false});
 
-setInterval(()=>{for(const c of bleCmds)sendBleCommand(c,recordingCommand()).catch(()=>{});},3000);
+setInterval(syncRecordingLED,3000);
 window.addEventListener("pagehide",()=>{
-  for(const c of bleCmds)sendBleCommand(c,"REC:STOP").catch(()=>{});
+  for(const link of sourceLinks.values())syncDeviceLED(link,false);
 });
 const bleDevices=new Map();
 function updateBleButton(){
@@ -1835,14 +1885,14 @@ $("bBle").onclick=async()=>{
     src=newSource(dev.name||"BLE");dev.addEventListener("gattserverdisconnected",lost);
     const srv=await dev.gatt.connect(),s=await srv.getPrimaryService(BLE_SERVICE);c=await s.getCharacteristic(BLE_CHAR);
     if(closed)throw new Error("BLE disconnected");
-    sourceLinks.set(src,{type:"BLE",closing:false,close:async()=>{
+    sourceLinks.set(src,{type:"BLE",deviceId:dev.id,closing:false,close:async()=>{
       if(dev.gatt.connected)dev.gatt.disconnect();cleanup()
     }});
     c.addEventListener("characteristicvaluechanged",notification);
     await c.startNotifications();if(closed)return;
     try{cc=await s.getCharacteristic(BLE_CMD)}catch(e){}
     if(closed)return;
-    if(cc){sourceLinks.get(src).send=command=>sendBleCommand(cc,command);bleCmds.push(cc);sendBleCommand(cc,"HELLO").catch(()=>{});sendBleCommand(cc,recordingCommand()).catch(()=>{})}
+    if(cc){sourceLinks.get(src).send=command=>sendBleCommand(cc,command);bleCmds.push(cc);sendBleCommand(cc,"HELLO").catch(()=>{});syncDeviceLED(sourceLinks.get(src))}
     entry.ready=true;updateBleButton();
   }catch(e){
     if(entry){try{if(dev.gatt.connected)dev.gatt.disconnect()}catch(err){}cleanup()}
