@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="application-version" content="5.10.0">
-<title>DTLab v5.10.0 – Thu thập dữ liệu thí nghiệm</title>
+<meta name="application-version" content="5.10.1">
+<title>DTLab v5.10.1 – Thu thập dữ liệu thí nghiệm</title>
 <style>
 :root{--bg:#f3f5f9;--panel:#fff;--ink:#14213d;--mut:#5d6b85;--line:#d9dfeb;--acc:#0b3d91;--acc2:#e8eefb;--grid:#e6eaf2;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1424;--panel:#161e33;--ink:#e6ebf7;--mut:#93a0bd;--line:#2a3550;--acc:#6ea0ff;--acc2:#1d2a4a;--grid:#232d47}}
@@ -859,11 +859,12 @@ function sampleTiming(c){
   const nominal=running&&!c.archive?Number(c.usim?lockedElectricalRate:srcCaps[c.src]?.current):0;
   const dt=nominal>0?1000/nominal:median;
   const limit=Math.max(dt*1.8,dt+1.25);
-  let gaps=0,maxGap=0;
-  for(let i=1;i<n;i++){const d=t[i]-t[i-1];if(d>limit||d<=0){gaps++;maxGap=Math.max(maxGap,d)}}
+  const reuse=cache&&cache.times===t&&cache.count<=n&&cache.count>=1&&cache.result?.limit===limit;
+  let gaps=reuse?cache.result.gaps:0,maxGap=reuse?cache.result.maxGap:0;
+  for(let i=reuse?cache.count:1;i<n;i++){const d=t[i]-t[i-1];if(d>limit||d<=0){gaps++;maxGap=Math.max(maxGap,d)}}
   const effective=t[n-1]>t[0]?(n-1)*1000/(t[n-1]-t[0]):0;
   const result={dt,limit,gaps,maxGap,effective};
-  c.timingCache={times:t,checked:now,result};return result;
+  c.timingCache={times:t,count:n,checked:now,result};return result;
 }
 function rmsReset(c){delete c.rmsLive;delete c.rmsArchiveCache;delete c.dmmDisplay;delete c.timingCache}
 const DMM_MODES=["DC","AC","ACDC","INST"];
@@ -3782,8 +3783,8 @@ function canvasEmpty(canvas,text){
   const p=canvasGrid(canvas,0,1,0,1,"","");if(!p)return;
   p.ctx.fillStyle=css("--mut");p.ctx.textAlign="center";p.ctx.fillText(String(text).slice(0,70),p.l+p.pw/2,p.t+p.ph/2);
 }
-function paintLine(p,points,color,Y=p.Y,X=p.X){
- if(!p||!points.length)return;
+function paintLine(p,points,color,Y,X){
+ if(!p||!points.length)return;Y=Y||p.Y;X=X||p.X;
  const {ctx,l,t,pw,ph}=p;ctx.save();ctx.beginPath();ctx.rect(l,t,pw,ph);ctx.clip();ctx.strokeStyle=color||css("--acc");ctx.lineWidth=1.65;ctx.beginPath();
  let previous=false;for(const pt of points){const x=X(pt[0]),y=Y(pt[1]);if(!Number.isFinite(x)||!Number.isFinite(y)){previous=false;continue}if(!previous||pt[2])ctx.moveTo(x,y);else ctx.lineTo(x,y);previous=true}ctx.stroke();ctx.restore();
 }
@@ -3848,9 +3849,10 @@ $("scopeSingle").onclick=()=>{scopeState="single";const c=ch[$("scopeA").value];
 $("scopeAuto").onclick=()=>{$("scopeScaleA").value=$("scopeScaleB").value="auto";$("scopeTrigger").value="auto";$("scopeTime").value="10";const c=ch[$("scopeA").value],stats=c?.t.length?scopeStats(c,c.t[Math.max(0,c.t.length-2000)],c.t.at(-1)):null;if(stats?.freq){const target=200/stats.freq;const opts=[...$("scopeTime").options].map(o=>+o.value);$("scopeTime").value=String(opts.reduce((a,b)=>Math.abs(Math.log(a/target))<Math.abs(Math.log(b/target))?a:b))}$("scopeLevel").value=stats?String(Number(stats.mean.toPrecision(4))):"0";scopeState="run";scopeKey="";advScope(true)};
 function advancedTick(force=false){
   if(!["fft","scope","layout"].includes(view))return;
-  const now=performance.now();if(!force&&now-advLast<(view==="fft"||view==="layout"?300:180))return;advLast=now;
+  if(view==="layout"){renderLayout(force);return}
+  const now=performance.now();if(!force&&now-advLast<(view==="fft"?300:180))return;advLast=now;
   advSelections();
-  if(view==="fft")advFFT(force);else if(view==="scope")advScope(force);else renderLayout();
+  if(view==="fft")advFFT(force);else if(view==="scope")advScope(force);
 }
 function advancedViewChanged(){
   $("advancedBar").hidden=!["fft","scope"].includes(view);
@@ -3888,7 +3890,7 @@ function initLayoutChooser(){
 }
 function setLayout(id){
   const p=layoutPatterns.find(p=>p.id===id);if(!p)return;
-  layoutId=id;for(const x of $("layoutChoices").children)x.classList.toggle("on",x.dataset.layout===id);
+  layoutId=id;layoutCursor=0;layoutSelectAt=-Infinity;for(const x of $("layoutChoices").children)x.classList.toggle("on",x.dataset.layout===id);
   if(id==="one"){switchDisplayView("graph");return}
   const root=$("layoutGrid");root.replaceChildren();configureLayoutGrid(root,p);layoutCells=[];
   for(const [idx,key] of [...new Set(p.areas.join(" ").split(" "))].entries()){
@@ -3901,7 +3903,7 @@ function setLayout(id){
     const body=document.createElement("div");body.className="layout-data";const cv=document.createElement("canvas");cv.className="layout-canvas";const txt=document.createElement("div");txt.className="layout-text";body.append(cv,txt);
     head.append(type,a,b,max);cell.append(head,body);root.append(cell);
     const obj={type,a,b,cv,txt,pref,key:"",fft:null};layoutCells.push(obj);
-    const update=()=>{pref.type=type.value;pref.a=a.value;pref.b=b.value;obj.key="";renderLayout()};
+    const update=()=>{pref.type=type.value;pref.a=a.value;pref.b=b.value;obj.key="";obj.nextPaint=0;renderLayout(true)};
     type.onchange=a.onchange=b.onchange=update;
     max.onclick=()=>{
       if(ch[a.value]){activeId=Number(a.value);drawChips()}
@@ -3911,45 +3913,230 @@ function setLayout(id){
       if(type.value==="xy"){xySelects();$("xyX").value=a.value;if(ch[b.value])$("xyY").value=b.value;xyLastPaint="";xyRender(true)}
     };
   }
-  switchDisplayView("layout");renderLayout();
+  switchDisplayView("layout");
 }
 function layoutRange(points){
   let lo=Infinity,hi=-Infinity;for(const p of points){lo=Math.min(lo,p[1]);hi=Math.max(hi,p[1])}if(!Number.isFinite(lo))return [-1,1];const pad=Math.max((hi-lo)*.08,Math.abs(lo)*.02,1e-6);return [lo-pad,hi+pad];
 }
-function renderLayout(){
-  if(view!=="layout")return;
-  for(const p of layoutCells){
-    syncAdvSelect(p.a);syncAdvSelect(p.b,true);
-    const c=ch[p.a.value],d=ch[p.b.value],type=p.type.value;
-    p.b.hidden=!(type==="xy"||type==="scope");
-    p.pref.a=p.a.value;p.pref.b=p.b.value;
-    const isText=type==="table"||type==="meters";p.cv.hidden=isText;p.txt.hidden=!isText;
-    if(type==="meters"&&c){
-      const reading=rmsEligible(c)?dmmReading(c):null,value=reading?reading.state==="ok"?reading.value:null:c.last??c.y.at(-1);
-      const key=[type,c.id,value,c.unit,c.name,c.color].join("|");if(p.key===key)continue;p.key=key;
-      const m=document.createElement("div");m.className="layout-meter";const v=document.createElement("strong"),n=document.createElement("span");v.textContent=displayNum(value,5)+" "+c.unit;v.style.color=c.color;n.textContent=c.name;m.append(n,v);p.txt.replaceChildren(m);continue
+// Layout renderer: incrementally index completed blocks of original readings.
+// Cache is display-only; no changes to channel arrays or acquisition code.
+const layoutEnvelopeCache=new WeakMap(),LAYOUT_BLOCK=32;
+function layoutCombine(c,a,b){
+  if(!a)return b;if(!b)return a;
+  const low=a.mn<0?b.mn:b.mn<0?a.mn:c.y[a.mn]<=c.y[b.mn]?a.mn:b.mn;
+  const high=a.mx<0?b.mx:b.mx<0?a.mx:c.y[a.mx]>=c.y[b.mx]?a.mx:b.mx;
+  return {first:a.first<0?b.first:a.first,last:b.last<0?a.last:b.last,mn:low,mx:high,cut:a.cut||b.cut};
+}
+function layoutSummarize(c,start,end){
+  let first=-1,last=-1,mn=-1,mx=-1,cut=false;
+  const t=c.t,y=c.y,breaks=c.breaks||[],over=c.overAt||[];
+  let bi=lb(breaks,start),oi=lb(over,start);
+  const dt=breaks.length?0:c.periodMs,limit=dt>0?Math.max(dt*1.8,dt+1.25):Infinity;
+  for(let i=start;i<end;i++){
+    if(breaks[bi]===i){cut=true;bi++}
+    if(i>0&&(t[i]-t[i-1]>limit||t[i]<=t[i-1]))cut=true;
+    if(over[oi]===i){cut=true;oi++;continue}
+    if(!Number.isFinite(y[i])){cut=true;continue}
+    if(first<0)first=i;last=i;
+    if(mn<0||y[i]<y[mn])mn=i;
+    if(mx<0||y[i]>y[mx])mx=i;
+  }
+  return {first,last,mn,mx,cut};
+}
+function layoutEnvelopeIndex(c,maxSamples=8192){
+  const n=Math.min(c.t.length,c.y.length),br=c.breaks,ov=c.overAt;let q=layoutEnvelopeCache.get(c);
+  // Reset for replacement, truncation, edits to previously indexed gap markers or period change.
+  const same=q&&q.t===c.t&&q.y===c.y&&q.done<=n&&q.br===br&&q.ov===ov&&q.period===c.periodMs&&q.hasBreaks===!!br?.length&&
+    (br?.length||0)>=q.brN&&(ov?.length||0)>=q.ovN&&
+    ((br?.length||0)===q.brN||br[q.brN]>=q.done)&&((ov?.length||0)===q.ovN||ov[q.ovN]>=q.done);
+  if(!same){q={t:c.t,y:c.y,br,ov,period:c.periodMs,hasBreaks:!!br?.length,brN:br?.length||0,ovN:ov?.length||0,done:0,levels:[[]],visited:0};layoutEnvelopeCache.set(c,q)}
+  if(q.brN!==(br?.length||0)||q.ovN!==(ov?.length||0))q.frameKey=null;
+  q.brN=br?.length||0;q.ovN=ov?.length||0;
+  const complete=Math.floor(n/LAYOUT_BLOCK)*LAYOUT_BLOCK,goal=Math.min(complete,q.done+Math.max(LAYOUT_BLOCK,Math.floor(maxSamples/LAYOUT_BLOCK)*LAYOUT_BLOCK));
+  while(q.done<goal){
+    const v=layoutSummarize(c,q.done,q.done+LAYOUT_BLOCK);q.done+=LAYOUT_BLOCK;q.visited+=LAYOUT_BLOCK;
+    q.levels[0].push(v);let level=0;
+    while(q.levels[level].length%2===0){
+      const a=q.levels[level],s=layoutCombine(c,a[a.length-2],a[a.length-1]);
+      if(!q.levels[level+1])q.levels[level+1]=[];
+      q.levels[++level].push(s);
     }
-    if(!c||!c.t.length){
-      if(isText)p.txt.textContent=L("Chưa có dữ liệu");else canvasEmpty(p.cv,L("Chưa có dữ liệu"));continue
+  }
+  return q;
+}
+// Use a hierarchical index so extrema for each pixel bin never re-scan all history.
+// Only complete blocks are cached; the live tail is read directly.
+function layoutQuery(c,q,start,end){
+  let result=null,a=start;
+  const take=s=>{result=layoutCombine(c,result,s)};
+  const aligned=Math.min(end,Math.ceil(a/LAYOUT_BLOCK)*LAYOUT_BLOCK);
+  if(a<aligned){take(layoutSummarize(c,a,aligned));a=aligned}
+  const stop=Math.min(end,q.done);
+  while(a+LAYOUT_BLOCK<=stop){
+    const block=a/LAYOUT_BLOCK,remain=Math.floor((stop-a)/LAYOUT_BLOCK);
+    let level=0,span=1;
+    while(span*2<=remain&&block%(span*2)===0&&q.levels[level+1]){level++;span*=2}
+    take(q.levels[level][block/span]);a+=span*LAYOUT_BLOCK;
+  }
+  if(a<end)take(layoutSummarize(c,a,end));
+  return result;
+}
+function layoutEnvelope(c,q,width){
+  const n=c.t.length;if(!n)return {points:[],range:[-1,1]};
+  const bins=Math.max(24,Math.min(500,Math.floor(Math.max(48,width)/2))),first=c.t[0],last=c.t[n-1],out=[];
+  const frameKey=n+"|"+last;
+  if(q.frameKey!==frameKey){q.frameKey=frameKey;q.frames=new Map()}
+  if(q.frames.has(bins))return q.frames.get(bins);
+  const remember=v=>{if(q.frames.size>=6)q.frames.delete(q.frames.keys().next().value);q.frames.set(bins,v);return v};
+  let min=Infinity,max=-Infinity,breakNext=true;
+  if(n<bins*2){
+    for(let i=0;i<n;i++){
+      const s=layoutSummarize(c,i,i+1);
+      if(s.first<0){breakNext=true;continue}
+      const v=c.y[i];min=Math.min(min,v);max=Math.max(max,v);out.push([c.t[i]/1000,v,breakNext||s.cut]);
+      breakNext=false;
     }
-    const key=[type,c.id,c.t.length,c.t.at(-1),d?.id,d?.t.length,d?.t.at(-1),p.cv.clientWidth,p.cv.clientHeight].join("|");
-    if(key===p.key&&c.t===p.series&&d?.t===p.series2)continue;p.key=key;p.series=c.t;p.series2=d?.t;
-    if(type==="table"){
-      const table=document.createElement("table"),tr=document.createElement("tr");for(const label of ["t (s)",c.name+" ("+c.unit+")"]){const th=document.createElement("th");th.textContent=label;tr.appendChild(th)}table.appendChild(tr);
-      for(let i=Math.max(0,c.t.length-100);i<c.t.length;i++){const row=document.createElement("tr");for(const value of [displayNum(c.t[i]/1000,7),displayNum(c.y[i],6)]){const td=document.createElement("td");td.textContent=value;row.appendChild(td)}table.appendChild(row)}p.txt.replaceChildren(table);continue;
+  }else{
+    const total=Math.min(bins,n);
+    // Time-based screen bins use the exact original extrema, endpoints and discontinuity flags.
+    let start=0;
+    for(let k=0;k<total;k++){
+      const end=k===total-1?n:lb(c.t,first+(last-first)*(k+1)/total);
+      if(end<=start)continue;
+      const s=layoutQuery(c,q,start,end);start=end;
+      if(!s||s.first<0){breakNext=true;continue}
+      min=Math.min(min,c.y[s.mn]);max=Math.max(max,c.y[s.mx]);
+      const points=[...new Set([s.first,s.mn,s.mx,s.last])].sort((a,b)=>a-b);
+      // A mixed discontinuous bin is represented by isolated actual extrema instead of connecting across missing/invalid samples.
+      for(const i of points){out.push([c.t[i]/1000,c.y[i],breakNext||s.cut,s.cut]);breakNext=false}
+      if(s.cut)breakNext=true;
     }
-    if(type==="fft"){try{const n=Math.min(1024,2**Math.floor(Math.log2(c.t.length)));paintSpectrum(p.cv,fftSpectrum(c,n),c.color)}catch(e){canvasEmpty(p.cv,e.message)}continue}
-    if(type==="scope"){paintScope(p.cv,scopeFrame(c,d,100,0,"up"),"auto","auto",0);continue}
-    if(type==="xy"){
-      if(!d){canvasEmpty(p.cv,advText("Chọn kênh X và Y","Choose X and Y channels"));continue}
-      const pts=[],step=Math.max(1,Math.ceil(c.t.length/1800));for(let i=0;i<c.t.length;i+=step){if(indexedFlag(c.overAt,i))continue;const y=at(d,c.t[i]);if(Number.isFinite(y))pts.push([c.y[i],y])}
-      if(!pts.length){canvasEmpty(p.cv,advText("Không có dữ liệu đồng bộ","No synchronized data"));continue}
-      const yr=layoutRange(pts),xr=layoutRange(pts.map(v=>[0,v[0]])),g=canvasGrid(p.cv,xr[0],xr[1],yr[0],yr[1],c.unit,d.unit);
-      if(g){g.ctx.fillStyle=d.color;for(const [x,y] of pts){g.ctx.beginPath();g.ctx.arc(g.X(x),g.Y(y),1.8,0,7);g.ctx.fill()}}continue;
-    }
-    const first=c.t[0],last=c.t.at(-1),pts=plotSamples(c,first,last,1600),range=layoutRange(pts),display=pts.map(x=>[x[0]/1000,x[1],x[2]]),g=canvasGrid(p.cv,first/1000,last/1000,range[0],range[1],"s",c.unit);paintLine(g,display,c.color);
+  }
+  if(!Number.isFinite(min))return remember({points:out,range:[-1,1]});
+  const pad=Math.max((max-min)*.08,Math.abs(min)*.02,1e-6);
+  return remember({points:out,range:[min-pad,max+pad]});
+}
+function paintLayoutEnvelope(g,points,color){
+  if(!g||!points.length)return;
+  const {ctx,l,t,pw,ph,X,Y}=g;ctx.save();ctx.beginPath();ctx.rect(l,t,pw,ph);ctx.clip();ctx.strokeStyle=color;ctx.fillStyle=color;ctx.lineWidth=1.45;
+  ctx.beginPath();let previous=false;const dots=[];
+  for(const p of points){
+    const x=X(p[0]),y=Y(p[1]);if(!Number.isFinite(x)||!Number.isFinite(y)){previous=false;continue}
+    if(!previous||p[2]){ctx.moveTo(x,y);dots.push([x,y])}else ctx.lineTo(x,y);
+    previous=!p[3];
+  }
+  ctx.stroke();
+  for(const [x,y] of dots)ctx.fillRect(x-.65,y-.65,1.3,1.3);
+  ctx.restore();
+}
+
+const LAYOUT_STEP={graph:33,xy:50,scope:50,fft:180,meters:150,table:300};
+let layoutCursor=0,layoutSelectAt=-Infinity;
+const layoutFFTCache=new WeakMap();
+function layoutFFT(c){
+  const n=Math.min(1024,2**Math.floor(Math.log2(c.t.length))),prev=layoutFFTCache.get(c),key=[n,c.t.length,c.t.at(-1)].join("|");
+  if(prev&&prev.t===c.t&&prev.y===c.y&&prev.key===key){if(prev.error)throw Error(prev.error);return prev.value}
+  const state={t:c.t,y:c.y,key};layoutFFTCache.set(c,state);
+  try{state.value=fftSpectrum(c,n);return state.value}catch(e){state.error=e.message;throw e}
+}
+function layoutSetText(el,value){if(el.textContent!==value)el.textContent=value}
+function layoutMeter(p,c){
+  const reading=rmsEligible(c)?dmmReading(c):null,value=reading?reading.state==="ok"?reading.value:null:c.last??c.y.at(-1);
+  if(p.textKind!=="meter"){
+    const m=document.createElement("div");m.className="layout-meter";
+    p.mn=document.createElement("span");p.mv=document.createElement("strong");m.append(p.mn,p.mv);p.txt.replaceChildren(m);p.textKind="meter";
+  }
+  layoutSetText(p.mn,c.name);layoutSetText(p.mv,displayNum(value,5)+" "+c.unit);
+  if(p.mv.style.color!==c.color)p.mv.style.color=c.color;
+}
+function layoutTable(p,c){
+  if(p.textKind!=="table"){
+    const table=document.createElement("table"),head=document.createElement("tr"),h1=document.createElement("th"),h2=document.createElement("th");
+    h1.textContent="t (s)";head.append(h1,h2);table.appendChild(head);p.table=table;p.th=h2;p.rows=[];p.txt.replaceChildren(table);p.textKind="table";
+  }
+  layoutSetText(p.th,c.name+" ("+c.unit+")");
+  const count=Math.min(100,c.t.length),start=c.t.length-count;
+  // Keep the DOM nodes and update only changed cells; scrolling position is preserved.
+  while(p.rows.length<count){const row=document.createElement("tr"),a=document.createElement("td"),b=document.createElement("td");row.append(a,b);p.table.appendChild(row);p.rows.push({row,a,b})}
+  for(let i=0;i<p.rows.length;i++){
+    const r=p.rows[i];r.row.hidden=i>=count;if(i>=count)continue;
+    layoutSetText(r.a,displayNum(c.t[start+i]/1000,7));layoutSetText(r.b,displayNum(c.y[start+i],6));
   }
 }
+function layoutPaintPanel(p,now,force=false){
+  const c=ch[p.a.value],d=ch[p.b.value],type=p.type.value;
+  const isText=type==="table"||type==="meters",modeKey=type+"|"+p.a.value+"|"+p.b.value;
+  if(p.modeKey!==modeKey){
+    p.modeKey=modeKey;p.key="";p.hasPlot=false;p.warming=false;p.source=null;p.series=null;p.series2=null;p.textKind="";
+    p.b.hidden=!(type==="xy"||type==="scope");
+    p.cv.hidden=isText;p.txt.hidden=!isText;
+    p.pref.a=p.a.value;p.pref.b=p.b.value;
+  }
+  if(type==="meters"&&c){layoutMeter(p,c);return}
+  // Avoid forcing multiple layout reads for hidden textual canvases.
+  const width=isText?0:p.cv.clientWidth,height=isText?0:p.cv.clientHeight;
+  if(!isText&&(!width||!height))return;
+  if(!c||!c.t.length){
+    const key="empty|"+type+"|"+width+"|"+height;
+    if(p.key===key)return;p.key=key;p.hasPlot=false;p.warming=false;
+    if(isText){p.textKind="";layoutSetText(p.txt,L("Chưa có dữ liệu"))}else canvasEmpty(p.cv,L("Chưa có dữ liệu"));
+    return;
+  }
+  const key=[type,c.id,c.t.length,c.t.at(-1),c.name,c.unit,c.color,d?.id,d?.t.length,d?.t.at(-1),d?.color,width,height].join("|");
+  const same=c===p.source&&c.t===p.series&&c.y===p.values&&d?.t===p.series2&&d?.y===p.values2;
+  if(!force&&key===p.key&&same&&!p.warming)return;
+  if(!same){p.hasPlot=false;p.warming=false}
+  p.source=c;p.series=c.t;p.values=c.y;p.series2=d?.t;p.values2=d?.y;
+  p.key=key;
+  if(type==="table"){layoutTable(p,c);return}
+  if(type==="fft"){try{paintSpectrum(p.cv,layoutFFT(c),c.color)}catch(e){canvasEmpty(p.cv,e.message)}return}
+  if(type==="scope"){
+    // Automatic sweep searches only recent time windows, not hours of DC samples.
+    const last=c.t.at(-1),frame=scopeFrame(c,d,100,0,"up","auto",last-500);
+    paintScope(p.cv,frame,"auto","auto",0);return
+  }
+  if(type==="xy"){
+    if(!d){canvasEmpty(p.cv,advText("Chọn kênh X và Y","Choose X and Y channels"));return}
+    const pts=[],target=Math.max(160,Math.min(1200,Math.floor(width*2))),step=2**Math.max(0,Math.ceil(Math.log2(c.t.length/target)));
+    for(let i=0;i<c.t.length;i+=step){if(indexedFlag(c.overAt,i))continue;const y=at(d,c.t[i]);if(Number.isFinite(y))pts.push([c.y[i],y])}
+    // Plot the latest real paired reading, even between stable stride boundaries.
+    const i=c.t.length-1;if(i%step&& !indexedFlag(c.overAt,i)){const y=at(d,c.t[i]);if(Number.isFinite(y))pts.push([c.y[i],y])}
+    if(!pts.length){canvasEmpty(p.cv,advText("Không có dữ liệu đồng bộ","No synchronized data"));return}
+    const yr=layoutRange(pts),xr=layoutRange(pts.map(v=>[0,v[0]])),g=canvasGrid(p.cv,xr[0],xr[1],yr[0],yr[1],c.unit,d.unit);
+    if(g){const ctx=g.ctx;ctx.fillStyle=d.color;ctx.beginPath();for(const [x,y] of pts){const px=g.X(x),py=g.Y(y);ctx.moveTo(px+1.5,py);ctx.arc(px,py,1.5,0,Math.PI*2)}ctx.fill()}return;
+  }
+  const q=layoutEnvelopeIndex(c,8192),complete=Math.floor(c.t.length/LAYOUT_BLOCK)*LAYOUT_BLOCK;
+  if(q.done<complete){
+    // Index a long existing run in bounded chunks. Keep an already painted frame while rebuilding.
+    if(!p.warming&&!p.hasPlot)canvasEmpty(p.cv,advText("Đang chuẩn bị đồ thị…","Preparing graph…"));
+    p.warming=true;return;
+  }
+  p.warming=false;
+  const {points,range}=layoutEnvelope(c,q,width),first=c.t[0]/1000,last=c.t.at(-1)/1000;
+  const right=(running||window.__dtlabShareReceiving)?Math.max(last,first+1):last;
+  const g=canvasGrid(p.cv,first,right,range[0],range[1],"s",c.unit);
+  paintLayoutEnvelope(g,points,c.color||css("--acc"));p.hasPlot=true;
+}
+function renderLayout(force=false){
+  if(view!=="layout"||!layoutCells.length)return;
+  const now=performance.now(),start=now;
+  if(force||now-layoutSelectAt>=250){
+    layoutSelectAt=now;
+    for(const p of layoutCells){syncAdvSelect(p.a);syncAdvSelect(p.b,true)}
+  }
+  // Every animation frame, render due panels round-robin within a CPU budget.
+  // Graphs target ~30 fps, scope/XY ~20, while heavier text/FFT updates are slower.
+  const count=layoutCells.length;let tried=0,painted=0;
+  while(tried<count){
+    const p=layoutCells[layoutCursor%count];layoutCursor=(layoutCursor+1)%count;tried++;
+    const interval=LAYOUT_STEP[p.type.value]||50;
+    if(!force&&!p.warming&&now<(p.nextPaint||0))continue;
+    p.nextPaint=now+interval;
+    layoutPaintPanel(p,now,force);painted++;
+    if(painted&&performance.now()-start>=7)break;
+  }
+}
+
 $("bLayout").onclick=()=>{if(!$("layoutChoices").children.length)initLayoutChooser();for(const x of $("layoutChoices").children)x.classList.toggle("on",x.dataset.layout===layoutId);$("layoutD").showModal()};
 $("layoutClose").onclick=()=>$("layoutD").close();
 
