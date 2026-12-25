@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="application-version" content="5.9.14">
-<title>DTLab v5.9.14 – Thu thập dữ liệu thí nghiệm</title>
+<meta name="application-version" content="5.9.15">
+<title>DTLab v5.9.15 – Thu thập dữ liệu thí nghiệm</title>
 <style>
 :root{--bg:#f3f5f9;--panel:#fff;--ink:#14213d;--mut:#5d6b85;--line:#d9dfeb;--acc:#0b3d91;--acc2:#e8eefb;--grid:#e6eaf2;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1424;--panel:#161e33;--ink:#e6ebf7;--mut:#93a0bd;--line:#2a3550;--acc:#6ea0ff;--acc2:#1d2a4a;--grid:#232d47}}
@@ -372,6 +372,11 @@ main{container-type:inline-size}
 #bsD .sensor-options input{margin:0 11px 0 0;accent-color:var(--acc);width:18px;height:18px;flex:none;cursor:pointer}
 #bsD .sensor-options input:checked+span{color:var(--acc);font-weight:600}
 #bsD .sensor-options input:disabled{cursor:default}
+#bsD .sensor-options label.sensor-unavailable{opacity:.43;cursor:not-allowed;background:none}
+#bsD .sensor-options label.sensor-unavailable:hover,#bsD .sensor-options label.sensor-unavailable:focus-within,#bsD .sensor-options label.sensor-unavailable:has(:checked){background:none}
+#bsD .sensor-group-unavailable h3{opacity:.5}
+#bsD .sensor-options label.sensor-unavailable input{cursor:not-allowed}
+
 #bsD .sensor-unit{color:var(--mut);font-size:13px;margin-left:auto;padding-left:8px;white-space:nowrap}
 #bsMicSettings{margin:16px 0 0}
 #bsMicInput{width:100%;min-width:0;max-width:100%;text-overflow:ellipsis}
@@ -1677,15 +1682,26 @@ function micGC(){
   if(!micChannels().length)disposeMic(mic);
 }
 async function startMotion(){if(mot.on)return;
-  for(const E of [window.DeviceMotionEvent,window.DeviceOrientationEvent]){if(E&&typeof E.requestPermission==="function"){if(await E.requestPermission()!=="granted")throw new Error("Bị từ chối quyền truy cập cảm biến chuyển động.")}}
-  addEventListener("devicemotion",e=>{const a=e.accelerationIncludingGravity,r=e.rotationRate;if(a&&a.x!=null){mot.ax=a.x;mot.ay=a.y;mot.az=a.z;mot.got=true}if(r&&r.alpha!=null){mot.rz=r.alpha;mot.rx=r.beta;mot.ry=r.gamma;mot.got=true}});
-  addEventListener("deviceorientation",e=>{if(e.beta!=null){mot.oa=e.alpha;mot.ob=e.beta;mot.og=e.gamma;mot.got=true}});mot.on=true;
+  // Motion permissions and actual samples were checked by the sensor picker.
+  const fields={"acc.x":"ax","acc.y":"ay","acc.z":"az","gyr.x":"rx","gyr.y":"ry","gyr.z":"rz","ori.a":"oa","ori.b":"ob","ori.g":"og"};
+  const update=values=>{for(const [key,value] of values)if(fields[key]&&Number.isFinite(value)){mot[fields[key]]=value;mot.got=true}};
+  addEventListener("devicemotion",e=>update(webMotionValues(e)));
+  addEventListener("deviceorientation",e=>update(webOrientationValues(e)));mot.on=true;
   setTimeout(()=>{if(!mot.got)info("Không nhận được dữ liệu chuyển động: thiết bị hoặc trình duyệt này không có/không cho phép cảm biến gia tốc và con quay.")},1800)}
-function startLight(){if(mot.lightOn)return;if(!("AmbientLightSensor" in window))throw new Error("Trình duyệt không hỗ trợ cảm biến ánh sáng (AmbientLightSensor).");
-  const s=new AmbientLightSensor({frequency:20});s.addEventListener("reading",()=>{mot.lux=s.illuminance});s.addEventListener("error",e=>info("Cảm biến ánh sáng: "+e.error.message));s.start();mot.lightOn=true}
+async function startLight(){if(mot.lightOn)return;if(!("AmbientLightSensor" in window))throw new Error("Trình duyệt không hỗ trợ cảm biến ánh sáng (AmbientLightSensor).");
+  const s=new AmbientLightSensor({frequency:20});
+  await new Promise((resolve,reject)=>{
+    let ready=false,finished=false;
+    const timeout=setTimeout(()=>fail(new Error("Không nhận được dữ liệu cảm biến ánh sáng.")),2000);
+    function fail(err){if(finished)return;finished=true;clearTimeout(timeout);try{s.stop()}catch(e){};reject(err)}
+    s.addEventListener("reading",()=>{if(!Number.isFinite(s.illuminance)||finished&&!ready)return;mot.lux=s.illuminance;if(!ready){ready=true;finished=true;clearTimeout(timeout);resolve()}});
+    s.addEventListener("error",e=>{if(!ready)fail(e.error||new Error("Không thể truy cập cảm biến ánh sáng."));else{try{s.stop()}catch(err){}mot.lightSensor=null;mot.lightOn=false;mot.lux=null;info("Cảm biến ánh sáng: "+(e.error?.message||"Mất kết nối"))}});
+    try{s.start()}catch(e){fail(e)}
+  });
+  mot.lightSensor=s;mot.lightOn=true}
 const BSG=[
  {gn:"Micro (thu âm)",grp:"mic",items:[{k:"mic.l",name:"Mức âm thanh",unit:"dBA",color:"#d6336c",read:micLevel},{k:"mic.f",name:"Tần số âm thanh",unit:"Hz",color:"#7048e8",read:micFreq},{k:"mic.w",name:"Sóng âm",unit:"FS",color:"#0ca678",read:()=>null,wave:true}]},
- {gn:"Gia tốc kế (có trọng lực)",grp:"motion",items:[{k:"acc.x",name:"Gia tốc X",unit:"m/s²",color:"#e03131",read:()=>mot.ax},{k:"acc.y",name:"Gia tốc Y",unit:"m/s²",color:"#2f9e44",read:()=>mot.ay},{k:"acc.z",name:"Gia tốc Z",unit:"m/s²",color:"#1c7ed6",read:()=>mot.az},{k:"acc.t",name:"Gia tốc tổng",unit:"m/s²",color:"#343a40",read:()=>mot.ax==null?null:Math.hypot(mot.ax,mot.ay,mot.az)}]},
+ {gn:"Gia tốc kế (có trọng lực)",grp:"motion",items:[{k:"acc.x",name:"Gia tốc X",unit:"m/s²",color:"#e03131",read:()=>mot.ax},{k:"acc.y",name:"Gia tốc Y",unit:"m/s²",color:"#2f9e44",read:()=>mot.ay},{k:"acc.z",name:"Gia tốc Z",unit:"m/s²",color:"#1c7ed6",read:()=>mot.az},{k:"acc.t",name:"Gia tốc tổng",unit:"m/s²",color:"#343a40",read:()=>[mot.ax,mot.ay,mot.az].every(Number.isFinite)?Math.hypot(mot.ax,mot.ay,mot.az):null}]},
  {gn:"Con quay (tốc độ quay)",grp:"motion",items:[{k:"gyr.x",name:"Tốc độ quay X",unit:"°/s",color:"#f76707",read:()=>mot.rx},{k:"gyr.y",name:"Tốc độ quay Y",unit:"°/s",color:"#0c8599",read:()=>mot.ry},{k:"gyr.z",name:"Tốc độ quay Z",unit:"°/s",color:"#5f3dc4",read:()=>mot.rz}]},
  {gn:"Hướng và góc nghiêng",grp:"motion",items:[{k:"ori.a",name:"Hướng (alpha)",unit:"°",color:"#868e96",read:()=>mot.oa},{k:"ori.b",name:"Nghiêng trước–sau (beta)",unit:"°",color:"#c2255c",read:()=>mot.ob},{k:"ori.g",name:"Nghiêng trái–phải (gamma)",unit:"°",color:"#37b24d",read:()=>mot.og}]},
  {gn:"Cảm biến ánh sáng",grp:"light",items:[{k:"lux",name:"Ánh sáng",unit:"lux",color:"#f08c00",read:()=>mot.lux}]}];
@@ -1716,7 +1732,7 @@ async function refreshMicList(ask=false){
   }catch(e){if(revision===micListRevision&&ask)bsm(e.message||L("Không thể lấy danh sách micro."))}
   finally{temp?.getTracks().forEach(t=>t.stop())}
 }
-function micBusy(v){bsBusy=v;$("bsAdd").disabled=v;updateMicControls()}
+function micBusy(v){bsBusy=v;$("bsAdd").disabled=v;updateMicControls();refreshBuiltinAdd()}
 $("bsMicInput").onchange=e=>{micChoice=e.target.value;updateMicControls()}
 $("bsMicRefresh").onclick=async()=>{if(bsBusy)return;micBusy(true);bsm("");try{await refreshMicList(true)}finally{micBusy(false)}};
 $("bsMicApply").onclick=async()=>{
@@ -1727,12 +1743,119 @@ $("bsMicApply").onclick=async()=>{
   catch(e){if(micLive(mic)){micChoice=mic.requestId;await refreshMicList()}bsm(L("Không thể đổi micro: ")+(e.message||String(e)))}
   finally{micBusy(false)}
 };
+// Scan only usable channels. API existence alone is not evidence of a sensor.
+const builtinGroups={
+  accelerometer:["acc.x","acc.y","acc.z","acc.t"],
+  gyroscope:["gyr.x","gyr.y","gyr.z"],
+  orientation:["ori.a","ori.b","ori.g"],
+  light:["lux"]
+};
+function nativeBuiltinKeys(caps){
+  return new Set(Object.entries(builtinGroups).flatMap(([group,keys])=>caps?.[group]===true?keys:[]));
+}
+function webMotionValues(e){
+  const a=e.accelerationIncludingGravity,r=e.rotationRate;
+  return [["acc.x",a?.x],["acc.y",a?.y],["acc.z",a?.z],["acc.t",[a?.x,a?.y,a?.z].every(Number.isFinite)?Math.hypot(a.x,a.y,a.z):null],
+    ["gyr.x",r?.beta],["gyr.y",r?.gamma],["gyr.z",r?.alpha]];
+}
+function webOrientationValues(e){
+  return [["ori.a",e.alpha],["ori.b",e.beta],["ori.g",e.gamma]];
+}
+async function scanBuiltinSensors(signal){
+  if(signal.aborted)return new Set();
+  if(window.DTLabAndroid?.call){
+    const caps=await window.DTLabAndroid.call("sensorCapabilities",{},5000);
+    return signal.aborted?new Set():nativeBuiltinKeys(caps);
+  }
+  return new Promise(resolve=>{
+    const found=new Set();let light=null,ownedLight=false,timer=0,deadline=0,done=false;
+    const collect=values=>{if(!done)for(const [key,value] of values)if(Number.isFinite(value))found.add(key)};
+    const motion=e=>collect(webMotionValues(e)),orientation=e=>collect(webOrientationValues(e));
+    const readLight=()=>collect([["lux",light?.illuminance]]);
+    function finish(){
+      if(done)return;done=true;clearTimeout(timer);clearTimeout(deadline);
+      window.removeEventListener("devicemotion",motion);window.removeEventListener("deviceorientation",orientation);
+      signal.removeEventListener("abort",finish);
+      try{if(ownedLight)light?.stop()}catch(e){}
+      light?.removeEventListener?.("reading",readLight);
+      resolve(found);
+    }
+    signal.addEventListener("abort",finish,{once:true});
+    // Install listeners first. Safari requires permission requests inside the opening click.
+    window.addEventListener("devicemotion",motion);window.addEventListener("deviceorientation",orientation);
+    const permissions=[];
+    for(const E of [window.DeviceMotionEvent,window.DeviceOrientationEvent]){
+      if(typeof E?.requestPermission==="function"){
+        try{permissions.push(Promise.resolve(E.requestPermission()).catch(()=>null))}catch(e){}
+      }
+    }
+    if(typeof window.AmbientLightSensor==="function"){
+      try{
+        light=mot.lightSensor||null;
+        if(light){light.addEventListener("reading",readLight);if(light.activated)readLight()}
+        else{
+          light=new window.AmbientLightSensor({frequency:10});ownedLight=true;
+          light.addEventListener("reading",readLight);
+          light.addEventListener("error",()=>{try{light.stop()}catch(e){}});
+          light.start();
+        }
+      }catch(e){try{if(ownedLight)light?.stop()}catch(err){}}
+    }
+    // Never leave the chooser blocked if a browser permission prompt is ignored.
+    deadline=setTimeout(finish,12000);
+    Promise.allSettled(permissions).then(()=>{
+      if(!done)timer=setTimeout(finish,1800);
+    });
+  });
+}
+let builtinScan=null,builtinAvailable=new Set();
+function builtinText(vi,en){return document.documentElement.lang==="en"?en:vi}
+function refreshBuiltinAdd(){
+  if($("bsD").dataset.kind!=="device")return;
+  $("bsAdd").disabled=bsBusy||!!builtinScan||!$("bsList").querySelector("input:checked:not(:disabled)");
+}
+function applyBuiltinAvailability(scanning=false){
+  for(const section of $("bsList").querySelectorAll("section")){
+    let available=0;
+    for(const input of section.querySelectorAll("input[data-k]")){
+      const supported=builtinAvailable.has(input.dataset.k);
+      const added=Object.values(ch).some(c=>c.bsen===input.dataset.k);
+      input.disabled=scanning||!supported||added;
+      if(!supported&&!added)input.checked=false;
+      input.closest("label").classList.toggle("sensor-unavailable",!supported);
+      input.closest("label").title=!supported?builtinText(scanning?"Đang kiểm tra…":"Không có hoặc không thể truy cập cảm biến",scanning?"Checking…":"Sensor unavailable or inaccessible"):"";
+      if(supported)available++;
+    }
+    section.classList.toggle("sensor-group-unavailable",available===0);
+  }
+  refreshBuiltinAdd();
+}
+function stopBuiltinScan(){
+  if(builtinScan){const scan=builtinScan;builtinScan=null;scan.abort()}
+}
+async function runBuiltinScan(){
+  stopBuiltinScan();const scan=new AbortController();builtinScan=scan;builtinAvailable=new Set();
+  applyBuiltinAvailability(true);
+  bsm(builtinText("Đang quét cảm biến của thiết bị…","Scanning device sensors…"));
+  let failed=false;
+  try{const keys=await scanBuiltinSensors(scan.signal);if(builtinScan!==scan||scan.signal.aborted)return;builtinAvailable=keys}
+  catch(e){failed=true}
+  if(builtinScan!==scan||scan.signal.aborted)return;
+  builtinScan=null;
+  if(!$("bsD").open||$("bsD").dataset.kind!=="device")return;
+  applyBuiltinAvailability();
+  const count=Object.values(builtinGroups).filter(keys=>keys.some(k=>builtinAvailable.has(k))).length;
+  bsm(failed?builtinText("Không thể quét cảm biến. Hãy đóng và mở lại.","Could not scan sensors. Close and reopen to retry."):
+    count?builtinText("Phát hiện "+count+"/4 nhóm cảm biến. Các mục không sử dụng được đã làm mờ.","Detected "+count+"/4 sensor groups. Unavailable options are dimmed."):
+    builtinText("Không phát hiện cảm biến có thể sử dụng. Kiểm tra quyền truy cập và mở lại.","No usable sensors detected. Check access permissions and reopen."));
+}
+
 $("bBuiltin").onclick=()=>openSensorPicker(false);
 $("bSound").onclick=()=>openSensorPicker(true);
 function openSensorPicker(sound){
   if(bsBusy){info(L("Vui lòng đợi thao tác đang thực hiện hoàn tất."));return}
   const dialog=$("bsD"),list=$("bsList");
-  bsm("");dialog.dataset.kind=sound?"sound":"device";
+  stopBuiltinScan();bsm("");dialog.dataset.kind=sound?"sound":"device";
   $("bsHeading").textContent=L(sound?"Cảm biến âm thanh":"Cảm biến tích hợp");
   $("bsMicSettings").hidden=!sound;
   $("bsDiag").textContent=diagText(sound);
@@ -1750,7 +1873,9 @@ function openSensorPicker(sound){
     for(const item of group.items){
       const row=document.createElement("label"),input=document.createElement("input");
       input.type="checkbox";input.dataset.k=item.k;
-      input.checked=input.disabled=Object.values(ch).some(c=>c.bsen===item.k);
+      input.checked=Object.values(ch).some(c=>c.bsen===item.k);
+      input.disabled=!sound||input.checked;
+      if(!sound)input.onchange=refreshBuiltinAdd;
       const text=document.createElement("span");text.textContent=L(item.name);
       row.append(input,text);
       if(!item.wave){
@@ -1766,17 +1891,19 @@ function openSensorPicker(sound){
     updateMicControls();refreshMicList();
   }
   dialog.showModal();dialog.scrollTop=0;
+  if(!sound)runBuiltinScan();else $("bsAdd").disabled=bsBusy;
 }
 navigator.mediaDevices?.addEventListener?.("devicechange",()=>{
   if($("bsD").open&&$("bsD").dataset.kind==="sound"&&!bsBusy)refreshMicList();
 });
-$("bsD").addEventListener("close",()=>{if(!$("bsD").open)++micListRevision});
+$("bsD").addEventListener("close",()=>{if(!$("bsD").open){++micListRevision;stopBuiltinScan()}});
 $("bsClose").onclick=()=>$("bsD").close();
 $("bsUrl").onclick=e=>e.target.select();
 $("bsOpen").onclick=()=>{const w=window.open(location.href,"_blank");if(!w)bsm("Không mở được tab mới. Hãy chọn và sao chép địa chỉ ở ô bên cạnh rồi dán vào trình duyệt Chrome.")};
 $("bsAdd").onclick=async()=>{
-  if(bsBusy)return;
-  const sel=[...$("bsList").querySelectorAll("input:checked:not(:disabled)")].map(e=>e.dataset.k);
+  if(bsBusy||builtinScan)return;
+  const soundPicker=$("bsD").dataset.kind==="sound";
+  const sel=[...$("bsList").querySelectorAll("input:checked:not(:disabled)")].map(e=>e.dataset.k).filter(k=>soundPicker||builtinAvailable.has(k));
   if(!sel.length)return bsm(L("Hãy chọn ít nhất một cảm biến."));
   if(running&&sel.some(k=>k.startsWith("mic.")))return bsm(L("Hãy tạm dừng phép đo trước khi đổi micro."));
   const sound=$("bsD").dataset.kind==="sound";
@@ -1787,7 +1914,7 @@ $("bsAdd").onclick=async()=>{
       const its=BSG.filter(x=>x.grp===g).flatMap(x=>x.items).filter(i=>sel.includes(i.k));if(!its.length)continue;
       try{
         if(g==="mic"){bsm(L("Đang chuẩn bị micro…"));await startMic(micChoice)}
-        else if(g==="motion")await startMotion();else startLight();
+        else if(g==="motion")await startMotion();else await startLight();
         for(const i of its){
           if(!$("bsD").open)break;
           if(i.k==="mic.l"){
