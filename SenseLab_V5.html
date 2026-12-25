@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="application-version" content="5.10.1">
-<title>DTLab v5.10.1 – Thu thập dữ liệu thí nghiệm</title>
+<meta name="application-version" content="5.11.0">
+<title>DTLab v5.11.0 – Thu thập dữ liệu thí nghiệm</title>
 <style>
 :root{--bg:#f3f5f9;--panel:#fff;--ink:#14213d;--mut:#5d6b85;--line:#d9dfeb;--acc:#0b3d91;--acc2:#e8eefb;--grid:#e6eaf2;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1424;--panel:#161e33;--ink:#e6ebf7;--mut:#93a0bd;--line:#2a3550;--acc:#6ea0ff;--acc2:#1d2a4a;--grid:#232d47}}
@@ -491,16 +491,68 @@ main{container-type:inline-size}
 @media(max-width:540px){#askD{--pad:16px;border-radius:16px;height:min(558px,calc(100vh - 26px))}#askD .qa-top{padding:11px 6px 11px 16px}#askD .qa-pick{padding:11px 10px}#askD #askBody{padding-top:15px}}
 @media(max-height:530px){#askD{--pad:14px;height:calc(100vh - 12px);border-radius:12px}#askD .qa-top{padding:4px 6px 4px 14px}#askD .qa-logo{width:34px;height:34px}#askD .qa-name{display:flex;align-items:center;flex-wrap:wrap}#askNetwork{margin-left:10px}#askD #askBody{padding-top:10px}#askForm{padding:7px var(--pad)}}
 </style>
-</head>
+<style>
+/* Responsive display controls: never horizontally scroll the view chooser. */
+#slViews{display:flex;flex-wrap:nowrap;align-items:center;gap:5px;padding:4px 6px;overflow:visible;min-height:0;flex:none}
+#slViews .sl-view-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px;flex:1;min-width:0}
+#slViews .sl-view-grid button{display:flex;flex-direction:row;align-items:center;justify-content:center;min-width:0;width:100%;max-width:none;min-height:44px;height:auto;padding:3px 4px;gap:4px;white-space:normal;line-height:1.12;text-align:center}
+#slViews .sl-view-grid button svg{display:block!important;width:18px;height:18px;flex:0 0 18px}
+#slViews .sl-view-grid .sl-btn-label{display:inline!important;white-space:normal;font-size:12px;line-height:1.12;min-width:0;overflow-wrap:normal}
+#slViews .sl-view-status{display:flex;flex:none;gap:3px 8px;align-items:center;justify-content:flex-end;flex-wrap:wrap;min-width:0;color:var(--mut);font-size:10px;line-height:1.25}
+#slViews #slSamples,#slViews #slTiming{display:inline;white-space:nowrap;font-size:10px;padding:0;font-variant-numeric:tabular-nums}
+#slViews #slTiming[hidden]{display:none!important}
+@container(max-width:1100px){
+ #slViews{flex-direction:column;align-items:stretch;gap:1px;padding:3px 5px}
+ #slViews .sl-view-status{justify-content:flex-end;min-height:12px}
+}
+@container(max-width:780px){
+ #slViews .sl-view-grid button{flex-direction:column;gap:2px;padding:2px;min-height:44px}
+ #slViews .sl-view-grid .sl-btn-label{font-size:11px}
+ #slViews .sl-view-grid button svg{width:17px;height:17px;flex-basis:17px}
+}
+@container(max-width:460px){
+ #slViews .sl-view-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+ #slViews .sl-view-grid button{flex-direction:row;gap:3px;padding:2px;min-height:44px}
+ #slViews .sl-view-grid .sl-btn-label{font-size:10px}
+ #slViews .sl-view-status{justify-content:flex-start}
+}
+@container(max-width:280px){
+ #slViews .sl-view-grid button{flex-direction:column}
+}
+#advancedBar{padding:3px 6px;overflow:visible;min-width:0}
+#advancedBar .adv-controls{display:flex;flex-wrap:wrap;align-items:center;gap:3px 5px;overflow:visible;white-space:normal;min-width:0}
+#advancedBar .adv-controls[hidden]{display:none!important}
+#advancedBar .adv-controls label{display:flex;align-items:center;gap:3px;font-size:11px;line-height:1.1;flex:0 1 auto;min-width:0;max-width:100%;white-space:nowrap}
+#advancedBar .adv-controls select,#advancedBar .adv-controls input[type=number]{min-width:0;max-width:100%;width:auto;min-height:44px;padding:3px 4px;font-size:11px;text-overflow:ellipsis}
+#advancedBar .adv-controls button{min-height:44px;min-width:44px;padding:3px 6px;font-size:11px;white-space:nowrap}
+#advancedBar #scopeA,#advancedBar #scopeB,#advancedBar #fftChannel{width:clamp(82px,12cqw,145px)}
+#advancedBar #scopeTime{width:62px}
+#advancedBar #scopeScaleA,#advancedBar #scopeScaleB{width:59px}
+#advancedBar #scopeEdge{width:41px}
+#advancedBar #scopeLevel{width:54px}
+#advancedBar #scopeTrigger{width:65px}
+#advancedBar .scope-actions{display:flex;flex-wrap:wrap;gap:3px;max-width:100%;min-width:0}
+#advancedBar #advancedStatus{font-size:11px;white-space:normal;overflow-wrap:anywhere;overflow:visible;margin:2px 0}
+#xyBar{flex-wrap:wrap;overflow:visible;white-space:normal;gap:4px;padding:3px 6px}
+#xyBar #xyStatus{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere}
+@container(max-width:460px){
+ #advancedBar #scopeA,#advancedBar #scopeB,#advancedBar #fftChannel{width:100px}
+ #advancedBar .scope-actions{flex:1 0 100%}
+ #advancedBar .scope-actions button{flex:1}
+}
+
+</style>
+<style>.sl-transport{display:none!important}#longNotice{white-space:normal;color:var(--mut);font-size:11px}#longNotice.warn{color:var(--danger,#bc3943)}#longArchiveD{width:min(560px,94vw)}#longArchiveD select{width:100%;max-width:100%;min-height:44px}#longArchiveD .long-range{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}#longArchiveD input{width:100%;min-width:0;min-height:44px}#longArchiveD .long-actions{display:flex;flex-wrap:wrap;gap:6px}#longArchiveD .long-actions button{flex:1 1 140px;min-height:44px}#longArchiveD #longMsg{min-height:1.5em;overflow-wrap:anywhere}</style></head>
 <body>
-<header id="slHeader"><div class="sl-brand"><span class="sl-logo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 15h4l3-9 4 13 3-7h4"/></svg></span><h1>DTLab</h1></div><div class="sl-head-actions"><details class="sl-menu" id="sensorMenu"><summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h3l3-7 4 14 3-7h3"/></svg><span>Cảm biến</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><div class="sl-popup"><button id="bJoinShare" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5a10 10 0 0 0 0 14M19 5a10 10 0 0 1 0 14M8.5 8.5a5 5 0 0 0 0 7M15.5 8.5a5 5 0 0 1 0 7M12 14v7"/><circle cx="12" cy="12" r="2"/></svg><span class="sl-btn-label">Trạm chia sẻ</span></button><button id="bBle">Cảm biến BLE</button><button id="bBuiltin">Cảm biến tích hợp</button><button id="bSound">Cảm biến âm thanh</button><button id="bUsim">Tạo cảm biến giả lập (nhập hàm số)</button><button id="bGen">Phát sóng (sine, vuông)</button></div></details><details class="sl-menu" id="fileMenu"><summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v10H3z"/></svg><span>Tệp</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><div class="sl-popup"><button id="bOpen">Mở kết quả đo (.dt)</button><button id="bSave">Lưu kết quả đo (.dt)</button><button id="bCsv">Xuất CSV</button><button id="bPng">Lưu ảnh PNG</button><button id="bOffline" type="button">Thí nghiệm lưu trên cảm biến</button><button id="bAbout" type="button">Thông tin phần mềm</button><input type="file" id="fOpen" accept=".dt,.json,application/json,application/octet-stream,text/plain" style="display:none"></div></details><button id="bShare" disabled title="Chỉ dùng trên ứng dụng Windows và Android" aria-label="Share"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 10.5 6.8-4m-6.8 7 6.8 4"/></svg><span>Share</span></button></div><div class="sl-head-end"><button type="button" id="bAsk" aria-haspopup="dialog" aria-controls="askD" translate="no"><span id="askLabel">Hỏi AI</span></button><button id="bHelp">Hướng dẫn sử dụng</button><button id="bFullscreen" title="Toàn màn hình" aria-label="Toàn màn hình" style="min-width:44px;min-height:44px"></button><button id="bTheme" title="Chế độ nền sáng / tối" aria-label="Chế độ nền sáng / tối"></button><button id="bLang" title="Ngôn ngữ / Language" style="min-width:40px;font-weight:600">VI</button></div></header>
+<header id="slHeader"><div class="sl-brand"><span class="sl-logo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 15h4l3-9 4 13 3-7h4"/></svg></span><h1>DTLab</h1></div><div class="sl-head-actions"><details class="sl-menu" id="sensorMenu"><summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h3l3-7 4 14 3-7h3"/></svg><span>Cảm biến</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><div class="sl-popup"><button id="bJoinShare" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5a10 10 0 0 0 0 14M19 5a10 10 0 0 1 0 14M8.5 8.5a5 5 0 0 0 0 7M15.5 8.5a5 5 0 0 1 0 7M12 14v7"/><circle cx="12" cy="12" r="2"/></svg><span class="sl-btn-label">Trạm chia sẻ</span></button><button id="bBle">Cảm biến BLE</button><button id="bBuiltin">Cảm biến tích hợp</button><button id="bSound">Cảm biến âm thanh</button><button id="bUsim">Tạo cảm biến giả lập (nhập hàm số)</button><button id="bGen">Phát sóng (sine, vuông)</button></div></details><details class="sl-menu" id="fileMenu"><summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v10H3z"/></svg><span>Tệp</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><div class="sl-popup"><button id="bOpen">Mở kết quả đo (.dt)</button><button id="bSave">Lưu kết quả đo (.dt)</button><button id="bCsv">Xuất CSV</button><button id="bLongXlsx">Xuất Excel (.xlsx)</button><button id="bLongRecords">Bản ghi lưu tự động</button><button id="bPng">Lưu ảnh PNG</button><button id="bOffline" type="button">Thí nghiệm lưu trên cảm biến</button><button id="bAbout" type="button">Thông tin phần mềm</button><input type="file" id="fOpen" accept=".dt,.json,application/json,application/octet-stream,text/plain" style="display:none"></div></details><button id="bShare" disabled title="Chỉ dùng trên ứng dụng Windows và Android" aria-label="Share"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 10.5 6.8-4m-6.8 7 6.8 4"/></svg><span>Share</span></button></div><div class="sl-head-end"><button type="button" id="bAsk" aria-haspopup="dialog" aria-controls="askD" translate="no"><span id="askLabel">Hỏi DTLab</span></button><button id="bHelp">Hướng dẫn sử dụng</button><button id="bFullscreen" title="Toàn màn hình" aria-label="Toàn màn hình" style="min-width:44px;min-height:44px"></button><button id="bTheme" title="Chế độ nền sáng / tối" aria-label="Chế độ nền sáng / tối"></button><button id="bLang" title="Ngôn ngữ / Language" style="min-width:40px;font-weight:600">VI</button></div></header>
 <div id="rot">Xoay ngang điện thoại để đồ thị có nhiều không gian hơn.</div>
 <div id="wrap"><aside id="side"><div class="sl-sidehead"><span>Cảm biến</span><span id="slCount" class="sl-count">0</span></div><div id="chips"><span style="color:var(--mut)">Chưa có cảm biến. Kết nối thiết bị hoặc bấm “Tạo cảm biến giả lập”.</span></div>
 <div id="slSession"><span id="slState"><i></i><span id="slStateText">Sẵn sàng</span></span><span id="slElapsed">00:00.0</span></div><div id="ctl"><button id="bStart">Bắt đầu</button><button id="bPause">Tạm dừng</button></div></aside>
 <main>
 <div class="bar" id="slViews">
+<div class="sl-view-grid">
 <button class="vw on" data-v="graph">Đồ thị</button><button class="vw" data-v="xy">Đồ thị X–Y</button><button class="vw" data-v="table">Bảng số liệu</button><button class="vw" data-v="meters">Đồng hồ số</button><button class="vw" data-v="fft">FFT</button><button class="vw" data-v="scope">Máy hiện sóng</button><button id="bLayout" title="Bố trí"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="1"/><rect x="13" y="3" width="8" height="8" rx="1"/><rect x="3" y="13" width="8" height="8" rx="1"/><rect x="13" y="13" width="8" height="8" rx="1"/></svg><span class="sl-btn-label">Bố trí</span></button>
-<span class="sl-flex"></span><span id="slTiming" class="sl-samples" hidden></span><span class="sl-samples" id="slSamples">0 mẫu</span></div>
+</div><div class="sl-view-status"><span id="slTiming" class="sl-samples" hidden></span><span class="sl-samples" id="slSamples">0 mẫu</span><span id="longNotice" hidden role="status"></span></div></div>
 <div id="xyBar">
 <label>X <select id="xyX" aria-label="Trục X"></select></label>
 <button id="xySwap" type="button" title="Đổi trục X–Y" aria-label="Đổi trục X–Y">⇄</button>
@@ -525,7 +577,7 @@ main{container-type:inline-size}
     <label>Trigger CH1 <select id="scopeEdge"><option value="up">↑</option><option value="down">↓</option></select></label>
     <label>Mức <input id="scopeLevel" type="number" step="any" value="0"></label>
     <label>Quét <select id="scopeTrigger"><option value="auto">Auto</option><option value="normal">Normal</option></select></label>
-    <button id="scopeRun" class="on">RUN</button><button id="scopeStop">STOP</button><button id="scopeSingle">SINGLE</button><button id="scopeAuto">AUTO SET</button>
+    <div class="scope-actions"><button id="scopeRun" class="on">RUN</button><button id="scopeStop">STOP</button><button id="scopeSingle">SINGLE</button><button id="scopeAuto">AUTO SET</button></div>
   </div>
   <div id="advancedStatus" role="status"></div>
 </div>
@@ -614,9 +666,9 @@ main{container-type:inline-size}
 <dialog id="helpD">
 <h2 tabindex="-1" autofocus>Hướng dẫn sử dụng</h2>
 <div class="hvi">
-<h3>1. Bắt đầu nhanh</h3><ul><li>Bấm <b>Hỏi AI</b> và nhập câu hỏi về DTLab bằng tiếng Việt có dấu hoặc không dấu. Trợ lý nhận diện chủ đề trên thiết bị và hiển thị hướng dẫn từng bước. Có thể chọn một chủ đề hoặc mở nhanh mục liên quan. Trợ lý hoạt động ngoại tuyến, không cần tài khoản. Đóng cửa sổ để xóa câu hỏi.</li><li>Mở menu Cảm biến. Chọn Cảm biến BLE để kết nối thiết bị, Cảm biến âm thanh để dùng micro, Cảm biến tích hợp để đo chuyển động hoặc ánh sáng, hoặc Cảm biến giả lập để nhập hàm số.</li><li>Chọn tốc độ lấy mẫu, (tuỳ chọn) thời gian đo và trigger, rồi bấm nút xanh <b>Bắt đầu</b> dưới cột cảm biến. Nút đỏ <b>Tạm dừng</b> dừng ghi; bấm Bắt đầu để ghi tiếp.</li></ul>
+<h3>1. Bắt đầu nhanh</h3><ul><li>Bấm <b>Hỏi DTLab</b> và nhập câu hỏi về DTLab bằng tiếng Việt có dấu hoặc không dấu. Trợ lý nhận diện chủ đề trên thiết bị và hiển thị hướng dẫn từng bước. Có thể chọn một chủ đề hoặc mở nhanh mục liên quan. Trợ lý hoạt động ngoại tuyến, không cần tài khoản. Đóng cửa sổ để xóa câu hỏi.</li><li>Mở menu Cảm biến. Chọn Cảm biến BLE để kết nối thiết bị, Cảm biến âm thanh để dùng micro, Cảm biến tích hợp để đo chuyển động hoặc ánh sáng, hoặc Cảm biến giả lập để nhập hàm số.</li><li>Chọn tốc độ lấy mẫu, (tuỳ chọn) thời gian đo và trigger, rồi bấm nút xanh <b>Bắt đầu</b> dưới cột cảm biến. Nút đỏ <b>Tạm dừng</b> dừng ghi; bấm Bắt đầu để ghi tiếp.</li></ul>
 <h3>2. Kết nối và chọn cảm biến</h3><ul><li>Bật thiết bị, vào Cảm biến → Cảm biến BLE và chọn thiết bị cần dùng. Lặp lại để kết nối thêm thiết bị. Mỗi thiết bị có kênh đo riêng.</li><li>Trong Cảm biến → Cảm biến tích hợp, chọn gia tốc kế, con quay, góc nghiêng hoặc ánh sáng rồi bấm Thêm cảm biến đã chọn.</li><li>Trong Cảm biến → Cảm biến âm thanh, chọn Mức âm thanh (dBA), Tần số âm thanh (Hz) hoặc Sóng âm. Có thể chọn nhiều mục. Chọn micro đầu vào rồi bấm Thêm cảm biến đã chọn. Cấp quyền micro khi ứng dụng yêu cầu. Để đổi micro, tạm dừng phép đo, mở lại Cảm biến âm thanh, chọn đầu vào rồi bấm Đổi micro.</li><li>Tần số âm thanh được làm tròn đến 1 Hz. Mức âm thanh dùng trọng số A và lấy âm nền làm mốc khi thêm kênh. Giữ môi trường yên tĩnh trong lúc khởi tạo. Kết quả chỉ dùng để so sánh tương đối. Xóa và thêm lại kênh để đặt lại mốc.</li><li>Nếu trình duyệt báo “kết nối không an toàn” (Not secure), micro, cảm biến chuyển động, Bluetooth sẽ bị chặn vì các tính năng này chỉ hoạt động trên trang HTTPS (hoặc localhost). Hãy mở trang qua địa chỉ https://.</li><li>Trong Cảm biến âm thanh, tích “Sóng âm” để ghi dạng sóng thật từ micro ở tần số lấy mẫu của micro (khoảng 44,1 hoặc 48 kHz). Thời gian đo tối đa khoảng 1 giây; có thể đặt thời gian ngắn hơn (ví dụ 20 ms). Dùng Trigger trên kênh này (mức 0, cạnh lên) để dừng sóng đứng yên như máy hiện sóng, rồi dùng Đo 2 điểm để đo chu kỳ T và tần số f = 1/T, hoặc đo thời gian âm đi giữa hai thời điểm để tính tốc độ âm.</li></ul>
-<h3>3. Ghi dữ liệu</h3><ul><li>Tốc độ 1 Hz đến 100000 Hz. Khi kết nối thêm cảm biến BLE, DTLab tự chọn tốc độ đang dùng của cảm biến chậm nhất. Nếu thiếu mức đó, ứng dụng chọn mức chung cao nhất thấp hơn. Hãy chờ các thiết bị xác nhận rồi bấm Bắt đầu. Có thể chọn lại tốc độ chung trong Cài đặt đo. Từ 500 Hz trở lên thời gian đo tối đa bị giới hạn để app không bị chậm.</li><li>Thời gian đo tự đổi giữa µs, ms, s, phút (min) và giờ (h) khi nhập xong hoặc đổi tốc độ. Để trống để đo đến giới hạn hiển thị. Dưới 500 Hz, mỗi kênh giữ tối đa 300.000 mẫu kể cả Pre-trigger. Ứng dụng dừng khi đạt giới hạn để giữ dữ liệu từ đầu.</li><li>Trong <b>Cài đặt đo</b>, chọn <b>Trigger</b> để đặt kênh nguồn, cạnh và ngưỡng. Bấm <b>Bắt đầu</b> để chờ tín hiệu đi qua ngưỡng.</li><li>Trong hộp thoại <b>Trigger</b>, bật <b>Pre-trigger</b> để giữ các mẫu đã thu trên từng kênh trước mốc 0. Ví dụ, đặt 100 ms và thời gian đo 1 s để xem từ −0,1 s đến 1 s nếu đã thu đủ mẫu. Không có mẫu nào được tạo thêm trước lúc bấm Bắt đầu.</li><li>Cũng trong <b>Cài đặt đo</b>, chọn <b>Đo thủ công</b> rồi bấm Lấy mẫu hoặc phím Space để ghi từng mẫu. Chọn <b>So sánh lần đo</b> để chồng các đồ thị.</li><li>Chọn Cảm biến → Máy phát sóng để phát sóng sine hoặc vuông từ 0,1 Hz đến 1000 Hz ra loa hoặc tai nghe; chọn tần số bằng ô nhập, thanh trượt hoặc các nút gợi ý, và điều chỉnh biên độ (âm lượng). Icon loa sáng lên khi đang phát. Có thể kết hợp với đo sóng âm bằng micro để kiểm tra tần số.</li></ul>
+<h3>3. Ghi dữ liệu</h3><ul><li>Tốc độ 1 Hz đến 100000 Hz. Khi kết nối thêm cảm biến BLE, DTLab tự chọn tốc độ đang dùng của cảm biến chậm nhất. Nếu thiếu mức đó, ứng dụng chọn mức chung cao nhất thấp hơn. Hãy chờ các thiết bị xác nhận rồi bấm Bắt đầu. Có thể chọn lại tốc độ chung trong Cài đặt đo. Thời gian đo thường không bị giới hạn theo tốc độ; dung lượng RAM và lưu trữ quyết định độ dài lần đo.</li><li>Thời gian đo tự đổi giữa µs, ms, s, phút (min) và giờ (h) khi nhập xong hoặc đổi tốc độ. Để trống để đo đến giới hạn hiển thị. Dữ liệu gốc được lưu tự động theo khối nếu bộ nhớ trình duyệt cho phép. Ứng dụng bảo vệ RAM theo tổng số mẫu của thiết bị; tạm dừng khi đạt ngưỡng an toàn. Mở Bản ghi lưu tự động trong menu Tệp để xem lại một khoảng thời gian hoặc xuất toàn bộ dữ liệu.</li><li>Trong <b>Cài đặt đo</b>, chọn <b>Trigger</b> để đặt kênh nguồn, cạnh và ngưỡng. Bấm <b>Bắt đầu</b> để chờ tín hiệu đi qua ngưỡng.</li><li>Trong hộp thoại <b>Trigger</b>, bật <b>Pre-trigger</b> để giữ các mẫu đã thu trên từng kênh trước mốc 0. Ví dụ, đặt 100 ms và thời gian đo 1 s để xem từ −0,1 s đến 1 s nếu đã thu đủ mẫu. Không có mẫu nào được tạo thêm trước lúc bấm Bắt đầu.</li><li>Cũng trong <b>Cài đặt đo</b>, chọn <b>Đo thủ công</b> rồi bấm Lấy mẫu hoặc phím Space để ghi từng mẫu. Chọn <b>So sánh lần đo</b> để chồng các đồ thị.</li><li>Chọn Cảm biến → Máy phát sóng để phát sóng sine hoặc vuông từ 0,1 Hz đến 1000 Hz ra loa hoặc tai nghe; chọn tần số bằng ô nhập, thanh trượt hoặc các nút gợi ý, và điều chỉnh biên độ (âm lượng). Icon loa sáng lên khi đang phát. Có thể kết hợp với đo sóng âm bằng micro để kiểm tra tần số.</li></ul>
 <h3>Đồng hồ điện áp và dòng điện (AC/DC)</h3><ul><li>Chọn DC để xem giá trị trung bình có dấu; AC để xem RMS thành phần xoay chiều; AC + DC để xem RMS tổng; Tức thời để xem mẫu mới nhất. Mỗi thẻ và đồng hồ chỉ hiển thị một giá trị chính. Tốc độ điện áp/dòng điện: 1, 2, 5, 10, 25, 50, 100, 200, 400, 500, 600, 700, 1000 Hz (cần firmware tương thích). Chọn cửa sổ 200 ms (mặc định), 500 ms, 1 s hoặc 2 s trong Cài đặt đo. Giá trị đồng hồ được cập nhật định kỳ, không làm thay đổi dạng sóng, bảng và dữ liệu lưu. Với AC 50/60 Hz, ưu tiên 400 Hz hoặc thử 600–700 Hz; kiểm tra tốc độ thực nhận. Kiểm tra tốc độ thực tế và số đoạn gián đoạn bên cạnh số mẫu. Tốc độ lấy mẫu được giữ cố định trong khi ghi. Thống kê/hồi quy vẫn tính RMS vùng đã chọn.</li></ul><h3>4. Xem đồ thị</h3><ul><li>Cuộn chuột hoặc chụm hai ngón để thu phóng, kéo để di chuyển. Nhấp/chạm vào một điểm để xem thời gian và giá trị.</li><li>Nhấn dấu chấm màu trên thẻ cảm biến để chỉnh tên, màu, độ dày, kiểu đường/điểm và mức làm mượt riêng cho kênh đó. Làm mượt chỉ thay đổi đồ thị và đạo hàm, không thay đổi dữ liệu gốc. Tích ô vuông để hiện/ẩn kênh. Chuyển giữa Đồ thị, Bảng số liệu và Đồng hồ số.</li></ul>
 <h3>5. Công cụ phân tích</h3><ul><li>Đo 2 điểm: Δt, Δy, độ dốc và tần số f = 1/Δt.</li><li>Chọn vùng: Min, Max, trung bình, diện tích; sau đó có thể Giữ lại hoặc Cắt bỏ vùng đã chọn (có Hoàn tác).</li><li>Đạo hàm dy/dt (tìm điểm tương đương khi chuẩn độ pH) và Tính toán đồ thị (cộng, trừ, nhân, chia, nghịch đảo).</li></ul>
 <h3>6. Cảm biến</h3><ul><li>Chạm nút hình tròn màu trên thẻ cảm biến để đổi tên, màu và độ dày đường đồ thị của kênh (0,5–6 px hoặc Tự động). Các thiết lập được lưu cùng kết quả đo (.dt). Đồ thị X–Y dùng màu và độ dày của kênh Y.</li><li>Tare đặt giá trị hiện tại về 0. Hiệu chuẩn pH 2 điểm (mặc định 4,1 và 7,1, sửa được) có ở thẻ cảm biến pH.</li></ul>
@@ -624,9 +676,9 @@ main{container-type:inline-size}
 <h3>8. Mẹo</h3><ul><li>Nút VI/EN đổi ngôn ngữ, nút mặt trăng/mặt trời đổi nền sáng/tối. Dữ liệu chưa lưu sẽ mất khi tải lại trang.</li></ul>
 </div>
 <div class="hen">
-<h3>1. Quick start</h3><ul><li>Choose <b>Ask AI</b> and ask a question about DTLab. The on-device assistant matches the question to a step-by-step guide. Choose a topic or open the relevant tool. It works offline without an account. Closing the window clears the questions.</li><li>Open Sensors. Choose BLE sensors to connect a device, Sound sensors to use a microphone, Built-in sensors for motion or light, or Simulated sensor to enter a function.</li><li>Choose the sampling rate and, optionally, the measurement time and trigger, then press the green <b>Start</b> button below the sensor cards. The red <b>Pause</b> button stops recording; press Start to continue.</li></ul>
+<h3>1. Quick start</h3><ul><li>Choose <b>Ask DTLab</b> and ask a question about DTLab. The on-device assistant matches the question to a step-by-step guide. Choose a topic or open the relevant tool. It works offline without an account. Closing the window clears the questions.</li><li>Open Sensors. Choose BLE sensors to connect a device, Sound sensors to use a microphone, Built-in sensors for motion or light, or Simulated sensor to enter a function.</li><li>Choose the sampling rate and, optionally, the measurement time and trigger, then press the green <b>Start</b> button below the sensor cards. The red <b>Pause</b> button stops recording; press Start to continue.</li></ul>
 <h3>2. Connecting and selecting sensors</h3><ul><li>Turn on the device and select Sensors → BLE sensors. Choose the device. Repeat to add more devices. Each device has a separate measurement channel.</li><li>Under Sensors → Built-in sensors, choose acceleration, rotation, tilt or light and press Add selected sensors.</li><li>Under Sensors → Sound sensors, select Sound level (dBA), Sound frequency (Hz) or Sound wave. You can select several channels at once. Select a microphone, press Add selected sensors and allow access when prompted. To switch inputs, pause recording, reopen Sound sensors, choose an input and press Switch microphone.</li><li>Sound frequency is rounded to the nearest hertz. Sound level uses A-weighting and a background reference set when you add the channel. Keep the room quiet during setup. Use the readings for relative comparisons. Remove and re-add the channel to reset the reference.</li><li>If the browser reports “Not secure”, the microphone, motion sensors, Bluetooth are blocked because these features only work on HTTPS pages (or localhost). Open the page from an https:// address.</li><li>In Sound sensors, select “Sound wave” to record the real waveform from the microphone at its sampling rate (about 44.1 or 48 kHz). The maximum measurement time is about 1 second; you can set a shorter time (for example 20 ms). Use Trigger on this channel (level 0, rising edge) to hold the wave steady like an oscilloscope, then use Measure 2 points to read the period T and frequency f = 1/T, or the time delay of a sound between two moments to compute the speed of sound.</li></ul>
-<h3>3. Recording</h3><ul><li>Rates from 1 Hz to 100000 Hz. When another BLE sensor joins, DTLab selects the slowest current rate, or the highest shared rate below it. Wait for confirmation, then press Start. To change the common rate, use Measurement settings. From 500 Hz up, the maximum measurement time is limited to keep the app responsive.</li><li>Measurement time automatically switches between µs, ms, s, min and h when you finish editing or change the rate. Leave it blank to use the displayed limit. Below 500 Hz each channel holds up to 300,000 samples including pre-trigger. Recording stops at the limit to preserve the earliest data.</li><li>In <b>Measurement settings</b>, choose <b>Trigger</b> to set the source, edge and threshold. Press <b>Start</b> to wait for a crossing.</li><li>In the <b>Trigger</b> dialog, enable <b>Pre-trigger</b> to keep samples from each channel before time zero. For example, 100 ms with a measurement time of 1 s shows −0.1 s to 1 s if enough data has been acquired since you pressed Start.</li><li>In <b>Measurement settings</b>, choose <b>Manual measurement</b> and use the sample button or Space to record one sample at a time. Use <b>Compare runs</b> to overlay recordings.</li><li>Choose Sensors → Signal generator to play a sine or square wave from 0.1 Hz to 1000 Hz through the speaker or headphones; set the frequency with the number box, the slider or the preset buttons, and adjust the amplitude (volume). The speaker icon lights up while playing. You can combine it with the microphone sound wave measurement to check the frequency.</li></ul>
+<h3>3. Recording</h3><ul><li>Rates from 1 Hz to 100000 Hz. When another BLE sensor joins, DTLab selects the slowest current rate, or the highest shared rate below it. Wait for confirmation, then press Start. To change the common rate, use Measurement settings. The recording duration depends on working memory and available storage; microphone waveform capture has a separate short limit.</li><li>Measurement time automatically switches between µs, ms, s, min and h when you finish editing or change the rate. Leave it blank to use the displayed limit. Raw measurements are automatically checkpointed when local storage is available. The app pauses at a device-dependent aggregate working-memory budget. Open Automatically saved recordings in File to review ranges or export the entire recording.</li><li>In <b>Measurement settings</b>, choose <b>Trigger</b> to set the source, edge and threshold. Press <b>Start</b> to wait for a crossing.</li><li>In the <b>Trigger</b> dialog, enable <b>Pre-trigger</b> to keep samples from each channel before time zero. For example, 100 ms with a measurement time of 1 s shows −0.1 s to 1 s if enough data has been acquired since you pressed Start.</li><li>In <b>Measurement settings</b>, choose <b>Manual measurement</b> and use the sample button or Space to record one sample at a time. Use <b>Compare runs</b> to overlay recordings.</li><li>Choose Sensors → Signal generator to play a sine or square wave from 0.1 Hz to 1000 Hz through the speaker or headphones; set the frequency with the number box, the slider or the preset buttons, and adjust the amplitude (volume). The speaker icon lights up while playing. You can combine it with the microphone sound wave measurement to check the frequency.</li></ul>
 <h3>Voltage and current meters (AC/DC)</h3><ul><li>Select DC for the signed mean, AC for RMS of the AC component, AC + DC for total RMS or Instantaneous for the latest sample. Each card and meter shows one main value. Voltage/current rates: 1, 2, 5, 10, 25, 50, 100, 200, 400, 500, 600, 700, 1000 Hz (compatible firmware required). Choose a 200 ms (default), 500 ms, 1 s or 2 s window in Measurement settings. Meter updates do not alter the waveform, table or saved samples. For 50/60 Hz AC, prefer 400 Hz or test 600–700 Hz; check the effective sampling rate. Check the effective sampling rate and timestamp gaps next to the sample count. Sampling rate stays fixed during recording. The statistics tool computes RMS of the selected region.</li></ul><h3>4. Viewing the graph</h3><ul><li>Scroll or pinch to zoom, drag to pan. Click/tap a point to read its time and value.</li><li>Tap the colored dot on a sensor card to set its name, color, line width, line/points style and smoothing level independently. Smoothing affects only the graph and derivative, not raw measurements. Tick the checkbox to show/hide the channel. Switch between Graph, Table and Meters.</li></ul>
 <h3>5. Analysis tools</h3><ul><li>Measure 2 points: Δt, Δy, slope and frequency f = 1/Δt.</li><li>Select region: Min, Max, mean, area; then Keep or Cut out the selected part (with Undo).</li><li>Derivative dy/dt (finds the equivalence point in pH titrations) and Graph math (add, subtract, multiply, divide, reciprocal).</li></ul>
 <h3>6. Sensors</h3><ul><li>Tap the colored circle on a sensor card to change its name, color and line width (0.5–6 px or Auto). These settings are saved with the measurement (.dt). The X–Y plot uses the Y channel’s color and width.</li><li>Tare sets the current value to 0. A 2-point pH calibration (default 4.1 and 7.1, editable) is on the pH sensor card.</li></ul>
@@ -835,7 +887,14 @@ if(typeof Element!=="undefined"&&!Element.prototype.replaceChildren){Object.defi
 const APP_VERSION=document.querySelector('meta[name="application-version"]').content;
 const ch={},log=[];let activeId=null,running=false,runStart=0,acc=0,t0=null,view="graph",tool="pan",showDer=false;
 let x0=0,x1=10,follow=true,lockedElectricalRate=0,mouse=null,sel=null,pts=[],dirty=true,simOn=false,simT={},simTimer=null,lastTbl=0;
-const MAXN=300000,clock=()=>running?performance.now()-runStart+acc:acc;
+// Working-memory safety budget is aggregate, not per sensor. Persistent archive is independent.
+function longMemoryBudget(){
+  const gb=Number(typeof navigator!=="undefined"?navigator.deviceMemory:0);
+  const mobile=typeof navigator!=="undefined"&&(/Android|iPhone|iPad/i.test(navigator.userAgent||"")||!!globalThis.DTLabAndroid);
+  return Math.max(1000000,Math.min(mobile?4000000:12000000,Math.floor((gb>0?gb:mobile?2:4)*1000000)));
+}
+function longSampleCount(){return Object.values(ch).reduce((n,c)=>n+c.t.length,0)+runs.reduce((n,r)=>n+Object.values(r.ch).reduce((m,c)=>m+c.t.length,0),0)}
+const MAXN=Number.MAX_SAFE_INTEGER,clock=()=>running?performance.now()-runStart+acc:acc;
 const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
 
 /* ---------- RMS tức thời (V/A) ---------- */
@@ -1025,10 +1084,11 @@ function guardChange(action,accept){
 window.addEventListener("beforeunload",e=>{
   if(unsavedResults&&(hasData()||runs.length)){e.preventDefault();e.returnValue=""}
 });
-function stopAtCapacity(){
+function stopAtCapacity(reason="memory"){
   if(capacityReached)return;
   capacityReached=true;pause();
-  info(document.documentElement.lang==="en"?"Recording stopped at 300,000 samples. All recorded points are retained. Save this run before restarting.":"Đã dừng ở giới hạn 300.000 mẫu. Dữ liệu từ đầu vẫn còn. Hãy lưu kết quả trước khi đo mới.","capacity");
+  const en=document.documentElement.lang==="en";
+  info(reason==="storage"?(en?"Storage is full. Recording stopped; current data is retained. Save a .dt file.":"Bộ nhớ lưu trữ đầy. Đã dừng đo, dữ liệu hiện tại vẫn còn; hãy lưu tệp .dt."):(en?"Working-memory safety budget reached. All recorded samples are retained. Save or open a smaller range before continuing.":"Đã đạt ngưỡng RAM an toàn của thiết bị. Toàn bộ mẫu đã ghi vẫn còn. Hãy lưu kết quả trước khi đo tiếp."),"capacity");
 }
 function getCh(id){
   if(ch[id])return ch[id];
@@ -1062,7 +1122,7 @@ function push(id,t,v,rmsStamp,rmsClock){
 }
 function commitReading(c,id,t,v,D,over=false){
   if(typeof streamPauseTarget!=="undefined"&&streamPauseTarget!==null&&t>streamPauseTarget-trigT+1e-7)return;
-  if(c.t.length>=MAXN){stopAtCapacity();return}
+  if((c.t.length%256===0)&&longSampleCount()>=longMemoryBudget()){stopAtCapacity();return}
   if(t< -activePre-1e-8||(D>0&&t>D+1e-8))return;
   if(Math.abs(t)<1e-8)t=0;
   else if(D>0&&Math.abs(t-D)<1e-8)t=D;
@@ -1072,7 +1132,7 @@ function commitReading(c,id,t,v,D,over=false){
   if(n&&(c.splitNext||c.periodMs>0&&t-c.t[n-1]>Math.max(c.periodMs*1.8,c.periodMs+1.25)))(c.breaks||(c.breaks=[])).push(n);
   c.splitNext=false;
   c.t.push(t);c.y.push(v);
-  if(log.length<MAXN)log.push([t,id,v]);
+  // Raw samples are stored once, in c.t and c.y; do not duplicate rows in log.
   if(typeof streamDerivedBatch!=="undefined"&&streamDerivedBatch)streamDerivedBatch.add(id);else{derive(id,t,v);markChanged();}
   dirty=true;
 }
@@ -1133,7 +1193,7 @@ function advanceFormula(d){
   const sources=parsed.vars.map(k=>[k,ch[r.vars[k]]]);if(sources.some(([,c])=>!c))return false;
   const before=d.t.length;
   let i=d.nextA??(before?lb(A.t,d.t[before-1])+1:0);
-  for(;i<A.t.length&&d.t.length<MAXN;i++){
+  for(;i<A.t.length;i++){
     const t=A.t[i],v={t:t/1000};let invalid=indexedFlag(A.overAt,i),pending=false,gap=separated(A,i);
     for(const [k,c] of sources){
       const j=c===A?i:lb(c.t,t);
@@ -1161,6 +1221,7 @@ function mkFormula(expr,vars,reference,name,unit){
   for(const k of parsed.vars){const id=+vars[k];if(!vars[k]||!ch[id])throw Error("Chọn kênh cho biến "+k.toUpperCase());map[k]=id}
   const a=parsed.vars.length?map[parsed.vars[0]]:+reference;
   if(!ch[a])throw Error("Chọn kênh thời gian tham chiếu.");
+  if(typeof longSampleCount==="function"&&longSampleCount()+ch[a].t.length>longMemoryBudget())throw Error("Không đủ RAM an toàn cho kênh công thức; hãy mở vùng dữ liệu ngắn hơn.");
   const id=dn=nextLocalId(dn),color=["#0c8599","#5f3dc4","#a61e4d","#2f9e44","#e67700","#364fc7"][id%6];
   const r={op:"expr",a,b:null,k:null,expr,vars:map};formulaCompiled.set(r,parsed);
   const d=ch[id]={id,name:String(name||expr).slice(0,100),unit:String(unit||"").slice(0,40),color,t:[],y:[],vis:true,last:null,off:0,raw:null,archive:!!ch[a].archive,der:r};
@@ -1234,12 +1295,12 @@ function mkDerived(op,a,b,k){
   const d=ch[id]={id,name,unit,color,t:[],y:[],vis:true,last:null,off:0,raw:null,archive:!!A.archive,der:{op,a:+a,b:b!=null?+b:null,k:b!=null?null:+k}};
   advanceDerived(d);if(d.t.length)markChanged();undoS.length=0;drawChips();dirty=true;return d;
 }
-function rmCh(id){const kill=new Set([+id]);let more=true;
+function rmCh(id){longCheckpoint(true,true);const kill=new Set([+id]);let more=true;
   while(more){more=false;Object.values(ch).forEach(d=>{if(d.der&&!kill.has(+d.id)&&[...kill].some(k=>derivedUses(d.der,k))){kill.add(+d.id);more=true}})}
   undoS.length=0;anClear();
   if(tg.ch!=null&&kill.has(+tg.ch)){if(armed)pause();tg.on=false;tg.preMs=0;tg.ch=null;newTriggerRun=false;triggerBadges();info("Kênh nguồn đã bị gỡ. Trigger đã tắt.")}
   kill.forEach(k=>historyByChannel.delete(k));
-  kill.forEach(k=>{delete ch[k];delete USIM[k];delete BSEN[k]});micGC();const keep=log.filter(r=>!kill.has(+r[1]));log.length=0;keep.forEach(r=>log.push(r));
+  kill.forEach(k=>{delete ch[k];delete USIM[k];delete BSEN[k]});micGC();if(running||manual)longBegin();const keep=log.filter(r=>!kill.has(+r[1]));log.length=0;keep.forEach(r=>log.push(r));
   pins=pins.filter(p=>!kill.has(+p.id));if(!ch[activeId])activeId=+Object.keys(ch)[0]||null;$("meters").innerHTML="";drawChips();updateRates();dirty=true}
 const mm=t=>$("mMsg").textContent=t;
 function fillM(){const o=Object.values(ch).map(c=>`<option value="${c.id}">${channelNameHTML(c.name)}</option>`).join("");$("mA").innerHTML=o;$("mB").innerHTML=o;$("mBw").style.display=$("mOp").value==="inv"?"none":""}
@@ -1254,7 +1315,7 @@ $("mGo").onclick=()=>{const op=$("mOp").value,a=$("mA").value;let b=null,k=null;
 
   if(op!=="inv"){const ks=$("mK").value.trim();if(ks!==""){k=+ks;if(!isFinite(k))return mm("Hằng số không hợp lệ.")}else b=$("mB").value}
   if(op==="div"&&k===0)return mm("Không thể chia cho 0.");
-  const d=mkDerived(op,a,b,k);$("mathD").close();info(`Đã tạo kênh <b>${channelNameHTML(d.name)}</b>${d.unit?" ("+d.unit+")":""} với ${d.t.length} mẫu. Kênh mới nằm trong cột cảm biến, dùng nút × để xóa.`)};
+  if(longSampleCount()+ch[a].t.length>longMemoryBudget())return mm("Không đủ RAM an toàn cho kênh tính toán; hãy mở vùng dữ liệu ngắn hơn.");const d=mkDerived(op,a,b,k);$("mathD").close();info(`Đã tạo kênh <b>${channelNameHTML(d.name)}</b>${d.unit?" ("+d.unit+")":""} với ${d.t.length} mẫu. Kênh mới nằm trong cột cảm biến, dùng nút × để xóa.`)};
 function fillFormula(){
   const channels=Object.values(ch),options=channels.map(c=>`<option value="${c.id}">${channelNameHTML(c.name)} (${channelNameHTML(c.unit)})</option>`).join("");
   for(const [i,k] of [..."abcdef"].entries()){
@@ -1376,10 +1437,7 @@ function triggerBadges(){
 function preTooLong(){
   return "Thời gian Pre-trigger tối đa ở tốc độ này là "+compactTime(preLimit())+".";
 }
-function maxDurMs(){const r=Math.max(+$("rate").value,waveRate());if(r<500){
-  const reserved=tg.on?Math.min(100000,Math.ceil(tg.preMs*r/1000)):0;
-  return (MAXN-1-reserved)*1000/Math.max(1,r);
-}const n=Math.max(1,Object.values(ch).filter(c=>!c.der).length);return Math.min(50000,Math.floor(200000/n))/r*1000}
+function maxDurMs(){const r=waveRate();return r>0?50000/r*1000:Infinity}
 let durationDisplay=null;
 function requestedTimeMs(){
   const value=$("dur").value,unit=$("durU").value;
@@ -1439,7 +1497,8 @@ function takeSample(){if(window.__dtlabShareReceiving)return;
   if(rateBlock){info(rateBlock);return}
   const cs=Object.values(ch).filter(c=>!c.der&&!c.archive&&!c.fromFile&&Number.isFinite(c.last));
   if(!cs.length)return info("Chưa có kênh nào để lấy mẫu. Hãy kết nối cảm biến hoặc tạo cảm biến giả lập trước.");
-  if(cs.some(c=>c.t.length>=MAXN))return stopAtCapacity();
+  if(longSampleCount()+cs.length>longMemoryBudget())return stopAtCapacity();
+  longBegin();
   let t=performance.now()-mstart;
   for(const c of cs)if(c.t.length)t=Math.max(t,c.t[c.t.length-1]+.001);
   for(const c of cs){
@@ -1455,7 +1514,7 @@ function setManual(on){if(window.__dtlabShareReceiving)return;
     pause();if(hasData())clearAll();mstart=performance.now();
     info("Chế độ đo thủ công: bấm nút “Lấy một mẫu” hoặc phím Space để ghi từng mẫu.");
   }else{
-    if(manual&&hasData()){requiresFreshRun=true;acc=recordedEndMs()}
+    if(manual&&hasData()){requiresFreshRun=true;acc=recordedEndMs();longCheckpoint(true)}
     info("Đã tắt chế độ đo thủ công.");
   }
   manual=on;updateRates();syncRecordingLED();triggerBadges();$("bManual").setAttribute("aria-pressed",String(manual));
@@ -1656,6 +1715,7 @@ function isolateImportedIds(o){
   for(const key of occupied)if(srcLab[key]!=null)o.sources[key]=srcLab[key];
 }
 function installDT(o,fname){
+  longCheckpoint(true,true);
   // Android bridge is privileged; never treat imported data, names or colors as document markup.
   const safeLabel=v=>String(v??"").replace(/[<>&"']/g,"").slice(0,300);
   const safeColor=v=>typeof v==="string"&&!/[<>&"';]/.test(v)&&CSS.supports("color",v)?v:"#1971c2";
@@ -1666,7 +1726,7 @@ function installDT(o,fname){
   isolateImportedIds(o);
   const pendingChannels={},pendingSimulations={},pendingLog=[];
   let n=0;o.channels.forEach(c=>{const last=c.y.length?c.y[c.y.length-1]:null;
-    pendingChannels[c.id]={id:c.id,sid:c.sid??null,src:c.src||0,name:restoredSensorName(c),unit:String(c.unit||""),color:c.color||"#1971c2",lineWidth:lineWidthSetting(c.lineWidth),smoothK:channelSmooth(c),plotMode:channelPlotMode(c),soundRefDbA:c.soundRefDbA===45?45:undefined,soundHz:c.unit==="Hz"&&(c.soundHz===true||(!c.usim&&!c.der&&c.name==="Tần số âm thanh")),t:c.archive?Float64Array.from(c.t):c.t,y:c.archive?Float64Array.from(c.y):c.y,fromFile:true,breaks:c.breaks||[],overAt:c.overAt||[],savedRange:c.savedRange||null,periodMs:c.periodMs||null,archive:!!c.archive,vis:c.vis!==false,last,off:c.off||0,raw:last,cv:last,cal:c.cal||null,rng:c.rng||undefined,der:c.der||undefined,usim:c.usim||undefined,dmmMode:rmsEligible(c)&&DMM_MODES.includes(c.dmmMode)?c.dmmMode:undefined};
+    pendingChannels[c.id]={id:c.id,sid:c.sid??null,src:c.src||0,name:restoredSensorName(c),unit:String(c.unit||""),color:c.color||"#1971c2",lineWidth:lineWidthSetting(c.lineWidth),smoothK:channelSmooth(c),plotMode:channelPlotMode(c),soundRefDbA:c.soundRefDbA===45?45:undefined,soundHz:c.unit==="Hz"&&(c.soundHz===true||(!c.usim&&!c.der&&c.name==="Tần số âm thanh")),t:c.archive?(ArrayBuffer.isView(c.t)?c.t:Float64Array.from(c.t)):c.t,y:c.archive?(ArrayBuffer.isView(c.y)?c.y:Float64Array.from(c.y)):c.y,fromFile:true,breaks:c.breaks||[],overAt:c.overAt||[],savedRange:c.savedRange||null,periodMs:c.periodMs||null,archive:!!c.archive,vis:c.vis!==false,last,off:c.off||0,raw:last,cv:last,cal:c.cal||null,rng:c.rng||undefined,der:c.der||undefined,usim:c.usim||undefined,dmmMode:rmsEligible(c)&&DMM_MODES.includes(c.dmmMode)?c.dmmMode:undefined};
     if(c.usim){try{pendingSimulations[c.id]={fn:compileExpr(c.usim),expr:c.usim}}catch(e){}}
     if(c.t.length)pendingLog.push([c.t[c.t.length-1],c.id,last]);n+=c.t.length});
   if(manual)setManual(false);
@@ -1715,7 +1775,7 @@ function afterEdit(){
 function cutOp(mode){if(window.__dtlabShareReceiving)return;
   if(!sel)return;
   const ta=Math.min(sel[0],sel[1]),tb=Math.max(sel[0],sel[1]);if(tb<=ta)return;
-  pause();if(manual)setManual(false);snapU();
+  pause();if(manual)setManual(false);longCheckpoint(true,true);snapU();
   let n0=0,n1=0;const keep=mode==="keep";
   let sh=ta;
   if(keep){
@@ -2417,7 +2477,7 @@ function setGauge(c){const e=$("mv"+c.id);if(!e)return;
   if(v!=null){if(v>rg[1])rg[1]=v>0?niceUp(v):0;if(v<rg[0])rg[0]=v<0?-niceUp(-v):0;if(rg[1]<=rg[0])rg[1]=rg[0]+1}
   const key=rg[0]+"|"+rg[1];if(c.gk!==key){c.gk=key;$("sc"+c.id).innerHTML=scaleSVG(rg[0],rg[1],c.unit)}
   const a=v==null?-60:Math.max(-66,Math.min(66,-60+120*(v-rg[0])/(rg[1]-rg[0])));$("nd"+c.id).style.transform=`rotate(${a}deg)`}
-let archiveTablePage=0,archiveTableKey="",archiveTableId=null;
+let archiveTablePage=0,archiveTableKey="",archiveTableId=null,archiveTableFollow=true;
 function secondsText(t){return (t/1000).toFixed(9).replace(/(\.\d{6})0{3}$/, "$1")}
 function updateLive(){
   {const ok=!window.__dtlabShareReceiving&&sel&&Math.abs(sel[1]-sel[0])>1e-9;$("bCrop").disabled=$("bCut").disabled=!ok;$("bUndo").disabled=!undoS.length}
@@ -2440,12 +2500,14 @@ function updateLive(){
   if(view==="table"&&performance.now()-lastTbl>250){lastTbl=performance.now();
     const cs=Object.values(ch),base=ch[activeId]||cs[0];let rows="",toolbar="";
     if(base){
-      const n=base.t.length,archive=base.archive&&n>0,pages=Math.max(1,Math.ceil(n/200));
-      if(archiveTableId!==base.id){archiveTableId=base.id;archiveTablePage=0;archiveTableKey=""}
+      const n=base.t.length,archive=n>0,pages=Math.max(1,Math.ceil(n/200));
+      if(archiveTableId!==base.id){archiveTableId=base.id;archiveTableFollow=!base.archive;archiveTablePage=0;archiveTableKey=""}
+      if(archiveTableFollow)archiveTablePage=pages-1;
+      if(document.activeElement?.id==="tblPage")return;
       archiveTablePage=Math.max(0,Math.min(pages-1,archiveTablePage));
       if(archive){const key=[base.id,n,archiveTablePage,cs.map(c=>c.id+":"+c.t.length+":"+c.name+":"+c.color).join("|")].join(";");
         if(archiveTableKey===key&&$("tbl").firstChild)return;archiveTableKey=key;
-        toolbar='<div class="archive-table-nav"><button id="tblPrev" '+(archiveTablePage===0?"disabled":"")+'>‹</button><label>'+L("Trang")+' <input id="tblPage" type="number" min="1" max="'+pages+'" value="'+(archiveTablePage+1)+'"> / '+pages.toLocaleString()+'</label><button id="tblNext" '+(archiveTablePage>=pages-1?"disabled":"")+'>›</button><span>'+n.toLocaleString()+' '+L("mẫu")+'</span></div>';
+        toolbar='<div class="archive-table-nav"><button id="tblPrev" '+(archiveTablePage===0?"disabled":"")+'>‹</button><label>'+L("Trang")+' <input id="tblPage" type="number" min="1" max="'+pages+'" value="'+(archiveTablePage+1)+'"> / '+pages.toLocaleString()+'</label><button id="tblNext" '+(archiveTablePage>=pages-1?"disabled":"")+'>›</button><span>'+n.toLocaleString()+' '+L("mẫu")+'</span><button id="tblLast">'+(document.documentElement.lang==="en"?"Latest":"Mới nhất")+'</button></div>';
       }else archiveTableKey="";
       const top=archive?Math.min(n,(archiveTablePage+1)*200):n,bottom=archive?archiveTablePage*200:Math.max(0,n-200);
       for(let k=archive?bottom:top-1;archive?k<top:k>=bottom;archive?k++:k--){
@@ -2453,7 +2515,7 @@ function updateLive(){
       }
     }
     $("tbl").innerHTML=toolbar+`<table><thead><tr><th>Số thứ tự</th><th>Thời gian (s)</th>${cs.map(c=>`<th style="color:${c.color}">${channelNameHTML(c.name)} (${c.unit})</th>`).join("")}</tr></thead><tbody>${rows}</tbody></table>`;
-    if(toolbar){const set=p=>{archiveTablePage=p;archiveTableKey="";lastTbl=0;updateLive();$("tbl").scrollTop=0};$("tblPrev").onclick=()=>set(archiveTablePage-1);$("tblNext").onclick=()=>set(archiveTablePage+1);$("tblPage").onchange=e=>set(Math.max(0,(Math.floor(+e.target.value)||1)-1))}
+    if(toolbar){const set=(p,follow=false)=>{archiveTableFollow=follow;archiveTablePage=p;archiveTableKey="";lastTbl=-Infinity;updateLive();$("tbl").scrollTop=0};$("tblLast").onclick=()=>set(0,true);$("tblPrev").onclick=()=>set(archiveTablePage-1);$("tblNext").onclick=()=>set(archiveTablePage+1);$("tblPage").onchange=e=>set(Math.max(0,(Math.floor(+e.target.value)||1)-1))}
   }
 }
 
@@ -2797,7 +2859,7 @@ function start(){if(window.__dtlabShareReceiving)return;
   }
   anClear();undoS.length=0;
   lockedElectricalRate=Object.values(ch).some(waveEligible)?(+$("rate").value||10):0;
-  running=true;runStart=performance.now();
+  longBegin();running=true;runStart=performance.now();
   $("rate").disabled=true;$("bSyncRate").hidden=true;
   for(const k in t0s)delete t0s[k];
   wasRun=false;
@@ -2822,8 +2884,10 @@ function pause(){
     const D=durMs();if(capacityReached)acc=trigT+recordedEndMs();if(D>0)acc=Math.min(acc,trigT+D);
   }
   lockedElectricalRate=0;updateRates();if(!waveEligible(ch[activeId]))follow=true;dirty=true;syncRecordingLED();
+  longCheckpoint(true);
 }
 function clearAll(){if(window.__dtlabShareReceiving)return;
+  longCheckpoint(true,true);
   anClear();undoS.length=0;requiresFreshRun=false;capacityReached=false;
   Object.values(ch).forEach(c=>{
     c.t=[];c.y=[];c.last=null;c.overAt=[];c.breaks=[];c.nextA=c.nextB=0;
@@ -3107,6 +3171,44 @@ const px=t=>PAD.l+(t-x0)/(x1-x0)*(W-PAD.l-PAD.r),tx=p=>x0+(p-PAD.l)/(W-PAD.l-PAD
 function ys(c,i){const smK=channelSmooth(c);if(!smK)return c.y[i];const cached=plotIndex(c,smK);if(cached)return cached.values[i];const a=Math.max(0,i-smK),b=Math.min(c.y.length-1,i+smK);let s=0;for(let j=a;j<=b;j++)s+=c.y[j];return s/(b-a+1)}
 function lb(a,x){let lo=0,hi=a.length;while(lo<hi){const m=lo+hi>>1;a[m]<x?lo=m+1:hi=m}return lo}
 // Immutable archive: a segment tree over blocks of 32 points; use exact min/max per displayed bin.
+// Incremental min/max index for live series. Only complete blocks are cached.
+// The original double-precision measurements remain available for zoom/analysis.
+const liveExtremaCache=new WeakMap(),LIVE_PLOT_BLOCK=64;
+function liveExtrema(c,a,b,k=0){
+  const y=c.y,n=y.length;
+  let all=liveExtremaCache.get(y);
+  if(!all){all=new Map();liveExtremaCache.set(y,all)}
+  let q=all.get(k);
+  if(!q||q.n>n){q={n,done:0,levels:[[]]};all.set(k,q)}
+  q.n=n;
+  const value=i=>{
+    if(!k)return y[i];
+    let s=0,lo=Math.max(0,i-k),hi=Math.min(n,i+k+1);
+    for(let j=lo;j<hi;j++)s+=y[j];return s/(hi-lo);
+  };
+  // Store extrema values as well as indices so smooth queries need no rescan.
+  function pair(l,r){
+    let p=null;for(let i=l;i<r;i++){const v=value(i);if(!p)p={mn:i,mx:i,lo:v,hi:v};
+      else{if(v<p.lo){p.mn=i;p.lo=v}if(v>p.hi){p.mx=i;p.hi=v}}}return p
+  }
+  function combine(a,b){if(!a)return b;if(!b)return a;return {mn:a.lo<=b.lo?a.mn:b.mn,mx:a.hi>=b.hi?a.mx:b.mx,lo:Math.min(a.lo,b.lo),hi:Math.max(a.hi,b.hi)}}
+  const end=Math.floor(Math.max(0,n-k)/LIVE_PLOT_BLOCK)*LIVE_PLOT_BLOCK;
+  while(q.done<end){
+    q.levels[0].push(pair(q.done,q.done+LIVE_PLOT_BLOCK));q.done+=LIVE_PLOT_BLOCK;
+    let i=0;while(q.levels[i].length%2===0){const v=q.levels[i];if(!q.levels[i+1])q.levels[i+1]=[];q.levels[++i].push(combine(v[v.length-2],v[v.length-1]))}
+  }
+  let result=null;
+  const aligned=Math.min(b,Math.ceil(a/LIVE_PLOT_BLOCK)*LIVE_PLOT_BLOCK);
+  if(a<aligned){result=pair(a,aligned);a=aligned}
+  const stop=Math.min(b,q.done);
+  while(a+LIVE_PLOT_BLOCK<=stop){let block=a/LIVE_PLOT_BLOCK,size=1,level=0;
+    while(block%(size*2)===0&&a+size*2*LIVE_PLOT_BLOCK<=stop&&q.levels[level+1]){size*=2;level++}
+    result=combine(result,q.levels[level][block/size]);a+=size*LIVE_PLOT_BLOCK;
+  }
+  if(a<b)result=combine(result,pair(a,b));
+  return result?[result.mn,result.mx]:[-1,-1];
+}
+
 const plotCaches=new WeakMap(),PLOT_BLOCK=32;
 function buildPlotIndex(values){
   let size=1;while(size<Math.ceil(values.length/PLOT_BLOCK))size*=2;
@@ -3137,7 +3239,7 @@ function queryPlot(index,a,b){
   return [mn,mx];
 }
 function extremaIndices(c,a,b,k=0){
-  if(b<=a)return [-1,-1];const idx=plotIndex(c,k);
+  if(b<=a)return [-1,-1];if(!c.archive&&c.y.length>=4096)return liveExtrema(c,a,b,k);const idx=plotIndex(c,k);
   if(idx)return queryPlot(idx,a,b);
   let mn=a,mx=a,lv=Infinity,hv=-Infinity;
   // Exact extrema; for smoothing, maintain a rolling sum in O(n).
@@ -4490,7 +4592,7 @@ function dtHelpModel(){
    dialog.style.bottom=Math.max(0,innerHeight-h-(v?.offsetTop||0))+"px";
  }
  function localize(){
-   const name=t("Hỏi AI","Ask AI");$("askLabel").textContent=name;
+   const name=t("Hỏi DTLab","Ask DTLab");$("askLabel").textContent=name;
    label(ask,name);$("askName").textContent=t("Trợ lý DTLab","DTLab Assistant");
    $("askNetwork").textContent=t("Ngoại tuyến","Offline");
    label($("askBack"),t("Quay lại","Back"));label($("askHome"),t("Về trang đầu trợ lý","Assistant home"));label($("askClose"),t("Đóng","Close"));label(send,t("Gửi câu hỏi","Send question"));
@@ -4530,7 +4632,7 @@ function dtHelpModel(){
 
 
 /* DTLab LAN Share v1: native-only, one-way, sequenced measurement blocks. */
-const SHARE_MAX_CHANNELS=64,SHARE_BLOCK=1024,SHARE_MAX_SAMPLES=300000;
+const SHARE_MAX_CHANNELS=64,SHARE_BLOCK=1024,SHARE_MAX_SAMPLES=Number.MAX_SAFE_INTEGER;
 const ShareWire=(()=>{
   const bad=()=>{throw new Error("Invalid DTLab share frame")};
   const label=(v,n=100)=>String(v??"").replace(/[<>&"'\x00-\x1f]/g,"").slice(0,n);
@@ -4769,6 +4871,8 @@ const shareLAN=(()=>{
     const c=ch[remoteChannels.get(f?.id)];
     if(!c?.shareRemote)throw Error("Unknown channel");
     ShareWire.validate(f,c);
+    if(longSampleCount()+f.t.length>longMemoryBudget())throw Error("Working-memory safety budget reached; received data retained");
+    longBegin();
     for(let i=0;i<f.t.length;i++){c.t.push(f.t[i]);c.y.push(f.y[i]);}
     c.overAt.push(...f.over);c.breaks.push(...f.breaks);
     c.last=c.raw=c.cv=c.y.at(-1);
@@ -4785,7 +4889,7 @@ const shareLAN=(()=>{
     // Preserve all samples, local calculations and graph settings.
     acc=Math.max(recordedEndMs(),remoteElapsed);requiresFreshRun=hasData();
     for(const c of Object.values(ch))if(c.shareRemote)c.shareRemote=false;
-    rx=null;drawChips();dirty=true;controls();
+    rx=null;longCheckpoint(true);drawChips();dirty=true;controls();
     info(reason||txt("Đã ngắt kết nối. Dữ liệu đã nhận được giữ nguyên.","Disconnected. Received data retained."));
     rxmsg("Đã ngắt kết nối","Disconnected");
   }
@@ -4857,6 +4961,354 @@ const shareLAN=(()=>{
  new MutationObserver(update).observe(root,{attributes:true,attributeFilter:['lang']});
  update(); if(!enter){b.disabled=true;b.title='Trình duyệt không hỗ trợ toàn màn hình / Fullscreen unavailable';}
 })();
+</script>
+<dialog id="longArchiveD"><h2 id="longHead">Bản ghi lưu tự động</h2><select id="longSelect" aria-label="Bản ghi"></select><p id="longRangeLabel">Khoảng thời gian cần mở (s)</p><div class="long-range"><label><span>Start (s)</span><input type="number" step="any" id="longFrom" inputmode="decimal"></label><label><span>End (s)</span><input type="number" step="any" id="longTo" inputmode="decimal"></label></div><p id="longMsg" role="status"></p><div class="long-actions"><button id="longOpen">Mở khoảng đã chọn</button><button id="longCsv">Xuất toàn bộ CSV</button><button id="longXlsx">Xuất toàn bộ Excel</button><button id="longDelete">Xóa bản ghi</button><button id="longClose" autofocus>Đóng</button></div></dialog>
+<script>
+// Long-recording storage: Float64 blocks, transactionally published manifests.
+// Originals are never downsampled. Each checkpoint writes only appended samples.
+const LONG_BLOCK=8192;
+const LongStore=(()=>{
+  const DB="DTLabLongRecords",VERSION=1;
+  const pause=()=>new Promise(r=>setTimeout(r,0));
+  let opening=null;
+  function open(){
+    if(opening)return opening;
+    opening=new Promise((resolve,reject)=>{
+      if(!globalThis.indexedDB){reject(Error("IndexedDB unavailable"));return}
+      const req=indexedDB.open(DB,VERSION);
+      req.onupgradeneeded=()=>{const d=req.result;
+        d.createObjectStore("runs",{keyPath:"id"});
+        d.createObjectStore("blocks",{keyPath:["run","channel","offset"]});
+      };
+      req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error||Error("Storage unavailable"));
+      req.onblocked=()=>reject(Error("Storage database blocked"));
+    }).catch(e=>{opening=null;throw e});
+    return opening;
+  }
+  function transaction(db,names,mode,body){
+    return new Promise((resolve,reject)=>{
+      const tx=db.transaction(names,mode);
+      let result;
+      tx.oncomplete=()=>resolve(result);tx.onerror=()=>reject(tx.error||Error("Storage write failed"));
+      tx.onabort=()=>reject(tx.error||Error("Storage transaction aborted"));
+      try{body(tx,v=>{result=v})}catch(e){try{tx.abort()}catch(_){}reject(e)}
+    });
+  }
+  function sliceFlags(a,start,end){if(!a)return [];let lo=0,hi=a.length;while(lo<hi){const m=Math.floor((lo+hi)/2);if(a[m]<start)lo=m+1;else hi=m}const o=[];for(let i=lo;i<a.length&&a[i]<end;i++)o.push(a[i]);return o}
+  function block(run,s,a,b){
+    const t=Float64Array.from(s.t.slice(a,b)),y=Float64Array.from(s.y.slice(a,b));
+    if(t.length!==b-a||y.length!==t.length)throw Error("Measurement changed before checkpoint");
+    return {run,channel:s.meta.id,offset:a,t,y,over:sliceFlags(s.over,a,b),breaks:sliceFlags(s.breaks,a,b)};
+  }
+  async function checkpoint(state,snap){
+    const db=await open();
+    // Advance manifest counts only when matching block writes commit.
+    const counts={...state.counts},index=Object.fromEntries(Object.entries(state.index||{}).map(([k,v])=>[k,v.slice()]));
+    const manifest=()=>({id:state.id,created:state.created,updated:Date.now(),settings:snap.settings,sources:snap.sources,activeId:snap.activeId,channels:snap.series.map(s=>{
+      const n=counts[s.meta.id]||0;return {...s.meta,count:n,first:n?s.t[0]:null,last:n?s.t[n-1]:null,index:index[s.meta.id]||[]};
+    }),total:Object.values(counts).reduce((a,b)=>a+b,0)});
+    let writes=0;
+    for(const s of snap.series){
+      let a=counts[s.meta.id]||0;
+      if(a>s.n)throw Error("Checkpoint cannot overwrite earlier samples");
+      while(a<s.n){
+        const blocks=[];let b=a;
+        // At most 16 blocks / ~2 MiB of source values per transaction.
+        for(let k=0;k<16&&b<s.n;k++){const end=Math.min(s.n,b+LONG_BLOCK);blocks.push(block(state.id,s,b,end));b=end}
+        counts[s.meta.id]=b;
+        (index[s.meta.id]||(index[s.meta.id]=[])).push(...blocks.map(v=>({offset:v.offset,n:v.t.length,first:v.t[0],last:v.t[v.t.length-1]})));
+        await transaction(db,["runs","blocks"],"readwrite",tx=>{
+          const bs=tx.objectStore("blocks");blocks.forEach(v=>bs.put(v));tx.objectStore("runs").put(manifest());
+        });
+        state.counts[s.meta.id]=b;state.index=Object.fromEntries(Object.entries(index).map(([k,v])=>[k,v.slice()]));state.committed=Date.now();a=b;writes+=blocks.length;
+        if(a<s.n)await pause();
+      }
+    }
+    // Publish channel/settings changes (including an empty dependency) even without a new block.
+    if(!writes||snap.series.length!==state.channelCount){await transaction(db,["runs"],"readwrite",tx=>tx.objectStore("runs").put(manifest()))}
+    state.channelCount=snap.series.length;return manifest();
+  }
+  async function list(){
+    const db=await open();return transaction(db,["runs"],"readonly",(tx,set)=>{
+      const q=tx.objectStore("runs").getAll();q.onsuccess=()=>set(q.result.filter(r=>r.total>0).sort((a,b)=>b.updated-a.updated));
+    })
+  }
+  async function next(run,id,offset){
+    const db=await open();return transaction(db,["blocks"],"readonly",(tx,set)=>{
+      const q=tx.objectStore("blocks").get([run,id,offset]);q.onsuccess=()=>set(q.result||null);
+    })
+  }
+  function checkBlock(b,c,offset){
+    if(!b||b.offset!==offset||!b.t?.length||b.t.length!==b.y.length||b.t.length>LONG_BLOCK||offset+b.t.length>c.count)throw Error("Incomplete saved data");
+    for(let i=0;i<b.t.length;i++){if(!Number.isFinite(b.t[i])||!Number.isFinite(b.y[i])||i&&b.t[i]<=b.t[i-1])throw Error("Invalid saved sample")}
+  }
+  async function *blocks(run,c){
+    let offset=0,prev=-Infinity;
+    while(offset<c.count){
+      const b=await next(run.id,c.id,offset);checkBlock(b,c,offset);
+      if(b.t[0]<=prev)throw Error("Invalid saved time order");
+      prev=b.t[b.t.length-1];yield b;offset+=b.t.length;
+    }
+  }
+  async function *rangeBlocks(run,c,from,to){
+    if(!Array.isArray(c.index)||!c.index.length){yield* blocks(run,c);return}
+    let lo=0,hi=c.index.length;while(lo<hi){const m=Math.floor((lo+hi)/2);if(c.index[m].last<from)lo=m+1;else hi=m}
+    for(let i=lo;i<c.index.length&&c.index[i].first<=to;i++){
+      const q=c.index[i],b=await next(run.id,c.id,q.offset);checkBlock(b,c,q.offset);
+      if(b.t.length!==q.n||b.t[0]!==q.first||b.t[b.t.length-1]!==q.last)throw Error("Invalid saved block index");yield b;
+    }
+  }
+  async function read(run,from=-Infinity,to=Infinity,max=Infinity){
+    let total=0;const channels=[];
+    for(const c of run.channels){
+      const chunksT=[],chunksY=[],overAt=[],breaks=[];let n=0;
+      for await(const b of rangeBlocks(run,c,from,to)){
+        if(b.t[0]>to)break;
+        if(b.t[b.t.length-1]<from)continue;
+        let a=0,z=b.t.length;while(a<z&&b.t[a]<from)a++;while(z>a&&b.t[z-1]>to)z--;
+        if(a===z)continue;
+        if(total+z-a>max)throw Error("Selected range exceeds safe working memory. Select a shorter time range.");
+        for(const v of b.over||[])if(v>=b.offset+a&&v<b.offset+z)overAt.push(n+v-b.offset-a);
+        for(const v of b.breaks||[])if(v>=b.offset+a&&v<b.offset+z)breaks.push(n+v-b.offset-a);
+        chunksT.push(b.t.subarray(a,z));chunksY.push(b.y.subarray(a,z));n+=z-a;total+=z-a;
+      }
+      const t=new Float64Array(n),y=new Float64Array(n);let p=0;
+      for(let i=0;i<chunksT.length;i++){t.set(chunksT[i],p);y.set(chunksY[i],p);p+=chunksT[i].length}
+      const {count,first,last,index,...meta}=c;channels.push({...meta,t,y,overAt,breaks,archive:true});
+      await pause();
+    }
+    if(!total)throw Error("No samples in the selected range");
+    return {format:"senselab.dt",version:1,channels,settings:run.settings||{},sources:run.sources||{},activeId:run.activeId,runs:[]};
+  }
+  async function remove(run){
+    const db=await open();return transaction(db,["runs","blocks"],"readwrite",tx=>{
+      tx.objectStore("runs").delete(run.id);
+      const bs=tx.objectStore("blocks");
+      for(const c of run.channels)bs.delete(IDBKeyRange.bound([run.id,c.id,0],[run.id,c.id,Number.MAX_SAFE_INTEGER]));
+    });
+  }
+  // Full archive export is streamed, even when it exceeds the working-memory budget.
+  async function *rows(run){
+    const states=run.channels.map(c=>({it:blocks(run,c)[Symbol.asyncIterator](),b:null,i:0}));
+    async function advance(s){if(s.b&&s.i<s.b.t.length)return;const q=await s.it.next();s.b=q.done?null:q.value;s.i=0}
+    await Promise.all(states.map(advance));let seq=0;
+    for(;;){
+      let t=Infinity;for(const s of states)if(s.b)t=Math.min(t,s.b.t[s.i]);
+      if(t===Infinity)break;
+      const values=states.map(s=>s.b&&s.b.t[s.i]===t?s.b.y[s.i++]:null);
+      yield [++seq,t/1000,...values];
+      for(const s of states)if(s.b&&s.i===s.b.t.length)await advance(s);
+    }
+  }
+  return {open,checkpoint,list,read,remove,rows,block,checkBlock,sliceFlags};
+})();
+
+// Minimal standards-compatible XLSX (OOXML ZIP), no network dependencies.
+const LongExcel=(()=>{
+ const enc=new TextEncoder(),schema="http://schemas.openxmlformats.org/spreadsheetml/2006/main",rels="http://schemas.openxmlformats.org/officeDocument/2006/relationships";
+ const esc=s=>String(s??"").replace(/[\x00-\x08\x0b\x0c\x0e-\x1f]/g,"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+ const num=(x)=>Number.isFinite(x)?String(x):"";
+ const crcTable=new Uint32Array(256);for(let i=0;i<256;i++){let v=i;for(let j=0;j<8;j++)v=v&1?0xedb88320^(v>>>1):v>>>1;crcTable[i]=v>>>0}
+ function crcUpdate(c,b){for(let i=0;i<b.length;i++)c=crcTable[(c^b[i])&255]^(c>>>8);return c>>>0}
+ const col=i=>{let s="";for(i++;i>0;i=Math.floor((i-1)/26))s=String.fromCharCode(65+(i-1)%26)+s;return s};
+ const xml='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
+ function header(n){const a=new Uint8Array(n),v=new DataView(a.buffer);return {a,u16:(i,x)=>v.setUint16(i,x,true),u32:(i,x)=>v.setUint32(i,x,true)}}
+ class Zip{
+   constructor(){this.out=[];this.cd=[];this.offset=0;this.size=0}
+   async add(name,parts){
+     const filename=enc.encode(name),blob=new Blob(parts);let crc=0xffffffff,compression=0,body=blob;
+     for(let i=0;i<blob.size;i+=1048576){const b=new Uint8Array(await blob.slice(i,i+1048576).arrayBuffer());crc=crcUpdate(crc,b)}crc=(crc^0xffffffff)>>>0;
+     if(typeof CompressionStream!=="undefined")try{body=await new Response(blob.stream().pipeThrough(new CompressionStream("deflate-raw"))).blob();compression=8}catch(e){body=blob}
+     if(blob.size>0xffffffff||body.size>0xffffffff||this.offset+body.size>0xffffffff)throw Error("Excel file too large; export CSV or a smaller range.");
+     const h=header(30);h.u32(0,0x04034b50);h.u16(4,20);h.u16(6,0x800);h.u16(8,compression);h.u32(14,crc);h.u32(18,body.size);h.u32(22,blob.size);h.u16(26,filename.length);
+     const d=header(46);d.u32(0,0x02014b50);d.u16(4,20);d.u16(6,20);d.u16(8,0x800);d.u16(10,compression);d.u32(16,crc);d.u32(20,body.size);d.u32(24,blob.size);d.u16(28,filename.length);d.u32(42,this.offset);
+     this.out.push(h.a,filename,body);this.cd.push(d.a,filename);this.offset+=30+filename.length+body.size;this.size+=46+filename.length;
+   }
+   finish(){
+     const count=this.cd.length/2;if(count>65535||this.offset+this.size>0xffffffff)throw Error("Excel ZIP too large");
+     const e=header(22);e.u32(0,0x06054b50);e.u16(8,count);e.u16(10,count);e.u32(12,this.size);e.u32(16,this.offset);
+     return new Blob([...this.out,...this.cd,e.a],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"});
+   }
+ }
+ async function workbook(labels,rows,maxRows=1048576){
+   if(labels.length>16384||maxRows<2||maxRows>1048576)throw Error("Invalid Excel dimensions");
+   const zip=new Zip();let sheet=0,n=1,parts=[],chunk=[];
+   const begin=()=>{sheet++;n=1;parts=[xml+'<worksheet xmlns="'+schema+'"><sheetData><row r="1">'+labels.map((s,i)=>'<c r="'+col(i)+'1" t="inlineStr"><is><t xml:space="preserve">'+esc(s)+'</t></is></c>').join("")+'</row>'];chunk=[]};
+   const flush=()=>{if(chunk.length){parts.push(chunk.join(""));chunk=[]}};
+   const finish=async()=>{flush();parts.push('</sheetData></worksheet>');await zip.add("xl/worksheets/sheet"+sheet+".xml",parts);parts=[]};
+   begin();for await(const row of rows){
+     if(n>=maxRows){await finish();begin()}
+     n++;chunk.push('<row r="'+n+'">'+row.map((v,i)=>v===null||v===undefined||!Number.isFinite(v)?"":'<c r="'+col(i)+n+'"><v>'+num(v)+'</v></c>').join("")+'</row>');
+     if(chunk.length>=4096){flush();await new Promise(r=>setTimeout(r,0))}
+   }
+   await finish();
+   const ids=Array.from({length:sheet},(_,i)=>i+1);
+   await zip.add("[Content_Types].xml",[xml+'<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>'+ids.map(i=>'<Override PartName="/xl/worksheets/sheet'+i+'.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>').join("")+'</Types>']);
+   await zip.add("_rels/.rels",[xml+'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="'+rels+'/officeDocument" Target="xl/workbook.xml"/></Relationships>']);
+   await zip.add("xl/workbook.xml",[xml+'<workbook xmlns="'+schema+'" xmlns:r="'+rels+'"><sheets>'+ids.map(i=>'<sheet name="Data '+i+'" sheetId="'+i+'" r:id="rId'+i+'"/>').join("")+'</sheets></workbook>']);
+   await zip.add("xl/_rels/workbook.xml.rels",[xml+'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'+ids.map(i=>'<Relationship Id="rId'+i+'" Type="'+rels+'/worksheet" Target="worksheets/sheet'+i+'.xml"/>').join("")+'</Relationships>']);
+   return zip.finish();
+ }
+ return {workbook,crcUpdate,col};
+})();
+
+// Keep an append-only local copy and provide a recovery/range viewer.
+let longRun=null,longQueue=Promise.resolve(),longPending=0,longLastTry=0,longError="",longChosen=null,longList=[],longBusy=false,longEstimateAt=0,longStorageLow=false;
+const longText=(vi,en)=>document.documentElement.lang==="en"?en:vi;
+const longId=()=>globalThis.crypto?.randomUUID?.()||Date.now().toString(36)+"-"+Math.random().toString(36).slice(2);
+function longStatus(message,error=false){
+  const e=$("longNotice");if(!e)return;
+  e.textContent=message;e.hidden=!message;e.classList.toggle("warn",error);
+}
+function longSnapshot(){
+  const series=Object.values(ch).map(c=>({
+    t:c.t,y:c.y,n:Math.min(c.t.length,c.y.length),over:c.overAt,breaks:c.breaks,
+    meta:{id:+c.id,sid:c.sid??null,src:c.src||0,name:c.name,unit:c.unit,color:c.color,vis:c.vis!==false,
+      lineWidth:lineWidthSetting(c.lineWidth),smoothK:channelSmooth(c),plotMode:channelPlotMode(c),
+      off:c.off||0,cal:c.cal||null,rng:c.rng?.slice()||null,der:c.der?JSON.parse(JSON.stringify(c.der)):null,
+      usim:c.usim||null,dmmMode:rmsEligible(c)?dmmMode(c):null,soundRefDbA:c.soundRefDbA??null,soundHz:!!c.soundHz,
+      savedRange:dmmRange(c),periodMs:Number.isFinite(c.periodMs)&&c.periodMs>0?c.periodMs:null}
+  }));
+  return {series,settings:{rate:$("rate").value,dur:$("dur").value,durU:$("durU").value,trigger:{...tg},rmsWindow:rmsWindowMs},
+    sources:{...srcLab},activeId};
+}
+function longBegin(){
+  if(!longRun)longRun={id:longId(),created:Date.now(),counts:{},refs:new Map(),channelCount:0,committed:0};
+  return longRun;
+}
+function longCheckpoint(force=false,seal=false){
+  if(!longRun)return longQueue;
+  if(!force&&longPending)return longQueue;
+  const snap=longSnapshot(),total=snap.series.reduce((n,c)=>n+c.n,0);
+  if(!total){if(seal)longRun=null;return longQueue}
+  let st=longRun;
+  // Replacement, deletion, trimming or undo must start another archive, never overwrite history.
+  const byId=new Map(snap.series.map(s=>[s.meta.id,s]));
+  if([...st.refs].some(([id,last])=>!byId.has(id)||byId.get(id).t!==last.t||byId.get(id).y!==last.y||byId.get(id).n<last.n)){
+    longRun=null;st=longBegin();
+  }
+  const old=Object.values(st.counts).reduce((a,b)=>a+b,0);
+  if(!force&&(total===old||total-old<LONG_BLOCK&&Date.now()-longLastTry<4000))return longQueue;
+  st.refs=new Map(snap.series.map(s=>[s.meta.id,{t:s.t,y:s.y,n:s.n}]));
+  longLastTry=Date.now();if(seal)longRun=null;
+  longPending++;
+  longQueue=longQueue.catch(()=>{}).then(async()=>{
+    const result=await LongStore.checkpoint(st,snap);
+    longError="";longShowBudget();
+    return result;
+  }).catch(e=>{
+    longError=String(e?.message||e);
+    const full=/quota|space|disk/i.test(longError)||e?.name==="QuotaExceededError";
+    longStatus(full?longText("Bộ nhớ lưu trữ đầy — hãy lưu tệp .dt.","Storage full — save a .dt file."):longText("Không lưu tự động được — hãy lưu tệp .dt.","Automatic backup unavailable — save a .dt file."),true);
+    // Current RAM samples remain intact. On quota exhaustion stop recording safely;
+    // a denied/unavailable IDB must not prevent ordinary offline measurements.
+    if(full&&running)stopAtCapacity("storage");
+    return null;
+  }).finally(()=>{longPending--});
+  return longQueue;
+}
+function longShowBudget(){
+  if(longError)return;
+  if(longStorageLow){longStatus(longText("Dung lượng lưu trữ sắp hết — hãy xuất dữ liệu.","Storage nearly full — export data."),true);return}
+  if(longRun&&longSampleCount()>=longMemoryBudget()*.85){
+    longStatus(longText("Sắp đạt ngưỡng RAM an toàn — hãy lưu kết quả.","Approaching safe working-memory limit — save results."),true);return
+  }
+  longStatus("");
+}
+function longTick(){
+  if(!longRun)return;
+  longCheckpoint();longShowBudget();
+  if(Date.now()-longEstimateAt>=15000&&navigator.storage?.estimate){
+    longEstimateAt=Date.now();navigator.storage.estimate().then(e=>{
+      longStorageLow=Number.isFinite(e.quota)&&Number.isFinite(e.usage)&&e.quota-e.usage<16*1024*1024;
+      longShowBudget();
+    }).catch(()=>{});
+  }
+}
+function longButtonLabel(){
+  $("bLongRecords").textContent=longText("Bản ghi lưu tự động","Automatically saved recordings");
+  $("bLongXlsx").textContent=longText("Xuất Excel (.xlsx)","Export Excel (.xlsx)");
+}
+function longSetBusy(b){longBusy=b;for(const x of [$("longOpen"),$("longCsv"),$("longXlsx"),$("longDelete"),$("longSelect")])x.disabled=b||(!longChosen&&x.id!=="longSelect")}
+function longMessage(s){$("longMsg").textContent=s}
+function longPick(){
+  longChosen=longList.find(r=>r.id===$("longSelect").value)||null;
+  longSetBusy(false);if(!longChosen){longMessage(longText("Chưa có bản ghi lưu tự động.","No automatic recordings yet."));return}
+  const r=longChosen,first=Math.min(...r.channels.filter(c=>c.count).map(c=>c.first)),last=Math.max(...r.channels.filter(c=>c.count).map(c=>c.last));
+  $("longFrom").value=String(first/1000);$("longTo").value=String(last/1000);
+  longMessage(longText("Tổng số mẫu: ","Total samples: ")+r.total.toLocaleString()+" · "+r.channels.length+" "+longText("kênh","channels"));
+}
+async function longRefresh(){
+  longSetBusy(true);try{
+    if(longRun)await longCheckpoint(true);
+    longList=await LongStore.list();const el=$("longSelect");el.replaceChildren();
+    for(const r of longList){const name=r.channels.filter(c=>c.count).map(c=>c.name).slice(0,2).join(", ");
+      el.add(new Option(new Date(r.created).toLocaleString()+" · "+r.total.toLocaleString()+" "+longText("mẫu","samples")+" · "+name,r.id))}
+    longPick();
+  }catch(e){longChosen=null;longMessage(longText("Không truy cập được bộ nhớ lưu trữ: ","Cannot access recording storage: ")+e.message)}
+  finally{longSetBusy(false)}
+}
+$("bLongRecords").onclick=async()=>{
+  if(running||manual||window.__dtlabShareReceiving){info(longText("Tạm dừng đo và ngắt nhận trạm trước khi mở bản ghi.","Pause recording and disconnect the station before opening a recording."));return}
+  $("longHead").textContent=longText("Bản ghi lưu tự động","Automatically saved recordings");
+  $("longRangeLabel").textContent=longText("Khoảng thời gian cần mở (s)","Time range to open (s)");
+  $("longOpen").textContent=longText("Mở khoảng đã chọn","Open selected range");
+  $("longCsv").textContent=longText("Xuất toàn bộ CSV","Export full CSV");
+  $("longXlsx").textContent=longText("Xuất toàn bộ Excel","Export full Excel");
+  $("longDelete").textContent=longText("Xóa bản ghi","Delete recording");
+  $("longClose").textContent=longText("Đóng","Close");
+  $("longArchiveD").showModal();await longRefresh();
+};
+$("longSelect").onchange=longPick;
+$("longClose").onclick=()=>$("longArchiveD").close();
+$("longOpen").onclick=async()=>{
+  if(!longChosen||longBusy)return;
+  const from=+$("longFrom").value*1000,to=+$("longTo").value*1000;
+  if(!Number.isFinite(from)||!Number.isFinite(to)||from>to){longMessage(longText("Khoảng thời gian không hợp lệ.","Invalid time range."));return}
+  const selected=longChosen;longSetBusy(true);
+  try{
+    const o=await LongStore.read(selected,from,to,longMemoryBudget());
+    const install=()=>{longCheckpoint(true,true);installDT(o,"DTLab "+new Date(selected.created).toLocaleString());};
+    $("longArchiveD").close();if(hasData()||runs.length)guardChange("open",install);else install();
+  }catch(e){longMessage(/working memory/i.test(e.message)?longText("Khoảng đã chọn vượt ngưỡng RAM an toàn. Chọn khoảng ngắn hơn; vẫn có thể xuất toàn bộ dữ liệu.","Selected range exceeds safe working memory. Select a shorter range or export the entire recording."):e.message)}finally{longSetBusy(false)}
+};
+$("longDelete").onclick=async()=>{
+  if(!longChosen||longBusy)return;
+  if(longRun?.id===longChosen.id){longMessage(longText("Đây là bản ghi hiện tại. Hãy lưu và bắt đầu lượt mới trước khi xóa.","This is the current run. Save and start a new run before deleting it."));return}
+  if(!confirm(longText("Xóa vĩnh viễn bản ghi đã chọn khỏi bộ nhớ ứng dụng?","Permanently delete the selected recording from app storage?")))return;
+  longSetBusy(true);try{await LongStore.remove(longChosen);await longRefresh()}catch(e){longMessage(e.message)}finally{longSetBusy(false)}
+};
+$("longCsv").onclick=async()=>{
+  if(!longChosen||longBusy)return;const r=longChosen;longSetBusy(true);
+  try{longMessage(longText("Đang xuất toàn bộ mẫu...","Exporting all samples..."));
+    const quote=s=>'"'+String(s).replace(/"/g,'""')+'"',parts=["\ufeff"+[quote("STT"),quote("Time (s)"),...r.channels.map(c=>quote(c.name+" ("+c.unit+")"))].join(",")+"\n"];
+    let chunk=[];
+    for await(const row of LongStore.rows(r)){chunk.push(row.map(v=>v??"").join(","));if(chunk.length>=8192){parts.push(chunk.join("\n")+"\n");chunk=[];await new Promise(r=>setTimeout(r,0))}}
+    if(chunk.length)parts.push(chunk.join("\n")+"\n");
+    await dl("DTLab-"+r.id+".csv",new Blob(parts,{type:"text/csv"}));longMessage(longText("Đã tạo tệp CSV.","CSV file created."));
+  }catch(e){longMessage(e.message)}finally{longSetBusy(false)}
+};
+$("longXlsx").onclick=async()=>{
+  if(!longChosen||longBusy)return;const r=longChosen;longSetBusy(true);
+  try{longMessage(longText("Đang xuất Excel...","Exporting Excel..."));
+    const blob=await LongExcel.workbook(["STT","Time (s)",...r.channels.map(c=>c.name+" ("+c.unit+")")],LongStore.rows(r));
+    await dl("DTLab-"+r.id+".xlsx",blob);longMessage(longText("Đã tạo tệp Excel.","Excel file created."));
+  }catch(e){longMessage(e.message)}finally{longSetBusy(false)}
+};
+$("bLongXlsx").onclick=async()=>{
+  if(!hasData())return info(longText("Chưa có dữ liệu.","No data."));
+  if(running||manual||window.__dtlabShareReceiving)return info(longText("Tạm dừng đo trước khi xuất Excel.","Pause acquisition before exporting Excel."));
+  const button=$("bLongXlsx");button.disabled=true;
+  try{const cs=Object.values(ch).map(c=>({name:c.name,unit:c.unit,t:c.t,y:c.y,n:c.t.length}));
+    async function *rows(){const i=cs.map(()=>0);let seq=0;for(;;){let t=Infinity;for(let k=0;k<cs.length;k++)if(i[k]<cs[k].n)t=Math.min(t,cs[k].t[i[k]]);if(t===Infinity)break;yield [++seq,t/1000,...cs.map((c,k)=>i[k]<c.n&&c.t[i[k]]===t?c.y[i[k]++]:null)]}}
+    const blob=await LongExcel.workbook(["STT","Time (s)",...cs.map(c=>c.name+" ("+c.unit+")")],rows());await dl("DTLab.xlsx",blob);
+  }catch(e){info(longText("Không xuất được Excel: ","Excel export failed: ")+e.message)}finally{button.disabled=false}
+};
+longButtonLabel();new MutationObserver(()=>longButtonLabel()).observe(document.documentElement,{attributes:true,attributeFilter:["lang"]});
+setInterval(longTick,2000);
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")longCheckpoint(true)});
+window.addEventListener("pagehide",()=>longCheckpoint(true));
+
 </script>
 </body>
 </html>
