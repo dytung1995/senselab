@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="application-version" content="5.9.15">
-<title>DTLab v5.9.15 – Thu thập dữ liệu thí nghiệm</title>
+<meta name="application-version" content="5.10.0">
+<title>DTLab v5.10.0 – Thu thập dữ liệu thí nghiệm</title>
 <style>
 :root{--bg:#f3f5f9;--panel:#fff;--ink:#14213d;--mut:#5d6b85;--line:#d9dfeb;--acc:#0b3d91;--acc2:#e8eefb;--grid:#e6eaf2;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1424;--panel:#161e33;--ink:#e6ebf7;--mut:#93a0bd;--line:#2a3550;--acc:#6ea0ff;--acc2:#1d2a4a;--grid:#232d47}}
@@ -348,6 +348,45 @@ main{container-type:inline-size}
 #shareStatus,#joinStatus{color:var(--mut);overflow-wrap:anywhere;min-height:24px}
 .sl-receiving #ctl button,.sl-receiving #bClear,.sl-receiving #bCrop,.sl-receiving #bCut,.sl-receiving #bUndo{opacity:.4;pointer-events:none}
 #shareD [hidden],#joinD [hidden]{display:none!important}
+
+/* Advanced views: reuse the existing theme, toolbar and single-pane layout. */
+#mathD [hidden],#advancedBar[hidden],#advancedBar [hidden],#advancedCanvas[hidden],#layoutGrid[hidden]{display:none!important}
+#mathD{max-width:min(560px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto}
+#mFormula label{display:grid;gap:4px;color:var(--mut);font-weight:600;min-width:0;margin:4px 0}
+#mFormula select,#mFormula input{width:100%;min-width:0;min-height:40px}
+#mFormula #mfExpr{font:16px ui-monospace,monospace;padding:10px 12px}
+.mf-vars{display:grid;grid-template-columns:1fr 1fr;gap:6px 10px}
+.mf-keys{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0}
+.mf-keys button{padding:5px 9px;font-family:ui-monospace,monospace;min-height:40px}
+#mfCheck{display:block;color:var(--mut);margin-top:8px}
+#advancedBar{order:0;flex:none;padding:5px 9px;border-bottom:1px solid var(--line);overflow:hidden}
+.adv-controls{display:flex;align-items:center;gap:6px;overflow-x:auto;white-space:nowrap}
+.adv-controls label{display:flex;align-items:center;gap:5px;font-size:12px;color:var(--mut);flex:none}
+.adv-controls select,.adv-controls input[type=number]{min-height:40px;max-width:150px;padding:6px}
+.adv-controls input[type=number]{width:76px}
+.adv-controls button{min-height:40px;flex:none}
+#advancedStatus{font-size:12px;color:var(--mut);white-space:nowrap;overflow:auto;margin:3px 0}
+#advancedCanvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#layoutD{max-width:min(440px,calc(100vw - 24px))}
+#layoutChoices{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
+#layoutChoices button{display:grid;grid-template-rows:45px auto;gap:5px;justify-items:center;padding:8px 4px;font-size:11px}
+.layout-thumb{display:grid;width:45px;height:40px;gap:3px;border:1px solid var(--line);border-radius:3px;padding:2px;background:var(--bg)}
+.layout-thumb i{display:block;background:var(--mut);border-radius:1px;opacity:.85}
+#layoutGrid{position:absolute;inset:0;display:grid;gap:6px;padding:6px;overflow:auto}
+.layout-cell{display:flex;flex-direction:column;min-width:0;min-height:0;overflow:hidden;border:1px solid var(--line);border-radius:7px;background:var(--panel)}
+.layout-head{display:flex;gap:4px;align-items:center;overflow-x:auto;flex:none;padding:4px;border-bottom:1px solid var(--line)}
+.layout-head select{min-height:36px;max-width:145px;width:auto;min-width:60px;padding:4px;font-size:12px}
+.layout-head button{min-height:36px;padding:4px 7px}
+.layout-data{min-height:0;flex:1;position:relative;overflow:auto}
+.layout-canvas{display:block;width:100%;height:100%;position:absolute;inset:0}
+.layout-text{padding:6px;overflow:auto;height:100%;font-size:12px}
+.layout-text table{width:100%;border-collapse:collapse;text-align:right}
+.layout-text th,.layout-text td{padding:4px;border-bottom:1px solid var(--line)}
+.layout-meter{display:grid;place-content:center;height:100%;text-align:center}
+.layout-meter strong{font-size:clamp(18px,4vw,42px);font-variant-numeric:tabular-nums}
+@media(max-width:600px){#layoutGrid{gap:4px;padding:4px;grid-auto-rows:minmax(125px,1fr)}.layout-head select{max-width:105px}.layout-head{gap:2px}#layoutChoices{grid-template-columns:repeat(3,1fr)}}
+
+#layoutGrid [hidden]{display:none!important}
 </style>
 <style>#bsMicApply[hidden]{display:none!important}#bsMicSettings button,#bsMicInput{min-height:44px}#bsMicSettings select{max-width:100%;text-overflow:ellipsis}</style>
 <style>
@@ -460,7 +499,7 @@ main{container-type:inline-size}
 <div id="slSession"><span id="slState"><i></i><span id="slStateText">Sẵn sàng</span></span><span id="slElapsed">00:00.0</span></div><div id="ctl"><button id="bStart">Bắt đầu</button><button id="bPause">Tạm dừng</button></div></aside>
 <main>
 <div class="bar" id="slViews">
-<button class="vw on" data-v="graph">Đồ thị</button><button class="vw" data-v="xy">Đồ thị X–Y</button><button class="vw" data-v="table">Bảng số liệu</button><button class="vw" data-v="meters">Đồng hồ số</button>
+<button class="vw on" data-v="graph">Đồ thị</button><button class="vw" data-v="xy">Đồ thị X–Y</button><button class="vw" data-v="table">Bảng số liệu</button><button class="vw" data-v="meters">Đồng hồ số</button><button class="vw" data-v="fft">FFT</button><button class="vw" data-v="scope">Máy hiện sóng</button><button id="bLayout" title="Bố trí"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="1"/><rect x="13" y="3" width="8" height="8" rx="1"/><rect x="3" y="13" width="8" height="8" rx="1"/><rect x="13" y="13" width="8" height="8" rx="1"/></svg><span class="sl-btn-label">Bố trí</span></button>
 <span class="sl-flex"></span><span id="slTiming" class="sl-samples" hidden></span><span class="sl-samples" id="slSamples">0 mẫu</span></div>
 <div id="xyBar">
 <label>X <select id="xyX" aria-label="Trục X"></select></label>
@@ -470,8 +509,29 @@ main{container-type:inline-size}
 <button id="xyMinus" type="button" title="Thu nhỏ" aria-label="Thu nhỏ">−</button><button id="xyPlus" type="button" title="Phóng to" aria-label="Phóng to">+</button><button id="xyFit" type="button">Toàn bộ</button><button id="xyAnalysis" type="button">Phân tích</button>
 <span id="xyStatus" role="status"></span>
 </div>
+<div id="advancedBar" hidden>
+  <div id="fftControls" class="adv-controls" hidden>
+    <label>Kênh <select id="fftChannel" aria-label="Kênh phân tích"></select></label>
+    <label>FFT <select id="fftN"><option>128</option><option>256</option><option>512</option><option selected>1024</option><option>2048</option><option>4096</option><option>8192</option></select></label>
+    <label>Cửa sổ <select id="fftWindow"><option value="hann">Hann</option><option value="hamming">Hamming</option><option value="rect">Rectangular</option></select></label>
+    <label><input id="fftDC" type="checkbox" checked> Bỏ DC</label><label><input id="fftLive" type="checkbox" checked> Trực tiếp</label>
+    <button id="fftCalc">Tính FFT</button><button id="fftCsv" disabled>Lưu phổ CSV</button>
+  </div>
+  <div id="scopeControls" class="adv-controls" hidden>
+    <label>CH1 <select id="scopeA" aria-label="Kênh 1"></select></label>
+    <label>CH2 <select id="scopeB" aria-label="Kênh 2"></select></label>
+    <label>Time/div <select id="scopeTime"><option value="1">1 ms</option><option value="2">2 ms</option><option value="5">5 ms</option><option value="10" selected>10 ms</option><option value="20">20 ms</option><option value="50">50 ms</option><option value="100">100 ms</option><option value="200">200 ms</option><option value="500">500 ms</option><option value="1000">1 s</option></select></label>
+    <label>CH1/div <select id="scopeScaleA"></select></label><label>CH2/div <select id="scopeScaleB"></select></label>
+    <label>Trigger CH1 <select id="scopeEdge"><option value="up">↑</option><option value="down">↓</option></select></label>
+    <label>Mức <input id="scopeLevel" type="number" step="any" value="0"></label>
+    <label>Quét <select id="scopeTrigger"><option value="auto">Auto</option><option value="normal">Normal</option></select></label>
+    <button id="scopeRun" class="on">RUN</button><button id="scopeStop">STOP</button><button id="scopeSingle">SINGLE</button><button id="scopeAuto">AUTO SET</button>
+  </div>
+  <div id="advancedStatus" role="status"></div>
+</div>
+
 <div id="stage">
-<canvas id="cv"></canvas><canvas id="xyCanvas" aria-label="Đồ thị X–Y"></canvas><div id="tbl"></div><div id="meters"></div>
+<canvas id="cv"></canvas><canvas id="xyCanvas" aria-label="Đồ thị X–Y"></canvas><div id="tbl"></div><div id="meters"></div><canvas id="advancedCanvas" hidden aria-label="FFT và Máy hiện sóng"></canvas><div id="layoutGrid" hidden></div>
 <div class="empty" id="empty"><div class="sl-empty-inner"><span class="sl-empty-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 15h4l3-9 4 13 3-7h4"/></svg></span><strong>Chưa có dữ liệu</strong><span>Kết nối cảm biến hoặc tạo cảm biến giả lập để bắt đầu.</span><button id="slTry" type="button">Thử cảm biến giả lập</button></div></div>
 </div>
 <div id="slBottom"><div class="bar" id="tools"><button class="tl on" data-t="pan">Kéo / thu phóng</button><button class="tl" data-t="delta">Đo 2 điểm (Δt, Δy)</button><button class="tl" data-t="region">Chọn vùng (thống kê)</button><button id="bFit">Hiện toàn bộ</button><span class="sl-toolsep"></span><details class="sl-menu" id="analysisMenu"><summary><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></svg><span>Phân tích</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><div class="sl-popup"><button id="bAnalysis">Thống kê và hồi quy</button><button id="bDer">Đạo hàm dy/dt</button><button id="bMath">Tính toán đồ thị (cộng, trừ, nhân, chia, nghịch đảo)</button><button id="bCrop" disabled>Giữ lại vùng chọn (cắt lấy phần đã chọn)</button><button id="bCut" disabled>Cắt bỏ vùng chọn (xóa phần đã chọn)</button><button id="bUndo" disabled>Hoàn tác</button></div></details></div>
@@ -621,13 +681,28 @@ main{container-type:inline-size}
 <div id="anOutput"></div><div id="anMsg" role="status"></div>
 <div class="an-actions"><button id="anCalc" class="on">Tính toán</button><button id="anShow" disabled>Hiện đường hồi quy</button><button id="anRemove">Bỏ đường hồi quy</button><button id="anClose">Đóng</button></div>
 </dialog>
+<dialog id="layoutD"><h2 tabindex="-1" autofocus>Bố trí</h2><div id="layoutChoices"></div><div class="calr" style="justify-content:flex-end;margin-top:10px"><button id="layoutClose">Đóng</button></div></dialog>
 <dialog id="mathD">
 <h2 tabindex="-1" autofocus>Tính toán đồ thị</h2>
 <p>Tạo kênh mới từ các kênh đang có. Kênh mới được tính trên dữ liệu đã ghi và tiếp tục cập nhật theo thời gian thực.</p>
-<div class="calr"><select id="mOp" aria-label="Phép tính"><option value="add">Cộng (A + B)</option><option value="sub">Trừ (A − B)</option><option value="mul">Nhân (A × B)</option><option value="div">Chia (A ÷ B)</option><option value="inv">Nghịch đảo (1 / A)</option></select></div>
+<div class="calr"><select id="mOp" aria-label="Phép tính"><option value="add">Cộng (A + B)</option><option value="sub">Trừ (A − B)</option><option value="mul">Nhân (A × B)</option><option value="div">Chia (A ÷ B)</option><option value="inv">Nghịch đảo (1 / A)</option><option value="expr">Công thức tùy ý</option></select></div><div id="mBasic">
 <div class="calr">A: <select id="mA" aria-label="Kênh A"></select></div>
 <div class="calr" id="mBw">B: <select id="mB" aria-label="Kênh B"></select> hoặc hằng số <input id="mK" type="number" step="any" placeholder="k" aria-label="Hằng số k"></div>
-<p>Nếu nhập hằng số, phép tính dùng hằng số thay cho kênh B.</p>
+<p>Nếu nhập hằng số, phép tính dùng hằng số thay cho kênh B.</p></div>
+<div id="mFormula" hidden>
+  <p>Chọn kênh tương ứng A–F; chỉ những biến xuất hiện trong công thức mới được dùng. t là thời gian (s).</p>
+  <div class="mf-vars">
+    <label>A <select id="mfa"></select></label><label>B <select id="mfb"></select></label>
+    <label>C <select id="mfc"></select></label><label>D <select id="mfd"></select></label>
+    <label>E <select id="mfe"></select></label><label>F <select id="mff"></select></label>
+  </div>
+  <label for="mfExpr">Công thức</label><input id="mfExpr" type="text" value="A*B" maxlength="512" autocomplete="off" spellcheck="false" inputmode="text">
+  <div class="mf-keys"><button type="button" data-formula="sin(">sin()</button><button type="button" data-formula="cos(">cos()</button><button type="button" data-formula="sqrt(">√</button><button type="button" data-formula="abs(">abs()</button><button type="button" data-formula="pi">π</button><button type="button" data-formula="^2">x²</button></div>
+  <div class="mf-vars"><label>Tên kênh mới<input id="mfName" type="text" maxlength="100" placeholder="Công suất"></label><label>Đơn vị<input id="mfUnit" type="text" maxlength="40" placeholder="W"></label></div>
+  <label>Kênh tham chiếu khi chỉ dùng t/hằng số<select id="mfRef"></select></label>
+  <small id="mfCheck" role="status"></small>
+</div>
+
 <div id="mMsg" style="min-height:24px;margin-top:6px"></div>
 <div class="calr"><button id="mGo" class="on">Tạo kênh</button><button id="mClose">Đóng</button></div>
 </dialog>
@@ -1017,6 +1092,80 @@ $("calApply").onclick=()=>{const b1=+$("b1").value,b2=+$("b2").value;
   msg(`Đã hiệu chuẩn. Hiệu suất đầu dò ${eff.toFixed(1)}%${eff<85||eff>105?" (ngoài khoảng 85–105%, nên kiểm tra hoặc thay đầu dò)":""}. Áp dụng cho dữ liệu mới; dữ liệu đã ghi giữ nguyên.`);info("Đã hiệu chuẩn pH 2 điểm.")};
 $("calReset").onclick=()=>{if(calCh){calCh.cal=null;calCh.off=0}msg("Đã bỏ hiệu chuẩn, đang dùng số đọc thô.")};
 const OPS={add:(a,b)=>a+b,sub:(a,b)=>a-b,mul:(a,b)=>a*b,div:(a,b)=>b===0?null:a/b,inv:a=>a===0?null:1/a};
+// Deterministic formula parser: no eval, property access, assignment or arbitrary JS.
+function compileChannelFormula(source){
+  if(typeof source!=="string"||!source.trim()||source.length>512)throw Error("Công thức trống hoặc quá dài (tối đa 512 ký tự).");
+  const s=source.replace(/×/g,"*").replace(/÷/g,"/").replace(/−/g,"-").replace(/π/g,"pi").replace(/²/g,"^2").replace(/³/g,"^3"),tokens=[];
+  const funcs={sin:[Math.sin,1],cos:[Math.cos,1],tan:[Math.tan,1],asin:[Math.asin,1],acos:[Math.acos,1],atan:[Math.atan,1],atan2:[Math.atan2,2],sqrt:[Math.sqrt,1],abs:[Math.abs,1],exp:[Math.exp,1],ln:[Math.log,1],log:[Math.log10,1],floor:[Math.floor,1],ceil:[Math.ceil,1],round:[Math.round,1],sign:[Math.sign,1],min:[Math.min,2],max:[Math.max,2],pow:[Math.pow,2]};
+  let pos=0;
+  while(pos<s.length){const r=s.slice(pos);let m;
+    if(m=/^\s+/.exec(r)){pos+=m[0].length;continue}
+    if(m=/^(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?/i.exec(r)){const v=Number(m[0]);if(!Number.isFinite(v))throw Error("Số không hợp lệ.");tokens.push({n:v});pos+=m[0].length;continue}
+    if(m=/^[a-zA-Z][a-zA-Z0-9_]*/.exec(r)){tokens.push({id:m[0].toLowerCase()});pos+=m[0].length;continue}
+    if("+-*/^%(),".includes(r[0])){tokens.push({op:r[0]});pos++;continue}
+    throw Error("Ký tự không hợp lệ: "+r[0]);
+  }
+  if(tokens.length>256)throw Error("Công thức quá phức tạp.");
+  let p=0;const vars=new Set(),is=o=>tokens[p]?.op===o;
+  const take=o=>{if(!is(o))throw Error("Thiếu ký hiệu "+o);p++};
+  function expr(){let a=term();while(is("+")||is("-")){const o=tokens[p++].op,l=a,b=term();a=o==="+"?v=>l(v)+b(v):v=>l(v)-b(v)}return a}
+  function term(){let a=unary();while(is("*")||is("/")||is("%")){const o=tokens[p++].op,l=a,b=unary();a=o==="*"?v=>l(v)*b(v):o==="/"?v=>l(v)/b(v):v=>l(v)%b(v)}return a}
+  function unary(){if(is("+")){p++;return unary()}if(is("-")){p++;const a=unary();return v=>-a(v)}return power()}
+  function power(){const a=atom();if(is("^")){p++;const b=unary();return v=>Math.pow(a(v),b(v))}return a}
+  function atom(){const k=tokens[p++];if(!k)throw Error("Biểu thức chưa hoàn chỉnh.");
+    if(k.n!==undefined)return()=>k.n;
+    if(k.op==="("){const a=expr();take(")");return a}
+    if(k.id){const n=k.id;if(is("(")){p++;if(!Object.prototype.hasOwnProperty.call(funcs,n))throw Error("Hàm không hỗ trợ: "+n);const [f,arity]=funcs[n],args=[];if(!is(")")){args.push(expr());while(is(",")){p++;args.push(expr())}}take(")");if(args.length!==arity)throw Error(n+" cần "+arity+" đối số.");return v=>f(...args.map(a=>a(v)))}
+      if(n==="pi")return()=>Math.PI;if(n==="e")return()=>Math.E;if(n==="t")return v=>v.t;
+      if(/^[a-f]$/.test(n)){vars.add(n);return v=>v[n]}
+    }
+    throw Error("Biến hoặc ký hiệu không hỗ trợ: "+(k.id||k.op));
+  }
+  const fn=expr();if(p!==tokens.length)throw Error("Thừa ký hiệu; dùng dấu * cho phép nhân.");
+  return {fn,vars:[...vars]};
+}
+function derivedUses(r,id){return !!r&&(r.a===+id||r.b===+id||r.op==="expr"&&Object.values(r.vars||{}).includes(+id))}
+const formulaCompiled=new WeakMap();
+function advanceFormula(d){
+  const r=d.der,A=ch[r.a];if(!A||d.archive&&ArrayBuffer.isView(d.t))return false;
+  let parsed=formulaCompiled.get(r);if(!parsed){try{parsed=compileChannelFormula(r.expr);formulaCompiled.set(r,parsed)}catch(e){return false}}
+  const sources=parsed.vars.map(k=>[k,ch[r.vars[k]]]);if(sources.some(([,c])=>!c))return false;
+  const before=d.t.length;
+  let i=d.nextA??(before?lb(A.t,d.t[before-1])+1:0);
+  for(;i<A.t.length&&d.t.length<MAXN;i++){
+    const t=A.t[i],v={t:t/1000};let invalid=indexedFlag(A.overAt,i),pending=false,gap=separated(A,i);
+    for(const [k,c] of sources){
+      const j=c===A?i:lb(c.t,t);
+      if(j>=c.t.length){pending=true;break}
+      const n=valueBetween(c,t,j);
+      if(!Number.isFinite(n))invalid=true;else v[k]=n;
+      // Mark a break even if two output samples happen to straddle a gap without sampling inside it.
+      if(d.t.length){
+        const lastT=d.t[d.t.length-1],f=c.breaks;
+        if(j>0&&separated(c,j)&&c.t[j]>lastT)gap=true;
+        if(f?.length){const prev=lb(c.t,lastT),k=lb(f,prev+(c.t[prev]===lastT?1:0));if(k<f.length&&c.t[f[k]]<=t&&c.t[f[k]]>lastT)gap=true}
+      }
+    }
+    if(pending)break;
+    let y=null;try{if(!invalid)y=parsed.fn(v)}catch(e){}
+    if(!Number.isFinite(y)){d.skipBoundary=true;continue}
+    const n=d.t.length;if(n&&t<=d.t[n-1])continue;
+    if(n&&(gap||d.skipBoundary))(d.breaks||(d.breaks=[])).push(n);
+    d.skipBoundary=false;d.t.push(t);d.y.push(y);d.last=y;
+  }
+  d.nextA=i;return d.t.length>before;
+}
+function mkFormula(expr,vars,reference,name,unit){
+  const parsed=compileChannelFormula(expr),map={};
+  for(const k of parsed.vars){const id=+vars[k];if(!vars[k]||!ch[id])throw Error("Chọn kênh cho biến "+k.toUpperCase());map[k]=id}
+  const a=parsed.vars.length?map[parsed.vars[0]]:+reference;
+  if(!ch[a])throw Error("Chọn kênh thời gian tham chiếu.");
+  const id=dn=nextLocalId(dn),color=["#0c8599","#5f3dc4","#a61e4d","#2f9e44","#e67700","#364fc7"][id%6];
+  const r={op:"expr",a,b:null,k:null,expr,vars:map};formulaCompiled.set(r,parsed);
+  const d=ch[id]={id,name:String(name||expr).slice(0,100),unit:String(unit||"").slice(0,40),color,t:[],y:[],vis:true,last:null,off:0,raw:null,archive:!!ch[a].archive,der:r};
+  advanceDerived(d);if(d.t.length)markChanged();undoS.length=0;drawChips();dirty=true;return d;
+}
+
 function calc(op,a,b){const y=OPS[op](a,b);return y!=null&&isFinite(y)?y:null}
 // Each channel has strictly increasing sample times. A is the output grid.
 // Only evaluate A[i] once B brackets its time. A late B packet wakes the same cursor.
@@ -1036,6 +1185,7 @@ function valueBetween(c,t,j){
 }
 function at(c,t){return valueBetween(c,t,lb(c.t,t))}
 function advanceDerived(d){
+  if(d.der?.op==="expr")return advanceFormula(d);
   const r=d.der,A=ch[r.a],B=r.b==null?null:ch[r.b];
   if(!A||(!B&&r.b!=null))return false;
   const before=d.t.length;
@@ -1065,7 +1215,7 @@ function derive(id){
   for(let i=0;i<waiting.length;i++){
     for(const d of channels){
       const r=d.der;
-      if(r&&(r.a===waiting[i]||r.b===waiting[i])&&advanceDerived(d))waiting.push(+d.id);
+      if(derivedUses(r,waiting[i])&&advanceDerived(d))waiting.push(+d.id);
     }
   }
 }
@@ -1084,7 +1234,7 @@ function mkDerived(op,a,b,k){
   advanceDerived(d);if(d.t.length)markChanged();undoS.length=0;drawChips();dirty=true;return d;
 }
 function rmCh(id){const kill=new Set([+id]);let more=true;
-  while(more){more=false;Object.values(ch).forEach(d=>{if(d.der&&!kill.has(+d.id)&&(kill.has(d.der.a)||kill.has(d.der.b))){kill.add(+d.id);more=true}})}
+  while(more){more=false;Object.values(ch).forEach(d=>{if(d.der&&!kill.has(+d.id)&&[...kill].some(k=>derivedUses(d.der,k))){kill.add(+d.id);more=true}})}
   undoS.length=0;anClear();
   if(tg.ch!=null&&kill.has(+tg.ch)){if(armed)pause();tg.on=false;tg.preMs=0;tg.ch=null;newTriggerRun=false;triggerBadges();info("Kênh nguồn đã bị gỡ. Trigger đã tắt.")}
   kill.forEach(k=>historyByChannel.delete(k));
@@ -1092,13 +1242,48 @@ function rmCh(id){const kill=new Set([+id]);let more=true;
   pins=pins.filter(p=>!kill.has(+p.id));if(!ch[activeId])activeId=+Object.keys(ch)[0]||null;$("meters").innerHTML="";drawChips();updateRates();dirty=true}
 const mm=t=>$("mMsg").textContent=t;
 function fillM(){const o=Object.values(ch).map(c=>`<option value="${c.id}">${channelNameHTML(c.name)}</option>`).join("");$("mA").innerHTML=o;$("mB").innerHTML=o;$("mBw").style.display=$("mOp").value==="inv"?"none":""}
-$("bMath").onclick=()=>{if(!Object.keys(ch).length)return info("Chưa có kênh nào để tính toán. Kết nối cảm biến hoặc tạo cảm biến giả lập trước.");mm("");fillM();$("mathD").showModal()};
-$("mOp").onchange=()=>{$("mBw").style.display=$("mOp").value==="inv"?"none":""};
+$("bMath").onclick=()=>{if(!Object.keys(ch).length)return info("Chưa có kênh nào để tính toán. Kết nối cảm biến hoặc tạo cảm biến giả lập trước.");mm("");fillM();mathMode();$("mathD").showModal()};
+$("mOp").onchange=()=>{mathMode();if($("mOp").value==="expr")checkFormula()};
 $("mClose").onclick=()=>$("mathD").close();
 $("mGo").onclick=()=>{const op=$("mOp").value,a=$("mA").value;let b=null,k=null;
+  if(op==="expr"){
+    try{const d=mkFormula($("mfExpr").value,formulaVars(),$("mfRef").value,$("mfName").value.trim(),$("mfUnit").value.trim());$("mathD").close();info("Đã tạo kênh "+channelNameHTML(d.name)+" · "+d.t.length+" mẫu.")}
+    catch(e){mm(e.message)}return
+  }
+
   if(op!=="inv"){const ks=$("mK").value.trim();if(ks!==""){k=+ks;if(!isFinite(k))return mm("Hằng số không hợp lệ.")}else b=$("mB").value}
   if(op==="div"&&k===0)return mm("Không thể chia cho 0.");
   const d=mkDerived(op,a,b,k);$("mathD").close();info(`Đã tạo kênh <b>${channelNameHTML(d.name)}</b>${d.unit?" ("+d.unit+")":""} với ${d.t.length} mẫu. Kênh mới nằm trong cột cảm biến, dùng nút × để xóa.`)};
+function fillFormula(){
+  const channels=Object.values(ch),options=channels.map(c=>`<option value="${c.id}">${channelNameHTML(c.name)} (${channelNameHTML(c.unit)})</option>`).join("");
+  for(const [i,k] of [..."abcdef"].entries()){
+    const el=$("mf"+k),old=el.value;
+    el.innerHTML='<option value="">—</option>'+options;
+    if(old&&ch[old])el.value=old;
+    else if(channels[i])el.value=String(channels[i].id);
+  }
+  const e=$("mfRef"),old=e.value;e.innerHTML=options;
+  if(old&&ch[old])e.value=old;else if(ch[activeId])e.value=String(activeId);
+}
+function mathMode(){
+  const custom=$("mOp").value==="expr";
+  $("mBasic").hidden=custom;$("mFormula").hidden=!custom;
+  $("mBw").style.display=$("mOp").value==="inv"?"none":"";
+  if(custom)fillFormula();
+}
+function formulaVars(){return Object.fromEntries([..."abcdef"].map(k=>[k,$("mf"+k).value]))}
+function checkFormula(show=true){
+  try{const p=compileChannelFormula($("mfExpr").value);const vars=formulaVars();for(const k of p.vars)if(!vars[k]||!ch[vars[k]])throw Error("Chọn kênh cho biến "+k.toUpperCase());
+    if(show)$("mfCheck").textContent=L("✓ Biểu thức hợp lệ");return true;
+  }catch(e){if(show)$("mfCheck").textContent=e.message;return false}
+}
+$("mfExpr").addEventListener("input",()=>checkFormula());
+$("mFormula").addEventListener("change",()=>checkFormula());
+document.querySelectorAll("#mFormula [data-formula]").forEach(b=>b.onclick=()=>{
+  const e=$("mfExpr"),p=e.selectionStart??e.value.length,q=e.selectionEnd??p;
+  e.value=e.value.slice(0,p)+b.dataset.formula+e.value.slice(q);checkFormula();
+});
+
 const USIM={},FN={sin:Math.sin,cos:Math.cos,tan:Math.tan,asin:Math.asin,acos:Math.acos,atan:Math.atan,atan2:Math.atan2,exp:Math.exp,ln:Math.log,log:Math.log10,sqrt:Math.sqrt,abs:Math.abs,floor:Math.floor,ceil:Math.ceil,round:Math.round,sign:Math.sign,min:Math.min,max:Math.max,pow:Math.pow,rand:()=>Math.random(),noise:a=>(Math.random()-.5)*2*(a??1)},CONSTS={pi:Math.PI,e:Math.E};
 let sn=200000;
 function compileExpr(s){
@@ -1408,9 +1593,14 @@ function parseMeasurement(txt){
     const d=byId.get(id).der;
     if(d!=null){
       visiting.add(id);
-      if(!["add","sub","mul","div","inv"].includes(d.op)||!validID(d.a))bad();
+      if(!["add","sub","mul","div","inv","expr"].includes(d.op)||!validID(d.a))bad();
       d.a=+d.a;verify(d.a,depth+1);
-      if(d.b!=null){if(!validID(d.b))bad();d.b=+d.b;verify(d.b,depth+1)}
+      if(d.op==="expr"){
+        let parsed;try{parsed=compileChannelFormula(d.expr)}catch(e){bad()}
+        if(!d.vars||typeof d.vars!=="object"||Array.isArray(d.vars)||Object.keys(d.vars).length!==parsed.vars.length||d.b!=null)bad();
+        for(const k of parsed.vars){if(!Object.prototype.hasOwnProperty.call(d.vars,k)||!validID(d.vars[k]))bad();d.vars[k]=+d.vars[k];verify(d.vars[k],depth+1)}
+        if(parsed.vars.length&&d.a!==d.vars[parsed.vars[0]])bad();
+      }else if(d.b!=null){if(!validID(d.b))bad();d.b=+d.b;verify(d.b,depth+1)}
       else if(d.op!=="inv"&&!Number.isFinite(d.k))bad();
       visiting.delete(id);
     }
@@ -1456,7 +1646,7 @@ function isolateImportedIds(o){
   const remap=id=>id==null?id:(moved.get(Math.floor(+id/1000))??Math.floor(+id/1000))*1000+(+id%1000);
   for(const c of o.channels){
     c.id=remap(c.id);c.src=moved.get(c.src)??c.src;
-    if(c.der){c.der.a=remap(c.der.a);c.der.b=remap(c.der.b)}
+    if(c.der){c.der.a=remap(c.der.a);c.der.b=remap(c.der.b);if(c.der.op==="expr")for(const k of Object.keys(c.der.vars))c.der.vars[k]=remap(c.der.vars[k])}
   }
   for(const r of o.runs||[])r.ch=Object.fromEntries(Object.entries(r.ch).map(([k,c])=>[remap(k),c]));
   if(o.settings?.trigger?.ch!=null)o.settings.trigger.ch=remap(o.settings.trigger.ch);
@@ -2241,7 +2431,7 @@ function updateLive(){
   });
   // Hide the onboarding message as soon as a sensor is ready, even before recording.
   const hasSensor=!!window.__dtlabShareReceiving&&Object.keys(ch).length>0||bleN>0||simOn||Object.keys(USIM).length>0||Object.keys(BSEN).length>0;
-  const showEmpty=view!=="xy"&&!hasSensor&&(view==="graph"?!hasData()&&!runs.length:!Object.keys(ch).length);
+  const showEmpty=!["xy","fft","scope","layout"].includes(view)&&!hasSensor&&(view==="graph"?!hasData()&&!runs.length:!Object.keys(ch).length);
   $("empty").style.display=showEmpty?"flex":"none";
   if(view==="meters"){const m=$("meters");
     if(m.children.length!==Object.keys(ch).length){m.innerHTML=Object.values(ch).map(c=>{c.gk=null;return gaugeHTML(c)}).join("")}
@@ -2282,7 +2472,7 @@ function sourceDisconnected(src){
   // Dữ liệu đã ghi và các kênh tính toán được giữ nguyên. Chỉ bỏ thẻ trống.
   for(const c of Object.values(ch)){
     if(c.src!==src)continue;
-    if(!c.t.length&&!Object.values(ch).some(d=>d.der&&(d.der.a===+c.id||d.der.b===+c.id)))rmCh(c.id);
+    if(!c.t.length&&!Object.values(ch).some(d=>derivedUses(d.der,c.id)))rmCh(c.id);
     else {c.last=c.y.length?c.y[c.y.length-1]:null;c.raw=null;rmsReset(c);}
   }
   if(running&&armed&&(!ch[tg.ch]||ch[tg.ch].src===src))pause();
@@ -2874,10 +3064,11 @@ $("bBle").onclick=async()=>{
     if(e.name!=="NotFoundError")info("Không thể kết nối BLE: "+clean(e.message||String(e))+". Nếu cảm biến đang được sử dụng, hãy ngắt kết nối thiết bị đó trước.");
   }
 };
-document.querySelectorAll(".vw").forEach(b=>b.onclick=()=>{view=b.dataset.v;document.querySelectorAll(".vw").forEach(x=>x.classList.toggle("on",x===b));
+function switchDisplayView(mode){view=mode;document.querySelectorAll(".vw").forEach(x=>x.classList.toggle("on",x.dataset.v===mode));$("bLayout").classList.toggle("on",mode==="layout");
   $("cv").style.display=view==="graph"?"block":"none";$("tbl").style.display=view==="table"?"block":"none";$("meters").style.display=view==="meters"?"grid":"none";
   $("xyCanvas").style.display=view==="xy"?"block":"none";$("xyBar").style.display=view==="xy"?"flex":"none";
-  $("tools").style.display=view==="graph"?"flex":"none";if(view==="graph")requestAnimationFrame(resize);if(view==="xy"){xyLastPaint="";requestAnimationFrame(()=>xyRender(true))}$("meters").innerHTML="";dirty=true});
+  $("tools").style.display=view==="graph"?"flex":"none";if(view==="graph")requestAnimationFrame(resize);if(view==="xy"){xyLastPaint="";requestAnimationFrame(()=>xyRender(true))}$("meters").innerHTML="";dirty=true;advancedViewChanged()}
+document.querySelectorAll(".vw").forEach(b=>b.onclick=()=>switchDisplayView(b.dataset.v));
 document.querySelectorAll(".tl").forEach(b=>b.onclick=()=>{tool=b.dataset.t;document.querySelectorAll(".tl").forEach(x=>x.classList.toggle("on",x===b));sel=null;pts=[];dirty=true;
   info(tool==="delta"?"Nhấp lên đồ thị để chọn lần lượt 2 điểm.":tool==="region"?"Kéo chuột để bôi đen một vùng.":"Chạm hoặc nhấp vào một điểm trên đường để xem thời gian và giá trị. Cuộn hoặc chụm để thu phóng, kéo để di chuyển.")});
 $("bDer").onclick=()=>{showDer=!showDer;lastDerivativeToast="";if(!showDer&&toastKind==="derivative")hideToast();$("bDer").classList.toggle("on",showDer);dirty=true};
@@ -2905,7 +3096,7 @@ $("bCsv").onclick=async()=>{if(!hasData())return info("Chưa có dữ liệu đ�
   if(rows.length)pieces.push(rows.join("\n")+"\n");
   await dl("DTLab.csv",new Blob(pieces,{type:"text/csv"}));
   }catch(e){info("Không thể xuất CSV: "+clean(e.message||String(e)))}finally{button.disabled=false}};
-$("bPng").onclick=()=>{if(view==="xy"){xyRender(true);$("xyCanvas").toBlob(b=>{if(b)dl("DTLab-xy.png",b)});return}if(view!=="graph")return info("Chuyển sang chế độ Đồ thị để lưu ảnh.");$("cv").toBlob(b=>dl("DTLab.png",b))};
+$("bPng").onclick=()=>{if(view==="fft"||view==="scope"){$("advancedCanvas").toBlob(b=>{if(b)dl("DTLab-"+view+".png",b)});return}if(view==="xy"){xyRender(true);$("xyCanvas").toBlob(b=>{if(b)dl("DTLab-xy.png",b)});return}if(view!=="graph")return info("Chuyển sang chế độ Đồ thị để lưu ảnh.");$("cv").toBlob(b=>dl("DTLab.png",b))};
 
 /* ---------- đồ thị ---------- */
 const cv=$("cv"),g=cv.getContext("2d"),PAD={l:62,r:14,t:14,b:30};let W=0,H=0;
@@ -3466,16 +3657,313 @@ function anPlot(ctx,o,X,Y,lo,hi,rect){
   ctx.restore();
 }
 
+// Spectral and scope analysis use recorded timestamps and values only.
+function fftSpectrum(c,n,windowType="hann",removeDC=true){
+  if(!c||!Number.isInteger(n)||n<32||n>8192||(n&(n-1)))throw Error("Chọn số điểm FFT hợp lệ.");
+  const end=c.t.length,start=end-n;if(start<0)throw Error("Cần ít nhất "+n+" mẫu liên tục.");
+  const dt=(c.t[end-1]-c.t[start])/(n-1);
+  if(!(dt>0&&Number.isFinite(dt)))throw Error("Mốc thời gian không hợp lệ.");
+  let mean=0;
+  for(let i=start;i<end;i++){
+    if(!Number.isFinite(c.y[i])||indexedFlag(c.overAt,i)||i>start&&(separated(c,i)||Math.abs((c.t[i]-c.t[i-1])-dt)>Math.max(dt*.08,0.0005)))throw Error("Mẫu không đều hoặc bị gián đoạn. Chọn cửa sổ nhỏ hơn hoặc đo lại.");
+    mean+=c.y[i]/n;
+  }
+  const re=new Float64Array(n),im=new Float64Array(n);let gain=0;
+  for(let i=0;i<n;i++){
+    const a=2*Math.PI*i/(n-1),w=windowType==="hann"?.5-.5*Math.cos(a):windowType==="hamming"?.54-.46*Math.cos(a):1;
+    re[i]=(c.y[start+i]-(removeDC?mean:0))*w;gain+=w;
+  }
+  for(let i=1,j=0;i<n;i++){
+    let bit=n>>1;for(;j&bit;bit>>=1)j^=bit;j^=bit;
+    if(i<j){const tmp=re[i];re[i]=re[j];re[j]=tmp}
+  }
+  for(let len=2;len<=n;len*=2){
+    const phase=-2*Math.PI/len,wr=Math.cos(phase),wi=Math.sin(phase);
+    for(let i=0;i<n;i+=len){let r=1,q=0;for(let j=0;j<len/2;j++){
+      const u=i+j,v=u+len/2,tr=re[v]*r-im[v]*q,ti=re[v]*q+im[v]*r;
+      re[v]=re[u]-tr;im[v]=im[u]-ti;re[u]+=tr;im[u]+=ti;
+      const old=r;r=r*wr-q*wi;q=old*wi+q*wr;
+    }}
+  }
+  const fs=1000/dt,df=fs/n,amp=Array.from({length:n/2+1},(_,k)=>Math.hypot(re[k],im[k])*(k===0||k===n/2?1:2)/gain);
+  let peak=1;for(let k=2;k<amp.length;k++)if(amp[k]>amp[peak])peak=k;
+  const hasAC=amp[peak]>Number.EPSILON*64*Math.max(1e-300,Math.abs(mean),amp[0],amp[peak]);
+  return {amp,fs,df,n,peak,frequency:hasAC?peak*df:null,peakAmp:hasAC?amp[peak]:0,mean,start:c.t[start],end:c.t[end-1],unit:c.unit||"",windowType};
+}
+function scopeCross(c,level,edge,after=-Infinity,before=Infinity){
+  const t=c.t,y=c.y;let i=Math.min(t.length-1,lb(t,before));
+  if(t[i]>before)i--;
+  for(;i>=1&&t[i]>=after;i--){
+    if(separated(c,i)||indexedFlag(c.overAt,i)||indexedFlag(c.overAt,i-1))continue;
+    const a=y[i-1],b=y[i],ok=edge==="down"?a>level&&b<=level:a<level&&b>=level;
+    if(ok&&b!==a){const x=t[i-1]+(level-a)/(b-a)*(t[i]-t[i-1]);if(x>=after&&x<=before)return x}
+  }
+  return null;
+}
+function scopeStats(c,lo,hi){
+  let n=0,sum=0,sq=0,min=Infinity,max=-Infinity,gap=false;
+  const a=lb(c.t,lo),b=Math.min(c.t.length,lb(c.t,hi)+1);
+  for(let i=a;i<b&&c.t[i]<=hi;i++){
+    if(indexedFlag(c.overAt,i)){gap=true;continue}
+    if(i>a&&separated(c,i))gap=true;
+    const y=c.y[i];if(!Number.isFinite(y))continue;
+    n++;sum+=y;sq+=y*y;min=Math.min(min,y);max=Math.max(max,y);
+  }
+  if(!n)return null;
+  const crossings=[],mean=sum/n;let last=null;
+  if(!gap&&max>min)for(let i=a+1;i<b&&c.t[i]<=hi;i++){
+    const x=c.y[i-1],y=c.y[i];if(x<mean&&y>=mean&&y!==x){const ct=c.t[i-1]+(mean-x)/(y-x)*(c.t[i]-c.t[i-1]);if(last!==null)crossings.push(ct-last);last=ct}
+  }
+  const freq=crossings.length?1000/(crossings.reduce((s,v)=>s+v,0)/crossings.length):null;
+  return {n,min,max,mean,rms:Math.sqrt(sq/n),pp:max-min,freq,gap};
+}
+// Pixel envelope keeps extrema and breaks rather than fabricating an interpolated signal.
+function plotSamples(c,lo,hi,limit=1500){
+  const start=Math.max(0,lb(c.t,lo)),end=Math.min(c.t.length,lb(c.t,hi)+(c.t[lb(c.t,hi)]===hi?1:0));
+  const stride=Math.max(1,Math.ceil((end-start)/Math.max(1,limit/2))),out=[];
+  let mn=-1,mx=-1,disconnected=true,count=0;
+  function flush(){
+    if(mn<0)return;
+    for(const k of mn===mx?[mn]:[Math.min(mn,mx),Math.max(mn,mx)]){out.push([c.t[k],c.y[k],disconnected||!out.length]);disconnected=false}
+    mn=mx=-1;count=0;
+  }
+  for(let i=start;i<end;i++){
+    if(indexedFlag(c.overAt,i)||!Number.isFinite(c.y[i])){flush();disconnected=true;continue}
+    if(i>start&&separated(c,i)){flush();disconnected=true}
+    if(mn<0||c.y[i]<c.y[mn])mn=i;if(mx<0||c.y[i]>c.y[mx])mx=i;
+    if(++count>=stride)flush();
+  }
+  flush();
+  return out;
+}
+function scopeFrame(a,b,span,level,edge,triggerMode="auto",after=-Infinity){
+  if(!a?.t.length||!(span>0))return null;
+  const last=a.t[a.t.length-1],first=a.t[0],cross=scopeCross(a,level,edge,after,last-.8*span);
+  if(cross===null&&triggerMode==="normal")return null;
+  let lo=cross===null?Math.max(first,last-span):cross-.2*span;
+  if(lo<first)lo=first;
+  const hi=lo+span;
+  if(cross!==null&&hi>last+1e-7)return null;
+  return {lo,hi,cross,channels:[a,b].filter(Boolean).map(c=>({id:c.id,name:c.name,unit:c.unit,color:c.color,points:plotSamples(c,lo,hi,2400),stats:scopeStats(c,lo,hi)}))};
+}
+
+// Advanced display state is local; it never issues commands to a shared station.
+let fftResult=null,fftKey="",fftSource=null,fftSeries=null,scopeSource=null,scopeSeries=null,scopeSourceB=null,scopeSeriesB=null,scopeState="run",scopeHold=null,scopeAfter=-Infinity,scopeKey="",scopeWaiting=false,advLast=0;
+function advText(vi,en){return document.documentElement.lang==="en"?en:vi}
+function displayNum(x,d=3){return Number.isFinite(x)?Number(x.toPrecision(d)).toString():"—"}
+function syncAdvSelect(el,optional=false,preferred=activeId){
+  const prev=el.value,key=(optional?"1":"0")+Object.values(ch).map(c=>c.id+"|"+c.name+"|"+c.unit).join(";");
+  if(el.dataset.advKey===key)return;
+  el.dataset.advKey=key;
+  const opts=[];if(optional){const o=document.createElement("option");o.value="";o.textContent="—";opts.push(o)}
+  for(const c of Object.values(ch)){const o=document.createElement("option");o.value=c.id;o.textContent=c.name+(c.unit?" ("+c.unit+")":"");opts.push(o)}
+  el.replaceChildren(...opts);
+  if(prev!==""&&ch[prev])el.value=prev;else if(optional)el.value="";else if(ch[preferred])el.value=String(preferred);
+}
+function advSelections(){
+  syncAdvSelect($("fftChannel"));syncAdvSelect($("scopeA"));syncAdvSelect($("scopeB"),true);
+}
+function canvasGrid(canvas,x0,x1,y0,y1,xunit,yunit,opts={}){
+  const w=canvas.clientWidth,h=canvas.clientHeight;if(w<30||h<30)return null;
+  const d=Math.min(2,window.devicePixelRatio||1),cw=Math.round(w*d),chh=Math.round(h*d);
+  if(canvas.width!==cw||canvas.height!==chh){canvas.width=cw;canvas.height=chh}
+  const ctx=canvas.getContext("2d");ctx.setTransform(d,0,0,d,0,0);ctx.clearRect(0,0,w,h);
+  const small=w<280||h<170,l=small?34:54,r=10,t=10,b=small?24:38,pw=Math.max(1,w-l-r),ph=Math.max(1,h-t-b);
+  if(!(x1>x0))x1=x0+1;if(!(y1>y0))y1=y0+1;
+  const X=x=>l+(x-x0)/(x1-x0)*pw,Y=y=>t+(y1-y)/(y1-y0)*ph;
+  ctx.font=(small?10:12)+"px system-ui";ctx.strokeStyle=css("--grid");ctx.fillStyle=css("--mut");ctx.lineWidth=1;
+  const nx=opts.scope?10:small?3:Math.min(8,Math.max(4,Math.floor(pw/70))),ny=opts.scope?8:small?3:5;
+  for(let i=0;i<=nx;i++){const x=l+pw*i/nx;ctx.beginPath();ctx.moveTo(x,t);ctx.lineTo(x,t+ph);ctx.stroke();if(!opts.scope||i%2===0){ctx.textAlign="center";ctx.fillText(displayNum(x0+(x1-x0)*i/nx,4),x,h-(small?7:21))}}
+  for(let i=0;i<=ny;i++){const y=t+ph*i/ny;ctx.beginPath();ctx.moveTo(l,y);ctx.lineTo(l+pw,y);ctx.stroke();if(!opts.scope||i%2===0){ctx.textAlign="right";ctx.fillText(displayNum(y1-(y1-y0)*i/ny,4),l-4,y+4)}}
+  if(!small){ctx.textAlign="center";ctx.fillText(xunit,l+pw/2,h-4);ctx.textAlign="left";ctx.fillText(yunit,l+4,t+12)}
+  return {ctx,X,Y,l,t,pw,ph,x0,x1,y0,y1,w,h};
+}
+function canvasEmpty(canvas,text){
+  const p=canvasGrid(canvas,0,1,0,1,"","");if(!p)return;
+  p.ctx.fillStyle=css("--mut");p.ctx.textAlign="center";p.ctx.fillText(String(text).slice(0,70),p.l+p.pw/2,p.t+p.ph/2);
+}
+function paintLine(p,points,color,Y=p.Y,X=p.X){
+ if(!p||!points.length)return;
+ const {ctx,l,t,pw,ph}=p;ctx.save();ctx.beginPath();ctx.rect(l,t,pw,ph);ctx.clip();ctx.strokeStyle=color||css("--acc");ctx.lineWidth=1.65;ctx.beginPath();
+ let previous=false;for(const pt of points){const x=X(pt[0]),y=Y(pt[1]);if(!Number.isFinite(x)||!Number.isFinite(y)){previous=false;continue}if(!previous||pt[2])ctx.moveTo(x,y);else ctx.lineTo(x,y);previous=true}ctx.stroke();ctx.restore();
+}
+function paintSpectrum(canvas,r,color){
+  if(!r){canvasEmpty(canvas,advText("Chưa có phổ","No spectrum"));return}
+  const maximum=r.amp.reduce((m,v)=>Math.max(m,v),0),p=canvasGrid(canvas,0,r.fs/2,0,maximum>0?maximum*1.08:1,"Hz",r.unit||"Amplitude");
+  if(!p)return;const pts=r.amp.map((a,i)=>[i*r.df,a,i===0]);paintLine(p,pts,color);
+  if(!Number.isFinite(r.frequency))return;
+  const {ctx,X,Y}=p,x=X(r.frequency),y=Y(r.peakAmp);ctx.fillStyle=color||css("--acc");ctx.beginPath();ctx.arc(x,y,3,0,2*Math.PI);ctx.fill();ctx.font="bold 11px system-ui";ctx.textAlign=x>p.l+p.pw*.7?"right":"left";ctx.fillText(displayNum(r.frequency,5)+" Hz",x+(ctx.textAlign==="right"?-5:5),Math.max(p.t+12,y-8));
+}
+function advFFT(force=false){
+  const c=ch[$("fftChannel").value],n=+$("fftN").value,win=$("fftWindow").value,dc=$("fftDC").checked,canvas=$("advancedCanvas");
+  const key=[c?.id,c?.t.length,c?.t.at(-1),n,win,dc].join("|");
+  if(force||$("fftLive").checked&&(key!==fftKey||fftSource!==c||fftSeries!==c?.t)){
+    fftKey=key;fftSource=c;fftSeries=c?.t;try{fftResult=fftSpectrum(c,n,win,dc);$("advancedStatus").textContent="f = "+displayNum(fftResult.frequency,6)+" Hz  ·  "+advText("Biên độ đỉnh","Peak amplitude")+" "+displayNum(fftResult.peakAmp,5)+" "+fftResult.unit+"  ·  Δf = "+displayNum(fftResult.df,5)+" Hz  ·  Fs = "+displayNum(fftResult.fs,6)+" Hz"}
+    catch(e){fftResult=null;$("advancedStatus").textContent=e.message}
+    $("fftCsv").disabled=!fftResult;
+  }
+  paintSpectrum(canvas,fftResult,fftSource?.color);
+}
+function scaleFor(s,selected){if(selected!=="auto"&&Number(selected)>0)return Number(selected);return s?Math.max(1e-9,Math.abs(s.min),Math.abs(s.max))/3.7:1}
+function paintScope(canvas,frame,sa="auto",sb="auto",level=0){
+  if(!frame){canvasEmpty(canvas,advText("Chờ tín hiệu / trigger","Waiting for signal / trigger"));return}
+  const a=frame.channels[0],b=frame.channels[1],scale=scaleFor(a.stats,sa),scaleB=scaleFor(b?.stats,sb),origin=frame.cross??frame.lo;
+  const p=canvasGrid(canvas,(frame.lo-origin),(frame.hi-origin),-4*scale,4*scale,"ms",a.unit,{scope:true});if(!p)return;
+  const X=x=>p.X(x-origin);paintLine(p,a.points,a.color,p.Y,X);if(b)paintLine(p,b.points,b.color,y=>p.Y(y*scale/scaleB),X);
+  const ctx=p.ctx;ctx.save();ctx.setLineDash([4,4]);ctx.strokeStyle=css("--mut");const zero=frame.cross===null?null:p.X(0),y=p.Y(level);
+  if(zero!==null){ctx.beginPath();ctx.moveTo(zero,p.t);ctx.lineTo(zero,p.t+p.ph);ctx.stroke()}
+  if(y>=p.t&&y<=p.t+p.ph){ctx.beginPath();ctx.moveTo(p.l,y);ctx.lineTo(p.l+p.pw,y);ctx.stroke()}
+  ctx.restore();
+  ctx.fillStyle=a.color||css("--acc");ctx.font="11px system-ui";ctx.textAlign="right";ctx.fillText("CH1 "+displayNum(scale)+" "+a.unit+"/div",p.l+p.pw-4,p.t+12);
+  if(b){ctx.fillStyle=b.color||css("--acc");ctx.fillText("CH2 "+displayNum(scaleB)+" "+b.unit+"/div",p.l+p.pw-4,p.t+25)}
+}
+function advScope(force=false){
+  const a=ch[$("scopeA").value],b=ch[$("scopeB").value],span=+$("scopeTime").value*10,lvl=Number($("scopeLevel").value),edge=$("scopeEdge").value,mode=$("scopeTrigger").value;
+  if(!Number.isFinite(lvl)){$("advancedStatus").textContent=advText("Mức trigger không hợp lệ","Invalid trigger level");return}
+  const key=[a?.id,a?.t.length,a?.t.at(-1),b?.id,b?.t.length,b?.t.at(-1),span,lvl,edge,mode].join("|");
+  const sourceChanged=a!==scopeSource||a?.t!==scopeSeries||b!==scopeSourceB||b?.t!==scopeSeriesB;
+  if(scopeState!=="stop"&&(force||key!==scopeKey||sourceChanged)){
+    if(sourceChanged){scopeHold=null;scopeSource=a;scopeSeries=a?.t;scopeSourceB=b;scopeSeriesB=b?.t}
+    scopeKey=key;
+    const f=scopeFrame(a,b,span,lvl,edge,scopeState==="single"?"normal":mode,scopeState==="single"?scopeAfter:-Infinity);
+    scopeWaiting=!f;
+    if(f){scopeHold=f;if(scopeState==="single")scopeState="stop"}
+    else if(scopeState==="run"&&mode==="auto")scopeHold=null;
+  }
+  paintScope($("advancedCanvas"),scopeHold,$("scopeScaleA").value,$("scopeScaleB").value,lvl);
+  const s=scopeHold?.channels[0]?.stats,u=scopeHold?.channels[0]?.unit||"";
+  $("advancedStatus").textContent=(scopeState==="single"?"SINGLE · "+advText("Chờ trigger","Waiting for trigger"):scopeState==="stop"?"STOP · "+advText("Giữ ảnh","Hold"):"RUN · "+(scopeWaiting?advText("Chờ trigger","Waiting for trigger"):scopeHold?.cross!=null?"Triggered":"Auto"))+(s?"  ·  "+scopeHold.channels[0].name+"  ·  f "+displayNum(s.freq,5)+" Hz  ·  P–P "+displayNum(s.pp,5)+" "+u+"  ·  RMS "+displayNum(s.rms,5)+" "+u+(s.gap?" · "+advText("Có gián đoạn","Gaps"):""):"");
+  $("scopeRun").classList.toggle("on",scopeState==="run");$("scopeStop").classList.toggle("on",scopeState==="stop");$("scopeSingle").classList.toggle("on",scopeState==="single");
+}
+for(const id of ["scopeScaleA","scopeScaleB"])$(""+id).innerHTML='<option value="auto">Auto</option>'+[.001,.002,.005,.01,.02,.05,.1,.2,.5,1,2,5,10,20,50,100,200,500,1000].map(v=>`<option value="${v}">${v}</option>`).join("");
+for(const id of ["fftChannel","fftN","fftWindow","fftDC"] )$(id).onchange=()=>advFFT(true);
+$("fftLive").onchange=()=>{if($("fftLive").checked)advFFT(true)};
+$("fftCalc").onclick=()=>advFFT(true);
+$("fftCsv").onclick=()=>{if(!fftResult)return;const r=fftResult;const out=["Frequency (Hz),Amplitude ("+String(r.unit).replace(/[\r\n,]/g,"")+")",...r.amp.map((v,k)=>k*r.df+","+v)].join("\n");dl("DTLab-FFT.csv",new Blob(["\ufeff"+out],{type:"text/csv;charset=utf-8"}))};
+for(const id of ["scopeA","scopeB","scopeTime","scopeEdge","scopeLevel","scopeTrigger"])$(id).onchange=()=>{scopeHold=null;scopeKey="";if(scopeState==="stop")scopeState="run";advScope(true)};
+for(const id of ["scopeScaleA","scopeScaleB"])$(id).onchange=()=>advScope(false);
+$("scopeRun").onclick=()=>{scopeState="run";scopeKey="";advScope(true)};
+$("scopeStop").onclick=()=>{scopeState="stop";advScope()};
+$("scopeSingle").onclick=()=>{scopeState="single";const c=ch[$("scopeA").value];scopeAfter=running||window.__dtlabShareReceiving?(c?.t.at(-1)??-Infinity):-Infinity;scopeKey="";advScope(true)};
+$("scopeAuto").onclick=()=>{$("scopeScaleA").value=$("scopeScaleB").value="auto";$("scopeTrigger").value="auto";$("scopeTime").value="10";const c=ch[$("scopeA").value],stats=c?.t.length?scopeStats(c,c.t[Math.max(0,c.t.length-2000)],c.t.at(-1)):null;if(stats?.freq){const target=200/stats.freq;const opts=[...$("scopeTime").options].map(o=>+o.value);$("scopeTime").value=String(opts.reduce((a,b)=>Math.abs(Math.log(a/target))<Math.abs(Math.log(b/target))?a:b))}$("scopeLevel").value=stats?String(Number(stats.mean.toPrecision(4))):"0";scopeState="run";scopeKey="";advScope(true)};
+function advancedTick(force=false){
+  if(!["fft","scope","layout"].includes(view))return;
+  const now=performance.now();if(!force&&now-advLast<(view==="fft"||view==="layout"?300:180))return;advLast=now;
+  advSelections();
+  if(view==="fft")advFFT(force);else if(view==="scope")advScope(force);else renderLayout();
+}
+function advancedViewChanged(){
+  $("advancedBar").hidden=!["fft","scope"].includes(view);
+  $("fftControls").hidden=view!=="fft";$("scopeControls").hidden=view!=="scope";
+  $("advancedCanvas").hidden=!["fft","scope"].includes(view);$("layoutGrid").hidden=view!=="layout";
+  if(view==="fft"||view==="scope")$("advancedStatus").textContent="";
+  if(view==="fft"){fftKey="";fftResult=null}
+  if(view==="scope"&&scopeState!=="stop"){scopeKey="";scopeHold=null}
+  if(["fft","scope","layout"].includes(view))requestAnimationFrame(()=>advancedTick(true));
+}
+
+const layoutPatterns=[
+ {id:"one",name:"Một ô",areas:["a"]},
+ {id:"cols",name:"2 cột",areas:["a b"]},
+ {id:"rows",name:"2 hàng",areas:["a","b"]},
+ {id:"top",name:"2 trên, 1 dưới",areas:["a b","c c"]},
+ {id:"bottom",name:"1 trên, 2 dưới",areas:["a a","b c"]},
+ {id:"left",name:"1 trái, 2 phải",areas:["a b","a c"]},
+ {id:"right",name:"2 trái, 1 phải",areas:["a c","b c"]},
+ {id:"grid",name:"4 ô",areas:["a b","c d"]},
+ {id:"triple",name:"3 cột",areas:["a b c"]},
+ {id:"stack",name:"3 hàng",areas:["a","b","c"]}
+];
+let layoutId="one",layoutCells=[],layoutPrefs=[{type:"graph",a:"",b:""},{type:"meters",a:"",b:""},{type:"fft",a:"",b:""},{type:"scope",a:"",b:""}];
+const layoutTypes=[["graph","Đồ thị"],["xy","Đồ thị X–Y"],["table","Bảng số liệu"],["meters","Đồng hồ số"],["fft","FFT"],["scope","Máy hiện sóng"]];
+const layoutAreas=p=>p.areas.map(row=>'"'+row+'"').join(" ");
+function configureLayoutGrid(el,p){el.style.gridTemplateAreas=layoutAreas(p);el.style.gridTemplateColumns="repeat("+p.areas[0].split(" ").length+",minmax(0,1fr))";el.style.gridTemplateRows="repeat("+p.areas.length+",minmax(0,1fr))"}
+function initLayoutChooser(){
+  const box=$("layoutChoices");for(const p of layoutPatterns){
+    const b=document.createElement("button");b.type="button";b.dataset.layout=p.id;b.title=p.name;
+    const ico=document.createElement("span");ico.className="layout-thumb";configureLayoutGrid(ico,p);
+    for(const key of new Set(p.areas.join(" ").split(" "))){const i=document.createElement("i");i.style.gridArea=key;ico.appendChild(i)}
+    const txt=document.createElement("span");txt.textContent=L(p.name);b.append(ico,txt);b.onclick=()=>{setLayout(p.id);$("layoutD").close()};box.appendChild(b);
+  }
+}
+function setLayout(id){
+  const p=layoutPatterns.find(p=>p.id===id);if(!p)return;
+  layoutId=id;for(const x of $("layoutChoices").children)x.classList.toggle("on",x.dataset.layout===id);
+  if(id==="one"){switchDisplayView("graph");return}
+  const root=$("layoutGrid");root.replaceChildren();configureLayoutGrid(root,p);layoutCells=[];
+  for(const [idx,key] of [...new Set(p.areas.join(" ").split(" "))].entries()){
+    const cell=document.createElement("section");cell.className="layout-cell";cell.style.gridArea=key;
+    const head=document.createElement("div");head.className="layout-head";
+    const type=document.createElement("select"),a=document.createElement("select"),b=document.createElement("select"),max=document.createElement("button");
+    type.setAttribute("aria-label","Kiểu hiển thị");a.setAttribute("aria-label","Kênh A");b.setAttribute("aria-label","Kênh B");max.type="button";max.textContent="⤢";max.title=L("Mở toàn màn hình đồ thị");
+    for(const [v,label] of layoutTypes){const o=document.createElement("option");o.value=v;o.textContent=L(label);type.appendChild(o)}
+    const pref=layoutPrefs[idx];type.value=pref.type;syncAdvSelect(a,false,activeId);if(ch[pref.a])a.value=pref.a;syncAdvSelect(b,true);if(ch[pref.b])b.value=pref.b;
+    const body=document.createElement("div");body.className="layout-data";const cv=document.createElement("canvas");cv.className="layout-canvas";const txt=document.createElement("div");txt.className="layout-text";body.append(cv,txt);
+    head.append(type,a,b,max);cell.append(head,body);root.append(cell);
+    const obj={type,a,b,cv,txt,pref,key:"",fft:null};layoutCells.push(obj);
+    const update=()=>{pref.type=type.value;pref.a=a.value;pref.b=b.value;obj.key="";renderLayout()};
+    type.onchange=a.onchange=b.onchange=update;
+    max.onclick=()=>{
+      if(ch[a.value]){activeId=Number(a.value);drawChips()}
+      switchDisplayView(type.value);
+      if(type.value==="fft"){advSelections();$("fftChannel").value=a.value;advFFT(true)}
+      if(type.value==="scope"){advSelections();$("scopeA").value=a.value;$("scopeB").value=b.value;scopeHold=null;scopeState="run";scopeKey="";advScope(true)}
+      if(type.value==="xy"){xySelects();$("xyX").value=a.value;if(ch[b.value])$("xyY").value=b.value;xyLastPaint="";xyRender(true)}
+    };
+  }
+  switchDisplayView("layout");renderLayout();
+}
+function layoutRange(points){
+  let lo=Infinity,hi=-Infinity;for(const p of points){lo=Math.min(lo,p[1]);hi=Math.max(hi,p[1])}if(!Number.isFinite(lo))return [-1,1];const pad=Math.max((hi-lo)*.08,Math.abs(lo)*.02,1e-6);return [lo-pad,hi+pad];
+}
+function renderLayout(){
+  if(view!=="layout")return;
+  for(const p of layoutCells){
+    syncAdvSelect(p.a);syncAdvSelect(p.b,true);
+    const c=ch[p.a.value],d=ch[p.b.value],type=p.type.value;
+    p.b.hidden=!(type==="xy"||type==="scope");
+    p.pref.a=p.a.value;p.pref.b=p.b.value;
+    const isText=type==="table"||type==="meters";p.cv.hidden=isText;p.txt.hidden=!isText;
+    if(type==="meters"&&c){
+      const reading=rmsEligible(c)?dmmReading(c):null,value=reading?reading.state==="ok"?reading.value:null:c.last??c.y.at(-1);
+      const key=[type,c.id,value,c.unit,c.name,c.color].join("|");if(p.key===key)continue;p.key=key;
+      const m=document.createElement("div");m.className="layout-meter";const v=document.createElement("strong"),n=document.createElement("span");v.textContent=displayNum(value,5)+" "+c.unit;v.style.color=c.color;n.textContent=c.name;m.append(n,v);p.txt.replaceChildren(m);continue
+    }
+    if(!c||!c.t.length){
+      if(isText)p.txt.textContent=L("Chưa có dữ liệu");else canvasEmpty(p.cv,L("Chưa có dữ liệu"));continue
+    }
+    const key=[type,c.id,c.t.length,c.t.at(-1),d?.id,d?.t.length,d?.t.at(-1),p.cv.clientWidth,p.cv.clientHeight].join("|");
+    if(key===p.key&&c.t===p.series&&d?.t===p.series2)continue;p.key=key;p.series=c.t;p.series2=d?.t;
+    if(type==="table"){
+      const table=document.createElement("table"),tr=document.createElement("tr");for(const label of ["t (s)",c.name+" ("+c.unit+")"]){const th=document.createElement("th");th.textContent=label;tr.appendChild(th)}table.appendChild(tr);
+      for(let i=Math.max(0,c.t.length-100);i<c.t.length;i++){const row=document.createElement("tr");for(const value of [displayNum(c.t[i]/1000,7),displayNum(c.y[i],6)]){const td=document.createElement("td");td.textContent=value;row.appendChild(td)}table.appendChild(row)}p.txt.replaceChildren(table);continue;
+    }
+    if(type==="fft"){try{const n=Math.min(1024,2**Math.floor(Math.log2(c.t.length)));paintSpectrum(p.cv,fftSpectrum(c,n),c.color)}catch(e){canvasEmpty(p.cv,e.message)}continue}
+    if(type==="scope"){paintScope(p.cv,scopeFrame(c,d,100,0,"up"),"auto","auto",0);continue}
+    if(type==="xy"){
+      if(!d){canvasEmpty(p.cv,advText("Chọn kênh X và Y","Choose X and Y channels"));continue}
+      const pts=[],step=Math.max(1,Math.ceil(c.t.length/1800));for(let i=0;i<c.t.length;i+=step){if(indexedFlag(c.overAt,i))continue;const y=at(d,c.t[i]);if(Number.isFinite(y))pts.push([c.y[i],y])}
+      if(!pts.length){canvasEmpty(p.cv,advText("Không có dữ liệu đồng bộ","No synchronized data"));continue}
+      const yr=layoutRange(pts),xr=layoutRange(pts.map(v=>[0,v[0]])),g=canvasGrid(p.cv,xr[0],xr[1],yr[0],yr[1],c.unit,d.unit);
+      if(g){g.ctx.fillStyle=d.color;for(const [x,y] of pts){g.ctx.beginPath();g.ctx.arc(g.X(x),g.Y(y),1.8,0,7);g.ctx.fill()}}continue;
+    }
+    const first=c.t[0],last=c.t.at(-1),pts=plotSamples(c,first,last,1600),range=layoutRange(pts),display=pts.map(x=>[x[0]/1000,x[1],x[2]]),g=canvasGrid(p.cv,first/1000,last/1000,range[0],range[1],"s",c.unit);paintLine(g,display,c.color);
+  }
+}
+$("bLayout").onclick=()=>{if(!$("layoutChoices").children.length)initLayoutChooser();for(const x of $("layoutChoices").children)x.classList.toggle("on",x.dataset.layout===layoutId);$("layoutD").showModal()};
+$("layoutClose").onclick=()=>$("layoutD").close();
+
 let shareLastPaint=-Infinity,shareLastLive=-Infinity;
 (function loop(){
   const receiving=!!window.__dtlabShareReceiving,now=performance.now();
   if((dirty||running)&&now-shareLastPaint>=(receiving?50:33)){draw();shareLastPaint=now;}
   if(now-shareLastLive>=(receiving?100:80)){updateLive();shareLastLive=now;}
+  advancedTick();
   requestAnimationFrame(loop);
 })();
 /* icon */
 (function(){
-const P={microphone:'<rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3M9 22h6"/>',ble:'<path d="M6.5 7.5l11 9-5.5 5v-19l5.5 5-11 9"/>',sim:'<path d="M3 12h4l3-8 4 16 3-8h4"/>',start:'<path d="M6 4l14 8-14 8z"/>',pause:'<path d="M8 4v16M16 4v16"/>',clear:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',csv:'<path d="M12 3v12M7 10l5 5 5-5M4 20h16"/>',png:'<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',xy:'<path d="M3 3v18h18"/><circle cx="7" cy="15" r="1"/><circle cx="12" cy="11" r="1"/><circle cx="17" cy="6" r="1"/>',graph:'<path d="M3 3v18h18"/><path d="M7 15l4-5 3 3 5-7"/>',table:'<rect x="3" y="4" width="18" height="16" rx="1"/><path d="M3 10h18M3 15h18M9 4v16"/>',meters:'<path d="M4 17a8 8 0 1 1 16 0"/><path d="M12 17l4-6"/>',pan:'<path d="M12 3v18M3 12h18M12 3l-3 3M12 3l3 3M12 21l-3-3M12 21l3-3M3 12l3-3M3 12l3 3M21 12l-3-3M21 12l-3 3"/>',delta:'<path d="M12 4l9 16H3z"/>',region:'<rect x="4" y="5" width="16" height="14" stroke-dasharray="3 3"/>',stats:'<path d="M3 3v18h18M7 17v-4M12 17v-7M17 17V6"/>',der:'<path d="M3 19c5 0 7-14 18-14"/><path d="M8 14l10-8" stroke-dasharray="2 3"/>',fit:'<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',crop:'<path d="M6 2v14a2 2 0 0 0 2 2h14M2 6h14a2 2 0 0 1 2 2v14"/>',cut:'<circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4L8.1 15.9M14.5 14.5L20 20M8.1 8.1L12 12"/>',speaker:'<path d="M11 5L6 9H3v6h3l5 4z"/><path d="M15 9a4 4 0 0 1 0 6M18 6a8 8 0 0 1 0 12"/>',device:'<rect x="5" y="2" width="14" height="20" rx="2"/><path d="M12 18h.01"/>',help:'<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 1-1 1.7M12 17v.01"/>',undo:'<path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/>',save:'<path d="M5 3h11l3 3v15H5z"/><path d="M8 3v6h7V3M8 21v-7h8v7"/>',open:'<path d="M3 7h6l2 2h10v10H3z"/>',layers:'<path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/>',manual:'<path d="M5 3l14 7-6 2-2 6z"/>',snap:'<circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/>',trig:'<path d="M3 18h6V6h6v12h6"/>',fx:'<path d="M4 4v16h16"/><path d="M7 14c2-8 4-8 6 0s4 8 6 0"/>',math:'<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 12h2M14 12h2M8 16h2M14 16h2"/>',smooth:'<path d="M3 12c3-6 5-6 7 0s4 6 7 0 3-3 4-2"/>',mode:'<path d="M3 17l5-6 4 3 6-8"/><circle cx="3" cy="17" r="1.3"/><circle cx="8" cy="11" r="1.3"/><circle cx="12" cy="14" r="1.3"/><circle cx="18" cy="6" r="1.3"/>'};
+const P={fft:'<path d="M3 20h18M5 20v-4M9 20V7M13 20v-9M17 20v-5M21 20v-2"/>',scope:'<rect x="2" y="4" width="20" height="16" rx="2"/><path d="M4 12h3l2-5 4 10 3-5h4"/>',microphone:'<rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3M9 22h6"/>',ble:'<path d="M6.5 7.5l11 9-5.5 5v-19l5.5 5-11 9"/>',sim:'<path d="M3 12h4l3-8 4 16 3-8h4"/>',start:'<path d="M6 4l14 8-14 8z"/>',pause:'<path d="M8 4v16M16 4v16"/>',clear:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',csv:'<path d="M12 3v12M7 10l5 5 5-5M4 20h16"/>',png:'<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',xy:'<path d="M3 3v18h18"/><circle cx="7" cy="15" r="1"/><circle cx="12" cy="11" r="1"/><circle cx="17" cy="6" r="1"/>',graph:'<path d="M3 3v18h18"/><path d="M7 15l4-5 3 3 5-7"/>',table:'<rect x="3" y="4" width="18" height="16" rx="1"/><path d="M3 10h18M3 15h18M9 4v16"/>',meters:'<path d="M4 17a8 8 0 1 1 16 0"/><path d="M12 17l4-6"/>',pan:'<path d="M12 3v18M3 12h18M12 3l-3 3M12 3l3 3M12 21l-3-3M12 21l3-3M3 12l3-3M3 12l3 3M21 12l-3-3M21 12l-3 3"/>',delta:'<path d="M12 4l9 16H3z"/>',region:'<rect x="4" y="5" width="16" height="14" stroke-dasharray="3 3"/>',stats:'<path d="M3 3v18h18M7 17v-4M12 17v-7M17 17V6"/>',der:'<path d="M3 19c5 0 7-14 18-14"/><path d="M8 14l10-8" stroke-dasharray="2 3"/>',fit:'<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',crop:'<path d="M6 2v14a2 2 0 0 0 2 2h14M2 6h14a2 2 0 0 1 2 2v14"/>',cut:'<circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4L8.1 15.9M14.5 14.5L20 20M8.1 8.1L12 12"/>',speaker:'<path d="M11 5L6 9H3v6h3l5 4z"/><path d="M15 9a4 4 0 0 1 0 6M18 6a8 8 0 0 1 0 12"/>',device:'<rect x="5" y="2" width="14" height="20" rx="2"/><path d="M12 18h.01"/>',help:'<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 1-1 1.7M12 17v.01"/>',undo:'<path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/>',save:'<path d="M5 3h11l3 3v15H5z"/><path d="M8 3v6h7V3M8 21v-7h8v7"/>',open:'<path d="M3 7h6l2 2h10v10H3z"/>',layers:'<path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/>',manual:'<path d="M5 3l14 7-6 2-2 6z"/>',snap:'<circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/>',trig:'<path d="M3 18h6V6h6v12h6"/>',fx:'<path d="M4 4v16h16"/><path d="M7 14c2-8 4-8 6 0s4 8 6 0"/>',math:'<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 12h2M14 12h2M8 16h2M14 16h2"/>',smooth:'<path d="M3 12c3-6 5-6 7 0s4 6 7 0 3-3 4-2"/>',mode:'<path d="M3 17l5-6 4 3 6-8"/><circle cx="3" cy="17" r="1.3"/><circle cx="8" cy="11" r="1.3"/><circle cx="12" cy="14" r="1.3"/><circle cx="18" cy="6" r="1.3"/>'};
 function ico(el,k,t){el.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true">'+P[k]+'</svg>';if(t)el.title=t;el.setAttribute("aria-label",el.title)}
 const Q={bBle:"ble",bSound:"microphone",bStart:"start",bPause:"pause",bClear:"clear",bCsv:"csv",bPng:"png",bAnalysis:"stats",bDer:"der",bFit:"fit",bMath:"math",bUsim:"fx",bTrig:"trig",bManual:"manual",bSnap:"snap",bOv:"layers",bSave:"save",bOpen:"open",bCrop:"crop",bCut:"cut",bUndo:"undo",bHelp:"help",bBuiltin:"device",bGen:"speaker"};
 Object.entries(Q).forEach(([id,k])=>{const e=$(id);ico(e,k,e.textContent.trim())});
@@ -3525,6 +4013,7 @@ EN.push(...[
 EN.push(...[["Sau khi bấm Bắt đầu, mẫu đầu tiên vượt ngưỡng theo cạnh đã chọn là mốc t = 0.","After you press Start, the first sample crossing the threshold in the selected direction marks t = 0."],["Bật Pre-trigger","Enable Pre-trigger"],["Thời gian trước ngưỡng","Pre-trigger time"],["Đơn vị Pre-trigger","Pre-trigger unit"],["Dữ liệu trước ngưỡng có thời gian âm. Thời gian đo được tính từ mốc 0.","Earlier samples have negative timestamps. Measurement time starts at zero."],["Thời gian Pre-trigger tối đa ở tốc độ này là ","Maximum pre-trigger time at this rate is "],["Nhập thời gian Pre-trigger từ 1 µs trở lên.","Enter a pre-trigger time of at least 1 µs."],["Hãy tạm dừng trước khi chỉnh Trigger.","Pause before changing the trigger."],["Hãy tắt Đo thủ công trước khi dùng Trigger.","Exit manual mode before using the trigger."],["Bấm Bắt đầu để xác nhận lần đo mới.","Press Start to confirm a new recording."],["Xóa dữ liệu hiện tại để bắt đầu lần đo mới với Trigger?","Clear current data to start a new triggered recording?"],["Đã bật trigger. Bấm Bắt đầu để chờ tín hiệu.","Trigger enabled. Press Start to wait for a crossing."],["Chọn lại kênh nguồn cho Trigger.","Select a new trigger source."],["Kênh nguồn đã bị gỡ. Trigger đã tắt.","Trigger source removed. Trigger is off."],["Cạnh","Edge"],["Mức","Level"]]);
 EN.push(["Thời gian đo tự đổi đơn vị. Để trống hoặc nhập 0 để đo liên tục đến khi dừng hoặc đầy bộ nhớ.","Measurement units switch automatically. Leave blank or enter 0 to record until stopped or the buffer is full."],["Thời gian đã đặt ","Requested duration "],["Giới hạn ở tốc độ này ","Limit at this rate "]);
 EN.push(["Cảm biến âm thanh","Sound sensors"],["Cảm biến BLE","BLE sensors"],[" cảm biến âm thanh. Bấm Bắt đầu để ghi."," sound channels. Press Start to record."],["Vui lòng đợi thao tác đang thực hiện hoàn tất.","Please wait for the current operation to finish."],["Chọn micro rồi thêm cảm biến. Android sẽ yêu cầu quyền khi mở micro.","Choose a microphone and add the selected sensors. Allow access when prompted."],["Micro đã dừng. Bấm Đổi micro để mở lại.","The microphone is off. Press Switch microphone to restart it."]);
+EN.push(...[["Công thức tùy ý", "Custom formula"], ["Máy hiện sóng", "Oscilloscope"], ["Bố trí", "Layout"], ["Một ô", "Single view"], ["2 cột", "2 columns"], ["2 hàng", "2 rows"], ["3 cột", "3 columns"], ["3 hàng", "3 rows"], ["4 ô", "4 panels"], ["2 trên, 1 dưới", "2 top, 1 bottom"], ["1 trên, 2 dưới", "1 top, 2 bottom"], ["1 trái, 2 phải", "1 left, 2 right"], ["2 trái, 1 phải", "2 left, 1 right"], ["Công thức", "Formula"], ["Tên kênh mới", "New channel name"], ["Đơn vị", "Unit"], ["Cửa sổ", "Window"], ["Bỏ DC", "Remove DC"], ["Trực tiếp", "Live"], ["Tính FFT", "Compute FFT"], ["Lưu phổ CSV", "Export spectrum CSV"], ["Kênh tham chiếu khi chỉ dùng t/hằng số", "Reference channel for time/constants"]]);
 const ENS=EN.slice().sort((a,b)=>b[0].length-a[0].length);
 function trn(s){let r=s;for(const[k,e]of ENS){if(r.includes(k))r=r.split(k).join(e)}return r}
 const L=s=>lang==="en"?trn(s):s;
@@ -3550,7 +4039,7 @@ $("bLang").onclick=()=>setLang(lang==="en"?"vi":"en");
 const labels={"bBle": "Cảm biến BLE", "bSound":"Cảm biến âm thanh", "bUsim": "Cảm biến giả lập", "bBuiltin": "Cảm biến tích hợp", "bGen": "Máy phát sóng", "bOpen": "Mở kết quả", "bSave": "Lưu kết quả", "bCsv": "Xuất CSV", "bPng": "Lưu ảnh PNG", "bTrig": "Trigger", "bManual": "Đo thủ công", "bOv": "So sánh lần đo", "bSnap": "Lấy mẫu", "bClear": "Xóa dữ liệu", "bStart": "Bắt đầu", "bPause": "Tạm dừng", "bFit": "Toàn bộ", "bAnalysis": "Thống kê và hồi quy", "bDer": "Đạo hàm", "bMath": "Tính toán đồ thị", "bCrop": "Giữ vùng chọn", "bCut": "Cắt vùng chọn", "bUndo": "Hoàn tác"};
 function addLabel(el,text){const span=document.createElement('span');span.className='sl-btn-label';span.textContent=text;el.appendChild(span)}
 Object.entries(labels).forEach(([id,text])=>addLabel($(id),text));
-const viewNames={graph:'Đồ thị',xy:'Đồ thị X–Y',table:'Bảng số liệu',meters:'Đồng hồ số'},toolNames={pan:'Kéo / Zoom',delta:'Đo 2 điểm',region:'Chọn vùng'};
+const viewNames={graph:'Đồ thị',xy:'Đồ thị X–Y',table:'Bảng số liệu',meters:'Đồng hồ số',fft:'FFT',scope:'Máy hiện sóng'},toolNames={pan:'Kéo / Zoom',delta:'Đo 2 điểm',region:'Chọn vùng'};
 document.querySelectorAll('.vw').forEach(b=>addLabel(b,viewNames[b.dataset.v]));
 document.querySelectorAll('.tl').forEach(b=>addLabel(b,toolNames[b.dataset.t]));
 // Retain direct user gesture for BLE, downloads and modal actions.
