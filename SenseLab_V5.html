@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="application-version" content="5.16.2">
-<title>DTLab v5.16.2 – Thu thập dữ liệu thí nghiệm</title>
+<meta name="application-version" content="5.16.3">
+<title>DTLab v5.16.3 – Thu thập dữ liệu thí nghiệm</title>
 <style>
 :root{--bg:#f3f5f9;--panel:#fff;--ink:#14213d;--mut:#5d6b85;--line:#d9dfeb;--acc:#0b3d91;--acc2:#e8eefb;--grid:#e6eaf2;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1424;--panel:#161e33;--ink:#e6ebf7;--mut:#93a0bd;--line:#2a3550;--acc:#6ea0ff;--acc2:#1d2a4a;--grid:#232d47}}
@@ -580,7 +580,28 @@ main{container-type:inline-size}
 <style id="dtlabVideoWizard">
 #videoTrackD{max-height:94dvh}#vtWizardHead{padding:10px 12px;background:var(--bg);border:1px solid var(--line);border-radius:9px;margin:0 0 8px}#vtWizardHead .vt-wiz-line{display:flex;align-items:center;gap:10px;flex-wrap:wrap}#vtWizardCount{font-size:12px;font-weight:650;color:var(--acc)}#vtWizardTitle{font-size:15px;color:var(--ink)}#vtWizardProgress{width:100%;height:5px;accent-color:var(--acc);display:block;margin:6px 0}#vtWizardDesc{font-size:12px;margin:4px 0 0;color:var(--mut);line-height:1.35}#vtReviewSummary{font-size:13px;line-height:1.4;font-weight:600;color:var(--ink);margin:6px 0}#videoTrackD .vt-wiz-footer{position:sticky;bottom:0;z-index:2;background:var(--panel,var(--bg));border-top:1px solid var(--line);padding:8px 0 0;margin-bottom:0;justify-content:flex-start}#videoTrackD .vt-wiz-space{flex:1 1 auto}#videoTrackD #vtCanvas{max-height:51dvh}#videoTrackD #vtSamples,#videoTrackD #vtFitMode{min-height:44px;max-width:100%;padding:5px;border-radius:7px}#videoTrackD #vtStatus{margin:5px 0;min-height:1em}#videoTrackD #vtStepReview #vtNote{margin:4px 0}#videoTrackD #vtStepTrack #vtMultiHint{display:none}#videoTrackD #vtStepTrack .vt-row{margin:4px 0}@media(max-width:520px){#videoTrackD #vtCanvas{max-height:42dvh}#videoTrackD .vt-wiz-footer button{flex:0 1 auto!important;min-width:72px}#videoTrackD .vt-wiz-space{display:none}#vtWizardHead{padding:8px}#videoTrackD .vt-wiz-footer{justify-content:flex-end}}
 </style>
-<style>#vtRangePanel{border:1px solid var(--line);border-radius:8px;padding:6px 9px;margin:5px 0}#vtRangeBar{position:relative;height:7px;border-radius:5px;background:var(--line);overflow:hidden;margin:6px 0}#vtRangeFill{position:absolute;top:0;height:100%;background:#2477b3;border-radius:4px}#vtRangeInfo{font-size:12px;color:var(--mut);white-space:normal}#vtRangeFields input{width:78px}#vtRangeFields button{font-size:12px}#vtRangeMode{min-height:36px}</style></head>
+<style>#vtRangePanel{border:1px solid var(--line);border-radius:8px;padding:6px 9px;margin:5px 0}#vtRangeBar{position:relative;height:7px;border-radius:5px;background:var(--line);overflow:hidden;margin:6px 0}#vtRangeFill{position:absolute;top:0;height:100%;background:#2477b3;border-radius:4px}#vtRangeInfo{font-size:12px;color:var(--mut);white-space:normal}#vtRangeFields input{width:78px}#vtRangeFields button{font-size:12px}#vtRangeMode{min-height:36px}</style><style>
+/* Compact electrical sensor cards: dedicated reading line, mode beside controls. */
+#chips .chip.rms-chip{grid-template-columns:20px minmax(0,1fr) auto;gap:3px 5px;align-content:start}
+#chips .chip.rms-chip .cvv{grid-column:1/-1;grid-row:2;display:flex;align-items:baseline;gap:4px;white-space:nowrap;overflow-wrap:normal;min-height:27px}
+#chips .chip.rms-chip .cvv b{display:inline-block;min-width:7ch;text-align:right;font-variant-numeric:tabular-nums;font-feature-settings:"tnum";letter-spacing:-.5px}
+#chips .chip.rms-chip .sl-dmm-controls{grid-column:1/3;grid-row:3;margin:0;align-self:center;align-items:stretch;min-width:0;gap:2px}
+#chips .chip.rms-chip .sl-dmm-mode{width:100%;min-width:0;max-width:100%;min-height:36px!important;height:36px;font-size:11px!important;padding:3px 4px!important;text-align:left;border-radius:7px}
+#chips .chip.rms-chip .cbt{grid-column:3;grid-row:3;gap:2px;align-self:center}
+#chips .chip.rms-chip .sl-dmm-note{grid-column:1/-1;text-align:left;font-size:10px;line-height:1.2;word-break:normal}
+#chips .chip.rms-chip .sl-dmm-note[hidden]{display:none}
+@media(pointer:coarse){#chips .chip.rms-chip .sl-dmm-mode{height:40px;min-height:40px!important}}
+@media(max-width:900px) and (orientation:landscape),(max-height:540px) and (orientation:landscape){
+ #chips .chip.rms-chip .cvv{grid-column:1/3;grid-row:2;gap:2px}
+ #chips .chip.rms-chip .cvv b{font-size:18px;min-width:0}
+ #chips .chip.rms-chip .sl-dmm-controls{grid-column:3;grid-row:2;width:78px;max-width:100%}
+ #chips .chip.rms-chip .cbt{grid-column:1/-1;grid-row:3;justify-content:flex-end}
+}
+@media(max-width:720px) and (orientation:portrait){
+ #chips .chip.rms-chip{min-width:224px;max-width:244px}
+}
+</style>
+</head>
 <body>
 <header id="slHeader"><div class="sl-brand"><span class="sl-logo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 15h4l3-9 4 13 3-7h4"/></svg></span><h1>DTLab</h1></div><div class="sl-head-actions"><button type="button" id="bHome" title="Trang chủ – Phiên mới" aria-label="Trang chủ – Phiên mới" translate="no"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg><span>Home</span></button><details class="sl-menu" id="sensorMenu"><summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h3l3-7 4 14 3-7h3"/></svg><span>Cảm biến</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><div class="sl-popup"><button id="bJoinShare" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5a10 10 0 0 0 0 14M19 5a10 10 0 0 1 0 14M8.5 8.5a5 5 0 0 0 0 7M15.5 8.5a5 5 0 0 1 0 7M12 14v7"/><circle cx="12" cy="12" r="2"/></svg><span class="sl-btn-label">Trạm chia sẻ</span></button><button id="bBle">Cảm biến BLE</button><button id="bBuiltin">Cảm biến tích hợp</button><button id="bSound">Cảm biến âm thanh</button><button id="bUsim">Tạo cảm biến giả lập (nhập hàm số)</button><button id="bGen">Phát sóng (sine, vuông)</button></div></details><details class="sl-menu" id="fileMenu"><summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v10H3z"/></svg><span>Tệp</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><div class="sl-popup"><button id="bLessons" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h6a3 3 0 0 1 3 3v12a3 3 0 0 0-3-3H4z M13 8a3 3 0 0 1 3-3h5v12h-5a3 3 0 0 0-3 3"/></svg><span class="sl-btn-label">Thư viện bài thí nghiệm</span></button><button id="bVideoTrack" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 4v16M17 4v16M3 9h4m-4 6h4m10-6h4m-4 6h4m-11-6 4 3-4 3z"/></svg><span class="sl-btn-label">Phân tích video chuyển động</span></button><button id="bOpen">Mở kết quả đo (.dt)</button><button id="bSave">Lưu kết quả đo (.dt)</button><button id="bCsv">Xuất CSV</button><button id="bLongXlsx"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 8h18M9 8v13M15 8v13M3 14h18"/></svg><span class="sl-btn-label">Xuất Excel (.xlsx)</span></button><button id="bLongRecords"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 12a9 9 0 1 0 2.5-6.2L3 8"/><path d="M3 3v5h5m4-1v5l3 2"/></svg><span class="sl-btn-label">Bản ghi lưu tự động</span></button><button id="bPng">Lưu ảnh PNG</button><button id="bOffline" type="button"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="6" y="6" width="12" height="12" rx="2"/><rect x="9" y="9" width="6" height="6" rx="1"/><path d="M9 3v3m6-3v3M9 18v3m6-3v3M3 9h3m-3 6h3m12-6h3m-3 6h3"/></svg><span class="sl-btn-label">Thí nghiệm lưu trên cảm biến</span></button><button id="bAbout" type="button"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg><span class="sl-btn-label">Thông tin phần mềm</span></button><input type="file" id="fOpen" accept=".dt,.json,application/json,application/octet-stream,text/plain" style="display:none"></div></details><button id="bShare" disabled title="Chỉ dùng trên ứng dụng Windows và Android" aria-label="Share"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 10.5 6.8-4m-6.8 7 6.8 4"/></svg><span>Share</span></button></div><div class="sl-head-end"><button type="button" id="bAsk" aria-haspopup="dialog" aria-controls="askD" translate="no"><span id="askLabel">Hỏi DTLab</span></button><button id="bHelp">Hướng dẫn sử dụng</button><button id="bFullscreen" title="Toàn màn hình" aria-label="Toàn màn hình" style="min-width:44px;min-height:44px"></button><button id="bTheme" title="Chế độ nền sáng / tối" aria-label="Chế độ nền sáng / tối"></button><button id="bLang" title="Ngôn ngữ / Language" style="min-width:40px;font-weight:600">VI</button></div></header>
 <div id="rot">Xoay ngang điện thoại để đồ thị có nhiều không gian hơn.</div>
@@ -1033,26 +1054,42 @@ function dmmMarkup(c,prefix){
   const mode=dmmMode(c),opts=[["DC","DC ⎓"],["AC","AC ∿"],["ACDC","AC + DC"],["INST","Tức thời"]];
   return '<div class="sl-dmm-controls" id="'+prefix+c.id+'"><select class="sl-dmm-mode" data-dmm-id="'+c.id+'" aria-label="Chế độ đồng hồ AC/DC">'+opts.map(([key,label])=>'<option value="'+key+'"'+(key===mode?' selected':'')+'>'+label+'</option>').join("")+'</select><small class="sl-dmm-note" hidden></small></div>';
 }
+
+function instantaneousReading(c){
+  const now=performance.now(),en=document.documentElement.lang==="en",connected=!!c.src&&sourceLinks.has(c.src)&&!c.archive&&!c.fromFile;
+  const recorded=!c.shareRemote&&!!(c.archive||c.fromFile||(!connected&&c.t?.length));
+  const hz=Number(srcCaps[c.src]?.current)||Number($("rate").value)||0;
+  const freshness=Math.max(1000,hz>0?3*1000/hz:0);
+  const seen=c.liveSeen??c.rmsLive?.seen;
+  const range=dmmRange(c);
+  let state="ok",value=c.last,note="";
+  if(connected&&Number.isFinite(seen)&&now-seen>freshness){state="stale";note=en?"No recent samples":"Không có mẫu mới"}
+  else if((recorded&&indexedFlag(c.overAt,(c.t?.length||0)-1))||(!recorded&&range!==null&&Number.isFinite(c.raw)&&Math.abs(c.raw)>range)){
+    state="over";note=range===null?(en?"Over range":"Vượt dải đo"):(en?"Over range (±"+range+" "+c.unit+")":"Vượt dải ±"+range+" "+c.unit);
+  }else if(!Number.isFinite(value)){state="waiting";note=en?"Waiting for samples":"Chưa đủ mẫu"}
+  else if(recorded){note=en?"Recorded data":"Dữ liệu đã ghi"}
+  return {mode:"INST",state,value:state==="ok"?value:null,note,when:now,window:rmsWindowMs,recorded};
+}
 function dmmReading(c){
-  const mode=dmmMode(c),r=rmsRead(c),en=document.documentElement.lang==="en";
+  const mode=dmmMode(c);if(mode==="INST")return instantaneousReading(c);
+  const r=rmsRead(c),en=document.documentElement.lang==="en";
   let value=null,note="",state="waiting";
   if(r.state==="stale"){note=en?"No recent samples":"Không có mẫu mới";state="stale";}
   else if(r.over){
     const range=dmmRange(c);note=en?"Over range (±"+range+" "+c.unit+")":"Vượt dải ±"+range+" "+c.unit;state="over";
-  }else if(mode==="INST"&&c.last!=null&&Number.isFinite(c.last)){value=c.last;state="ok";}
-  else if(mode==="DC"&&Number.isFinite(r.mean)){value=r.mean;state="ok";}
+  }else if(mode==="DC"&&Number.isFinite(r.mean)){value=r.mean;state="ok";}
   else if((mode==="AC"||mode==="ACDC")&&r.state==="ok"){
     value=mode==="AC"?r.ac:r.value;state="ok";
     if(r.rate<250)note=en?"Low rate for 50/60 Hz AC":"Tốc độ thấp cho AC 50/60 Hz";
   }else{note=en?"Waiting for samples":"Chưa đủ mẫu";}
   if(state==="ok"&&r.recorded&&!note)note=en?"Recorded data":"Dữ liệu đã ghi";
   // Like a DMM: refresh the large digits a few times per second, not each ADC sample.
-  const prior=c.dmmDisplay,now=performance.now(),hold=mode==="INST"?0:Math.max(200,Math.min(500,rmsWindowMs));
+  const prior=c.dmmDisplay,now=performance.now(),hold=Math.max(200,Math.min(500,rmsWindowMs));
   if(prior&&prior.mode===mode&&prior.state===state&&state==="ok"&&
      prior.window===rmsWindowMs&&prior.note===note&&now-prior.when<hold){
     return prior;
   }
-  const result={mode,state,value,note,when:now,window:rmsWindowMs};
+  const result={mode,state,value,note,when:now,window:rmsWindowMs,recorded:!!r.recorded};
   c.dmmDisplay=result;return result;
 }
 function dmmText(c,r,unit=false){
@@ -1065,13 +1102,15 @@ function dmmApply(c,prefix,reading){
   const el=$(prefix+c.id);if(!el)return;
   const r=reading||dmmReading(c),sel=el.querySelector("select"),small=el.querySelector(".sl-dmm-note");
   if(sel.value!==r.mode)sel.value=r.mode;
-  if(small.textContent!==r.note)small.textContent=r.note;
-  small.hidden=!r.note;
+  const note=prefix==="dmmChip"&&r.recorded&&(r.note==="Recorded data"||r.note==="Dữ liệu đã ghi")?"":r.note;
+  if(small.textContent!==note)small.textContent=note;
+  if(small.hidden!==!note)small.hidden=!note;
   const en=document.documentElement.lang==="en",mode=r.mode;
   const title=mode==="DC"?(en?"DC mean (signed)":"Giá trị trung bình DC có dấu"):
     mode==="AC"?(en?"True RMS of the AC component, DC removed":"True RMS thành phần xoay chiều, loại bỏ DC"):
     mode==="ACDC"?(en?"Total true RMS, including DC":"True RMS tổng, bao gồm DC"):(en?"Latest instantaneous sample":"Mẫu tức thời mới nhất");
   if(el.title!==title)el.title=title;
+  if(sel.title!==title)sel.title=title;
 }
 document.addEventListener("change",e=>{
   const el=e.target.closest?.(".sl-dmm-mode");
@@ -1144,7 +1183,7 @@ function push(id,t,v,rmsStamp,rmsClock){
   if(running&&(!Number.isFinite(t)||t<0||(c.lastInput!=null&&t<=c.lastInput)))return;
   c.raw=v;(c.rb||(c.rb=[])).push(v);if(c.rb.length>20)c.rb.shift();v=calib(c,v);c.cv=v;v-=c.off;
   if(!Number.isFinite(v))return;
-  c.last=v;
+  c.last=v;if(rmsEligible(c))c.liveSeen=performance.now();
   rmsSample(c,rmsStamp===undefined?(running?t:performance.now()):rmsStamp,v,rmsClock||(running?"simulated":"host"));
   if(!running)return;
   c.lastInput=t;
@@ -2488,9 +2527,10 @@ function drawChips(){
   const el=$("chips");el.innerHTML="";
   const ids=Object.keys(ch);if(!ids.length){el.innerHTML='<span style="color:var(--mut)">Chưa có cảm biến.</span>';return}
   ids.forEach(id=>{const c=ch[id],d=document.createElement("div"),link=c.fromFile?null:sourceLinks.get(c.src),offline=c.fromFile||!!c.src&&!link;
-    if(c.shareRemote)d.dataset.shared="1";d.className="chip"+(c.vis?"":" off")+(+id===activeId?" act":"");d.style.borderColor=c.color;d.style.setProperty("--channel",c.color);d.title="Tích ô vuông để hiện/ẩn đồ thị. Nhấn vào thẻ để chọn kênh chính.";
-    d.innerHTML=`<input type="checkbox" aria-label="Hiển thị ${channelNameHTML(c.name)}" ${c.vis?"checked":""} style="accent-color:${c.color};width:16px;height:16px;margin:0;cursor:pointer"><span class="cn"><span class="sl-channel-name">${channelNameHTML(c.name)}</span>${offline?'<small class="sl-offline">'+(c.shareRemote?'Dữ liệu chia sẻ':(c.archive||c.fromFile)?'Thí nghiệm đã lưu':'Đã ngắt kết nối')+'</small>':""}<small id="slTransport${id}" class="sl-transport" hidden></small></span><div class="cvv"><b id="cv${id}">–</b> <span class="cu">${c.unit}</span><small id="slRange${id}" class="sl-range-alert" hidden></small>${dmmMarkup(c,"dmmChip")}</div><div class="cbt"><button type="button" class="colorbtn" title="Cài đặt cảm biến" aria-label="Cài đặt cảm biến"><span class="sl-color-dot" aria-hidden="true"></span></button>${c.sid===2?'<button class="calbtn" title="Hiệu chuẩn pH 2 điểm" aria-label="Hiệu chuẩn pH"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3M8 15h8"/></svg></button>':""}<button class="tare" title="Tare: đặt giá trị hiện tại về 0" aria-label="Tare ${channelNameHTML(c.name)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1" fill="currentColor"/></svg></button>${link?'<button class="delbtn disconnectbtn" title="Ngắt kết nối" aria-label="Ngắt kết nối" '+(link.closing?'disabled':'')+'>×</button>':c.der||c.usim||c.bsen||offline?'<button class="delbtn" title="Xóa kênh" aria-label="Xóa kênh">×</button>':""}</div>`;
-    d.onclick=e=>{if(e.target.closest(".sl-dmm-controls"))return;if(e.target.closest(".colorbtn")){openChannelColor(c,e.target.closest(".colorbtn"));return}if(e.target.closest(".disconnectbtn")){disconnectSource(c.src);return}if(e.target.closest(".delbtn")){if(c.t.length||Object.values(ch).some(d=>d.der&&d.t.length&&(d.der.a===+c.id||d.der.b===+c.id)))guardChange("remove",()=>{markChanged();rmCh(c.id)});else rmCh(c.id);return}if(e.target.closest(".calbtn")){openCal(c);return}if(e.target.closest(".tare")){tare(c);return}if(e.target.type==="checkbox"){c.vis=e.target.checked}else{activeId=+id}drawChips();dirty=true};el.appendChild(d)});
+    if(c.shareRemote)d.dataset.shared="1";d.className="chip"+(rmsEligible(c)?" rms-chip":"")+(c.vis?"":" off")+(+id===activeId?" act":"");d.style.borderColor=c.color;d.style.setProperty("--channel",c.color);d.title="Tích ô vuông để hiện/ẩn đồ thị. Nhấn vào thẻ để chọn kênh chính.";
+    const initial=rmsEligible(c)?dmmReading(c):null,display=initial?dmmText(c,initial):c.last==null?"–":measurementValue(c,c.last,c.soundRefDbA===45?1:2);
+    d.innerHTML=`<input type="checkbox" aria-label="Hiển thị ${channelNameHTML(c.name)}" ${c.vis?"checked":""} style="accent-color:${c.color};width:16px;height:16px;margin:0;cursor:pointer"><span class="cn"><span class="sl-channel-name">${channelNameHTML(c.name)}</span>${offline?'<small class="sl-offline">'+(c.shareRemote?'Dữ liệu chia sẻ':(c.archive||c.fromFile)?'Thí nghiệm đã lưu':'Đã ngắt kết nối')+'</small>':""}<small id="slTransport${id}" class="sl-transport" hidden></small></span><div class="cvv"><b id="cv${id}">${display}</b> <span class="cu">${c.unit}</span><small id="slRange${id}" class="sl-range-alert" hidden></small></div>${dmmMarkup(c,"dmmChip")}<div class="cbt"><button type="button" class="colorbtn" title="Cài đặt cảm biến" aria-label="Cài đặt cảm biến"><span class="sl-color-dot" aria-hidden="true"></span></button>${c.sid===2?'<button class="calbtn" title="Hiệu chuẩn pH 2 điểm" aria-label="Hiệu chuẩn pH"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3M8 15h8"/></svg></button>':""}<button class="tare" title="Tare: đặt giá trị hiện tại về 0" aria-label="Tare ${channelNameHTML(c.name)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1" fill="currentColor"/></svg></button>${link?'<button class="delbtn disconnectbtn" title="Ngắt kết nối" aria-label="Ngắt kết nối" '+(link.closing?'disabled':'')+'>×</button>':c.der||c.usim||c.bsen||offline?'<button class="delbtn" title="Xóa kênh" aria-label="Xóa kênh">×</button>':""}</div>`;
+    d.onclick=e=>{if(e.target.closest(".sl-dmm-controls"))return;if(e.target.closest(".colorbtn")){openChannelColor(c,e.target.closest(".colorbtn"));return}if(e.target.closest(".disconnectbtn")){disconnectSource(c.src);return}if(e.target.closest(".delbtn")){if(c.t.length||Object.values(ch).some(d=>d.der&&d.t.length&&(d.der.a===+c.id||d.der.b===+c.id)))guardChange("remove",()=>{markChanged();rmCh(c.id)});else rmCh(c.id);return}if(e.target.closest(".calbtn")){openCal(c);return}if(e.target.closest(".tare")){tare(c);return}if(e.target.type==="checkbox"){c.vis=e.target.checked}else{activeId=+id}drawChips();dirty=true};el.appendChild(d);if(initial)dmmApply(c,"dmmChip",initial)});
 }
 const RNG={1:[0,100],2:[0,14],3:[-10,10],4:[-12,12],5:[-3,3],6:[0,1000],7:[40,200],8:[0,50]};
 function niceUp(x){const p=Math.pow(10,Math.floor(Math.log10(x))),f=x/p;return(f<=1?1:f<=2?2:f<=5?5:10)*p}
@@ -2520,17 +2560,18 @@ function setGauge(c){const e=$("mv"+c.id);if(!e)return;
   const a=v==null?-60:Math.max(-66,Math.min(66,-60+120*(v-rg[0])/(rg[1]-rg[0])));$("nd"+c.id).style.transform=`rotate(${a}deg)`}
 let archiveTablePage=0,archiveTableKey="",archiveTableId=null,archiveTableFollow=true;
 function secondsText(t){return (t/1000).toFixed(9).replace(/(\.\d{6})0{3}$/, "$1")}
-function updateLive(){
-  {const ok=!window.__dtlabShareReceiving&&tool==="region"&&sel&&Math.abs(sel[1]-sel[0])>1e-9;$("bCrop").disabled=$("bCut").disabled=!ok;$("bUndo").disabled=!undoS.length}
-  if($("calD").open&&calCh&&calCh.raw!=null)$("rlive").textContent=calCh.raw.toFixed(3);
+function updateChipReadings(){
   Object.values(ch).forEach(c=>{
     const e=$("cv"+c.id),r=rmsEligible(c)?dmmReading(c):null;
     if(e){const v=r?dmmText(c,r):c.last==null?"–":measurementValue(c,c.last,c.soundRefDbA===45?1:2);if(e.textContent!==v)e.textContent=v}
-    const tr=$("slTransport"+c.id),health=tr&&streamHealth(c);
-    if(tr){tr.hidden=!health;if(health){const t=typeof health==="string"?health:health.text;if(tr.textContent!==t)tr.textContent=t;tr.classList.toggle("warn",!!health.warning)}}
-    const alert=$("slRange"+c.id);if(alert)alert.hidden=true;
+    // Transport diagnostics remain available internally; hidden card text never triggers layout/DOM work.
+    const alert=$("slRange"+c.id);if(alert&&!alert.hidden)alert.hidden=true;
     if(r)dmmApply(c,"dmmChip",r);
   });
+}
+function updateLive(){
+  {const ok=!window.__dtlabShareReceiving&&tool==="region"&&sel&&Math.abs(sel[1]-sel[0])>1e-9;$("bCrop").disabled=$("bCut").disabled=!ok;$("bUndo").disabled=!undoS.length}
+  if($("calD").open&&calCh&&calCh.raw!=null)$("rlive").textContent=calCh.raw.toFixed(3);
   // Hide the onboarding message as soon as a sensor is ready, even before recording.
   const hasSensor=!!window.__dtlabShareReceiving&&Object.keys(ch).length>0||bleN>0||simOn||Object.keys(USIM).length>0||Object.keys(BSEN).length>0;
   const showEmpty=!["xy","fft","scope","layout"].includes(view)&&!hasSensor&&(view==="graph"?!hasData()&&!runs.length:!Object.keys(ch).length);
@@ -2931,7 +2972,7 @@ function clearAll(){if(window.__dtlabShareReceiving)return;
   longCheckpoint(true,true);
   anClear();undoS.length=0;requiresFreshRun=false;capacityReached=false;
   Object.values(ch).forEach(c=>{
-    c.t=[];c.y=[];c.last=null;c.overAt=[];c.breaks=[];delete c.impactBridge;c.nextA=c.nextB=0;
+    c.t=[];c.y=[];c.last=null;delete c.liveSeen;c.overAt=[];c.breaks=[];delete c.impactBridge;c.nextA=c.nextB=0;
     c.splitNext=c.skipBoundary=false;delete c.lastInput;delete c.periodMs;delete c.savedRange;
     c.fromFile=false;rmsReset(c);
   });
@@ -4299,9 +4340,10 @@ function renderLayout(force=false){
 $("bLayout").onclick=()=>{if(!$("layoutChoices").children.length)initLayoutChooser();for(const x of $("layoutChoices").children)x.classList.toggle("on",x.dataset.layout===layoutId);$("layoutD").showModal()};
 $("layoutClose").onclick=()=>$("layoutD").close();
 
-let shareLastPaint=-Infinity,shareLastLive=-Infinity;
+let shareLastPaint=-Infinity,shareLastLive=-Infinity,chipLastLive=-Infinity;
 (function loop(){
   const receiving=!!window.__dtlabShareReceiving,now=performance.now();
+  if(now-chipLastLive>=(receiving?100:40)){updateChipReadings();chipLastLive=now;}
   if((dirty||running)&&now-shareLastPaint>=(receiving?50:33)){draw();shareLastPaint=now;}
   if(now-shareLastLive>=(receiving?100:80)){updateLive();shareLastLive=now;}
   advancedTick();
