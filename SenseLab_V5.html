@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="application-version" content="5.16.7">
-<title>DTLab v5.16.7 – Thu thập dữ liệu thí nghiệm</title>
+<meta name="application-version" content="5.16.8">
+<title>DTLab v5.16.8 – Thu thập dữ liệu thí nghiệm</title>
 <style>
 :root{--bg:#f3f5f9;--panel:#fff;--ink:#14213d;--mut:#5d6b85;--line:#d9dfeb;--acc:#0b3d91;--acc2:#e8eefb;--grid:#e6eaf2;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1424;--panel:#161e33;--ink:#e6ebf7;--mut:#93a0bd;--line:#2a3550;--acc:#6ea0ff;--acc2:#1d2a4a;--grid:#232d47}}
@@ -1003,7 +1003,7 @@ function rmsSample(c,t,v,source){
   const gapLimit=Math.max(rmsWindowMs*0.25,hz>0?3*1000/hz:0);
   if(!r||r.source!==source||r.window!==rmsWindowMs||
       t<r.last||t-r.last>gapLimit){
-    r=c.rmsLive={source,window:rmsWindowMs,points:[],head:0,sum:0,sumV:0,over:0,last:t,seen:now};
+    r=c.rmsLive={source,window:rmsWindowMs,points:[],head:0,sum:0,sumV:0,over:0,last:t,seen:now,previewStamp:t,previewHost:now};
   }
   const range=dmmRange(c),over=range!==null&&Number.isFinite(c.raw)&&Math.abs(c.raw)>range?1:0;
   r.points.push([t,v*v,v,over]);r.sum+=v*v;r.sumV+=v;r.over+=over;r.last=t;r.seen=now;
@@ -1055,6 +1055,16 @@ function dmmMarkup(c,prefix){
   return '<div class="sl-dmm-controls" id="'+prefix+c.id+'"><select class="sl-dmm-mode" data-dmm-id="'+c.id+'" aria-label="Chế độ đồng hồ AC/DC">'+opts.map(([key,label])=>'<option value="'+key+'"'+(key===mode?' selected':'')+'>'+label+'</option>').join("")+'</select><small class="sl-dmm-note" hidden></small></div>';
 }
 
+function androidWebInstant(c,now,hz){
+  if(typeof navigator==="undefined"||typeof window==="undefined"||! /Android/i.test(navigator.userAgent||"")||window.DTLabAndroid||window.__dtlabShareReceiving||hz<100)return null;
+  const r=c.rmsLive;if(!r||r.source!=="device"||!r.points.length||!Number.isFinite(r.previewHost))return null;
+  // Replay a recent real point with a small presentation delay. No fabricated
+  // values, no interpolation and no modification of recorded/RMS data.
+  const target=r.previewStamp+now-r.previewHost-55;
+  let lo=r.head,hi=r.points.length-1;
+  while(lo<hi){const mid=Math.floor((lo+hi+1)/2);if(r.points[mid][0]<=target)lo=mid;else hi=mid-1;}
+  return r.points[lo];
+}
 function instantaneousReading(c){
   const now=performance.now(),en=document.documentElement.lang==="en",connected=!!c.src&&sourceLinks.has(c.src)&&!c.archive&&!c.fromFile;
   const recorded=!c.shareRemote&&!!(c.archive||c.fromFile||(!connected&&c.t?.length));
@@ -1062,9 +1072,10 @@ function instantaneousReading(c){
   const freshness=Math.max(1000,hz>0?3*1000/hz:0);
   const seen=c.liveSeen??c.rmsLive?.seen;
   const range=dmmRange(c);
-  let state="ok",value=c.last,note="";
+  const preview=connected&&!recorded?androidWebInstant(c,now,hz):null;
+  let state="ok",value=preview?preview[2]:c.last,note="";
   if(connected&&Number.isFinite(seen)&&now-seen>freshness){state="stale";note=en?"No recent samples":"Không có mẫu mới"}
-  else if((recorded&&indexedFlag(c.overAt,(c.t?.length||0)-1))||(!recorded&&range!==null&&Number.isFinite(c.raw)&&Math.abs(c.raw)>range)){
+  else if((recorded&&indexedFlag(c.overAt,(c.t?.length||0)-1))||(!recorded&&(preview?!!preview[3]:range!==null&&Number.isFinite(c.raw)&&Math.abs(c.raw)>range))){
     state="over";note=range===null?(en?"Over range":"Vượt dải đo"):(en?"Over range (±"+range+" "+c.unit+")":"Vượt dải ±"+range+" "+c.unit);
   }else if(!Number.isFinite(value)){state="waiting";note=en?"Waiting for samples":"Chưa đủ mẫu"}
   else if(recorded){note=en?"Recorded data":"Dữ liệu đã ghi"}
@@ -2647,6 +2658,7 @@ function streamOffer(src,caps){
   if(!link||Number(caps.stream)!==1)return;
   if(!link.rt)link.rt={offered:true,active:false,next:0,ackDue:false,sending:false,tryAt:0,ackAt:0,crc:0,missing:0,duplicates:0,received:0,status:null};
   if(Number(caps.streamSync)===1)link.rt.canSync=true;
+  if(Number(caps.clockSync)===1)link.rt.canClock=true;
 }
 function streamStatus(src,st){
   const rt=sourceLinks.get(src)?.rt;if(!rt||!st)return;
@@ -2788,6 +2800,12 @@ function feed0(data){
   while(buf.length){
     if(buf[0]===0xAA){
       if(buf.length===1)break;
+      if(buf[1]===0x58){
+        if(buf.length<20)break;
+        const packet=buf.subarray(0,20),d=new DataView(packet.buffer,packet.byteOffset,20);
+        if(fastCrc(packet.subarray(0,16))!==d.getUint32(16,true)){buf=buf.slice(1);continue}
+        clockReply(cur,packet);buf=buf.slice(20);continue;
+      }
       if(buf[1]===0x57){
         if(buf.length<8)break;
         const count=buf[3];
@@ -2847,11 +2865,12 @@ function stampDelta(a,b){
 // Map each connected device's clock to a single continuous host-time axis.
 // Do not re-anchor individual sensors to arbitrary packet arrival on resume.
 function projectDeviceTime(link,stamp,arrived,tail){
+  if(link.clockSync)return calibratedSampleTime(link.clockSync,stamp,arrived);
   let a=link.sampleClock;
   const lag=tail==null?0:Math.max(0,stampDelta(tail,stamp));
   if(!a){
     const j=typeof commonStartJob!=="undefined"?commonStartJob:null;
-    if(!running&&!j)return null;
+    if(!running&&(!j||!Number.isFinite(j.requestAt)))return null;
     a=link.sampleClock={last:stamp,host:Math.max(j?.requestAt??runStart,arrived-lag)};
     return a.host;
   }
@@ -3007,10 +3026,57 @@ function resetInputClocks(){
 // Bounded pre-start collection for multi-sensor electrical BLE runs.
 // Only data measured on/after the common timestamp are committed. Never
 // interpolate values, shift one channel independently or fake missing samples.
+// Four timestamps: host send/receive, device receive/send. Device processing
+// time is subtracted; the minimum-delay exchange bounds transport uncertainty.
+let clockProbeToken=0;
+function clockEstimate(probes){
+  const valid=probes.filter(p=>Number.isFinite(p.offset)&&p.delay>=0&&p.delay<=100).sort((a,b)=>a.delay-b.delay);
+  if(valid.length<3)return null;
+  return {offset:valid[0].offset,uncertainty:valid[0].delay/2+0.5,measuredAt:valid[0].at};
+}
+function clockReply(src,frame){
+  const l=sourceLinks.get(src),p=l?.clockProbe;
+  if(!p)return;
+  const d=new DataView(frame.buffer,frame.byteOffset,frame.length);
+  if(d.getUint16(2,true)!==p.token)return;
+  const read48=i=>(d.getUint32(i,true)+4294967296*d.getUint16(i+4,true))/1000;
+  const t1=read48(4),t2=read48(10),t3=performance.now();
+  if(t2<t1||t3<p.t0)return;
+  const delay=t3-p.t0-(t2-t1);
+  if(delay<-.1||delay>100)return;
+  p.finish({offset:(p.t0+t3-t1-t2)/2,delay:Math.max(0,delay),at:t3});
+}
+function probeClock(l){
+  return new Promise(resolve=>{
+    const token=clockProbeToken=clockProbeToken%65535+1;
+    const p={token,t0:performance.now(),finish:result=>{
+      if(l.clockProbe!==p)return;
+      clearTimeout(timer);l.clockProbe=null;resolve(result);
+    }};
+    const timer=setTimeout(()=>p.finish(null),500);
+    l.clockProbe=p;
+    Promise.resolve().then(()=>l.send("CLOCK:"+token)).catch(()=>p.finish(null));
+  });
+}
+async function calibrateClock(l,job){
+  const probes=[];
+  for(let i=0;i<7&&commonStartJob===job;i++){
+    const p=await probeClock(l);if(p)probes.push(p);
+  }
+  return clockEstimate(probes);
+}
+// Resolve the 32-bit millisecond sample timestamp around the estimated device
+// time; no dependence on arrival order, batching or arbitrary first packet.
+function calibratedSampleTime(sync,stamp,arrived){
+  const wrap=4294967296,expected=arrived-sync.offset;
+  return stamp+Math.round((expected-stamp)/wrap)*wrap+sync.offset;
+}
+
 let commonStartJob=null;
 function cancelCommonStart(message){
   const j=commonStartJob;if(!j)return;
   commonStartJob=null;clearTimeout(j.timer);
+  for(const l of j.targets.values())l.clockProbe?.finish(null);
   if(message)info(message);
 }
 function prepareCommonStart(ready){
@@ -3018,11 +3084,29 @@ function prepareCommonStart(ready){
   if(targets.length<2||targets.length!==sourceLinks.size||
      targets.some(([src,l])=>l.type!=="BLE"||![4,5].includes(srcCaps[src]?.sensorId))||
      simOn||Object.keys(USIM).length||Object.keys(BSEN).length)return false;
-  const j={requestAt:performance.now(),targets:new Map(targets),points:new Map(targets.map(([src])=>[src,[]])),ready,count:0,timer:null};
+  const calibrated=targets.every(([,l])=>l.rt?.canClock&&l.send);
+  const j={requestAt:calibrated?Infinity:performance.now(),targets:new Map(targets),points:new Map(targets.map(([src])=>[src,[]])),ready,count:0,timer:null,calibrated};
   commonStartJob=j;
-  j.timer=setTimeout(()=>{
-    if(commonStartJob===j)cancelCommonStart(bilingual("Chưa nhận đủ mẫu mới từ tất cả cảm biến. Kiểm tra kết nối hoặc giảm tốc độ rồi bấm Bắt đầu lại.","Not all sensors delivered fresh samples. Check the connection or lower the rate, then retry."));
-  },3500);
+  const timeout=()=>{if(commonStartJob===j)cancelCommonStart(bilingual("Chưa nhận đủ mẫu mới từ tất cả cảm biến. Kiểm tra kết nối hoặc giảm tốc độ rồi bấm Bắt đầu lại.","Not all sensors delivered fresh samples. Check the connection or lower the rate, then retry."))};
+  if(calibrated){
+    j.timer=setTimeout(timeout,7000);
+    // Keep the estimate stable on pause/resume within the same connection.
+    // A new connection always performs its own independent clock calibration.
+    Promise.all(targets.map(async([src,l])=>l.clockSync||await calibrateClock(l,j))).then(results=>{
+      if(commonStartJob!==j)return;
+      if(results.some(r=>!r)||targets.some(([src,l])=>sourceLinks.get(src)!==l)){
+        cancelCommonStart(bilingual("Không đồng bộ được đồng hồ BLE. Bấm Bắt đầu lại hoặc kiểm tra cảm biến.","BLE clock synchronization failed. Retry Start or check the sensors."));return;
+      }
+      targets.forEach(([,l],i)=>{l.clockSync=results[i]});
+      j.requestAt=performance.now()+500;
+      clearTimeout(j.timer);j.timer=setTimeout(timeout,4000);
+      const bound=results.map(r=>r.uncertainty).sort((a,b)=>b-a).slice(0,2).reduce((a,b)=>a+b,0);
+      if(bound>2)info(bilingual("Đã đồng bộ mốc đo. Sai số thời gian ước lượng có thể tới "+bound.toFixed(1)+" ms; phép đo pha cần kiểm chứng.","Clock epoch synchronized. Estimated relative timing uncertainty up to "+bound.toFixed(1)+" ms; verify phase measurements."));
+    }).catch(()=>{if(commonStartJob===j)cancelCommonStart(bilingual("Không đồng bộ được đồng hồ BLE.","BLE clock synchronization failed."))});
+  }else{
+    j.timer=setTimeout(timeout,3500);
+    if(targets.some(([,l])=>l.rt?.canClock))info(bilingual("Chưa đủ firmware đồng bộ đồng hồ. Mốc pha chỉ là ước lượng.","Mixed firmware: relative phase timing remains approximate."));
+  }
   return true;
 }
 function collectCommonStart(src,id,stamp,v,projected,source){
@@ -3034,7 +3118,7 @@ function collectCommonStart(src,id,stamp,v,projected,source){
   j.points.get(src).push({id,stamp,v,projected,source});j.count++;
   if(j.count>20000){cancelCommonStart(bilingual("Chờ đồng bộ quá lâu. Hãy thử tốc độ thấp hơn.","Synchronization took too long. Try a lower rate."));return true;}
   const lists=[...j.points.values()];if(lists.some(p=>!p.length))return true;
-  const startAt=Math.max(j.requestAt,...lists.map(p=>p[0].projected));
+  const startAt=j.calibrated?j.requestAt:Math.max(j.requestAt,...lists.map(p=>p[0].projected));
   if(lists.some(p=>p[p.length-1].projected<startAt-1e-7))return true;
   const points=lists.flat().filter(p=>p.projected>=startAt-1e-7).sort((a,b)=>a.projected-b.projected||a.id-b.id);
   cancelCommonStart();
