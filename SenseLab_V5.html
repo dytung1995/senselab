@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="application-version" content="5.16.8">
-<title>DTLab v5.16.8 – Thu thập dữ liệu thí nghiệm</title>
+<meta name="application-version" content="5.16.11">
+<title>DTLab v5.16.11 – Thu thập dữ liệu thí nghiệm</title>
 <style>
 :root{--bg:#f3f5f9;--panel:#fff;--ink:#14213d;--mut:#5d6b85;--line:#d9dfeb;--acc:#0b3d91;--acc2:#e8eefb;--grid:#e6eaf2;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1424;--panel:#161e33;--ink:#e6ebf7;--mut:#93a0bd;--line:#2a3550;--acc:#6ea0ff;--acc2:#1d2a4a;--grid:#232d47}}
@@ -611,7 +611,7 @@ main{container-type:inline-size}
 <div class="bar" id="slViews">
 <div class="sl-view-grid">
 <button class="vw on" data-v="graph">Đồ thị</button><button class="vw" data-v="xy">Đồ thị X–Y</button><button class="vw" data-v="table">Bảng số liệu</button><button class="vw" data-v="meters">Đồng hồ số</button><button class="vw" data-v="fft">FFT</button><button class="vw" data-v="scope">Máy hiện sóng</button><button id="bLayout" title="Bố trí"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="1"/><rect x="13" y="3" width="8" height="8" rx="1"/><rect x="3" y="13" width="8" height="8" rx="1"/><rect x="13" y="13" width="8" height="8" rx="1"/></svg><span class="sl-btn-label">Bố trí</span></button>
-</div><div class="sl-view-status"><span id="slTiming" class="sl-samples" hidden></span><span class="sl-samples" id="slSamples">0 mẫu</span><span id="longNotice" hidden role="status"></span></div></div>
+</div><div class="sl-view-status"><span id="slTiming" class="sl-samples" hidden></span><span id="slPhaseTiming" class="sl-samples" hidden role="status"></span><span class="sl-samples" id="slSamples">0 mẫu</span><span id="longNotice" hidden role="status"></span></div></div>
 <div id="xyBar">
 <label>X <select id="xyX" aria-label="Trục X"></select></label>
 <button id="xySwap" type="button" title="Đổi trục X–Y" aria-label="Đổi trục X–Y">⇄</button>
@@ -1682,7 +1682,7 @@ async function measurementBlob(o){
   await write(o);return new Blob(parts,{type:"application/octet-stream"});
 }
 $("bSave").onclick=async()=>{if(!hasData()&&!runs.length)return info("Chưa có dữ liệu để lưu.");pause();const button=$("bSave"),serial=changeSerial;button.disabled=true;try{
-  const o={format:"senselab.dt",version:1,appVersion:APP_VERSION,saved:new Date().toISOString(),settings:{rate:$("rate").value,dur:$("dur").value,durU:$("durU").value,durationMs:requestedTimeMs(),trigger:{...tg},rmsWindow:rmsWindowMs},
+  const o={format:"senselab.dt",version:1,appVersion:APP_VERSION,phaseTiming:typeof phaseQuality!=="undefined"?phaseQuality:null,saved:new Date().toISOString(),settings:{rate:$("rate").value,dur:$("dur").value,durU:$("durU").value,durationMs:requestedTimeMs(),trigger:{...tg},rmsWindow:rmsWindowMs},
     channels:Object.values(ch).map(c=>({id:c.id,sid:c.sid??null,src:c.src||0,name:c.name,unit:c.unit,color:c.color,lineWidth:lineWidthSetting(c.lineWidth),smoothK:channelSmooth(c),plotMode:channelPlotMode(c),vis:c.vis,off:c.off||0,cal:c.cal||null,rng:c.rng?.slice()||null,der:c.der||null,usim:c.usim||null,dmmMode:rmsEligible(c)?dmmMode(c):null,soundRefDbA:c.soundRefDbA??null,soundHz:isSoundHz(c)||undefined,archive:!!c.archive,savedRange:dmmRange(c),overAt:c.overAt?.slice(),breaks:c.breaks?.slice(),impactBridge:c.impactBridge?.slice(),periodMs:Number.isFinite(c.periodMs)&&c.periodMs>0?c.periodMs:undefined,t:c.archive?c.t:c.t.slice(),y:c.archive?c.y:c.y.slice()})),
     sources:{...srcLab},srcN,dn,sn,runs:runs.map(r=>({...r,ch:{...r.ch}})),runN,activeId};
   const stamp=new Date().toISOString().slice(0,19).replace(/[:T]/g,"-");
@@ -1822,6 +1822,10 @@ function installDT(o,fname){
     if(c.t.length)pendingLog.push([c.t[c.t.length-1],c.id,last]);n+=c.t.length});
   if(manual)setManual(false);
   anClear();undoS.length=0;pause();resetTrigger();resetInputClocks();newTriggerRun=false;for(const k in ch)delete ch[k];for(const k in USIM)delete USIM[k];for(const k in BSEN)delete BSEN[k];micGC();log.length=0;pins=[];simT={};armed=false;trigT=0;acc=0;
+  if(typeof phaseQuality!=="undefined"){
+    const q=o.phaseTiming;
+    phaseQuality=q?.state==="unsynced"?{state:"unsynced",boundMs:null}:q?.state==="estimate"&&Number.isFinite(q.boundMs)&&q.boundMs>=0?{state:"estimate",method:q.method==="espnow"?"espnow":undefined,boundMs:q.boundMs}:null;
+  }
   Object.assign(ch,pendingChannels);Object.assign(USIM,pendingSimulations);for(const row of pendingLog)log.push(row);
   for(const k in srcLab)delete srcLab[k];Object.assign(srcLab,o.sources||{});srcN=Object.keys(srcLab).reduce((n,k)=>Math.max(n,+k),0);
   dn=100000;sn=200000;bn=300000;
@@ -2624,7 +2628,7 @@ function newSource(l){
   if(Object.values(srcLab).includes(l))l+=" #"+(srcN+1);srcLab[++srcN]=l;return srcN}
 function sourceDisconnected(src){
   if(typeof commonStartJob!=="undefined"&&commonStartJob?.targets.has(src))cancelCommonStart();
-  sourceLinks.delete(src);delete srcCaps[src];delete bufs[src];delete t0s[src];
+  sourceLinks.delete(src);delete srcCaps[src];if(typeof nowReconcile==="function")nowReconcile();delete bufs[src];delete t0s[src];
   // Dữ liệu đã ghi và các kênh tính toán được giữ nguyên. Chỉ bỏ thẻ trống.
   for(const c of Object.values(ch)){
     if(c.src!==src)continue;
@@ -2787,7 +2791,7 @@ function feed(data,src){
   cur=src||0;buf=bufs[cur]||new Uint8Array(0);
   const arrived=performance.now(),batch=[],rt=sourceLinks.get(cur)?.rt,checkpoint=rt?.next;
   receiving=batch;
-  try{feed0(data)}finally{receiving=null;bufs[cur]=buf}
+  try{feed0(data,arrived)}finally{receiving=null;bufs[cur]=buf}
   let tail=null;
   for(let i=batch.length-1;i>=0;i--)if(batch[i][1]!=null){tail=batch[i][1];break}
   const changes=new Set();streamDerivedBatch=changes;
@@ -2795,7 +2799,7 @@ function feed(data,src){
   catch(e){if(rt&&checkpoint!==undefined){rt.next=checkpoint;rt.ackDue=true;}throw e;}
   finally{streamDerivedBatch=null;for(const id of changes)derive(id);if(changes.size)markChanged()}
 }
-function feed0(data){
+function feed0(data,arrived=performance.now()){
   const n=new Uint8Array(buf.length+data.length);n.set(buf);n.set(data,buf.length);buf=n;
   while(buf.length){
     if(buf[0]===0xAA){
@@ -2804,7 +2808,7 @@ function feed0(data){
         if(buf.length<20)break;
         const packet=buf.subarray(0,20),d=new DataView(packet.buffer,packet.byteOffset,20);
         if(fastCrc(packet.subarray(0,16))!==d.getUint32(16,true)){buf=buf.slice(1);continue}
-        clockReply(cur,packet);buf=buf.slice(20);continue;
+        clockReply(cur,packet,arrived);buf=buf.slice(20);continue;
       }
       if(buf[1]===0x57){
         if(buf.length<8)break;
@@ -2847,7 +2851,7 @@ function feed0(data){
 }
 function parseText(s){
   if(!s)return;
-  try{if(s.includes("{")){const o=JSON.parse(s.slice(s.indexOf("{")));if(o.session){if(o.session==="busy")sourceLinks.get(cur)?.rejectAccess?.(o.owner);return}if(o.caps){applyCaps(o.caps,cur);return}if(o.streamSync!=null){streamSyncMarker(cur,o);return}if(o.streamStatus){streamStatus(cur,o.streamStatus);return}if(o.loglist||o.logchunk||o.logerr){handleOfflineReply(o,cur);return}emit(+o.id,o.t,+o.v);return}
+  try{if(s.includes("{")){const o=JSON.parse(s.slice(s.indexOf("{")));if(o.session){if(o.session==="busy")sourceLinks.get(cur)?.rejectAccess?.(o.owner);return}if(o.caps){applyCaps(o.caps,cur);return}if(o.streamSync!=null){streamSyncMarker(cur,o);return}if(o.streamStatus){streamStatus(cur,o.streamStatus);return}if(o.nowSync){nowStatus(cur,o.nowSync);return}if(o.loglist||o.logchunk||o.logerr){handleOfflineReply(o,cur);return}emit(+o.id,o.t,+o.v);return}
     const parts=s.split(",");if(parts.some(x=>!x.trim())||!parts.every(x=>Number.isFinite(Number(x))))return;
     const p=parts.map(Number);if(p.length===3)emit(p[0],p[1],p[2]);else if(p.length===2)emit(p[0],undefined,p[1]);
   }catch(e){}
@@ -2961,9 +2965,9 @@ function writeBleCommand(c,command){
     return c.writeValueWithResponse(bytes);
   return c.writeValueWithoutResponse(bytes);
 }
-function sendBleCommand(c,command){
+function sendBleCommand(c,command,beforeSend){
   const pending=bleCommandQueue.get(c)||Promise.resolve();
-  const next=pending.catch(()=>{}).then(()=>writeBleCommand(c,command));
+  const next=pending.catch(()=>{}).then(()=>{beforeSend?.();return writeBleCommand(c,command)});
   bleCommandQueue.set(c,next);return next;
 }
 // One LED per device. Never infer ownership from a name or a channel loaded from a file.
@@ -3028,22 +3032,102 @@ function resetInputClocks(){
 // interpolate values, shift one channel independently or fake missing samples.
 // Four timestamps: host send/receive, device receive/send. Device processing
 // time is subtracted; the minimum-delay exchange bounds transport uncertainty.
+// ESP-NOW pairing is scoped to the exact BLE links owned by this receiver.
+// No discovery broadcast and no signal-frequency-based correction.
+let nowPair=null, nowRun=null;
+function nowIdentity(st){
+  return st&&/^[0-9A-F]{12}$/.test(st.mac)&&/^[0-9A-F]{12}$/.test(st.peer)&&
+    Number.isInteger(st.group)&&st.group>=0&&st.group<=0xffffffff&&[0,1].includes(st.master)&&[0,1].includes(st.ok)&&
+    Number.isSafeInteger(st.us)&&st.us>=0&&Number.isSafeInteger(st.offset)&&Number.isSafeInteger(st.error)&&st.error>=0&&st.error<=30000;
+}
+function nowPairSources(){
+  const links=[...sourceLinks.entries()].filter(([,l])=>l.type==="BLE"&&!l.closing);
+  if(links.length!==2||sourceLinks.size!==2)return null;
+  const volt=links.find(([src,l])=>srcCaps[src]?.sensorId===4&&l.nowInfo?.master===1);
+  const amp=links.find(([src,l])=>srcCaps[src]?.sensorId===5&&l.nowInfo?.master===0);
+  return volt&&amp&&volt[1].nowInfo.mac!==amp[1].nowInfo.mac?[volt,amp]:null;
+}
+function nowSendPair(p){
+  if(p.sending)return;
+  p.sending=true;p.sentAt=performance.now();
+  Promise.all(p.links.map(async([src,l],i)=>{
+    const other=p.links[1-i][1];
+    if(nowPair!==p||sourceLinks.get(src)!==l)return;
+    await l.send("NP:"+other.nowInfo.mac);
+    if(nowPair!==p||sourceLinks.get(src)!==l)return;
+    await l.send("NG:"+p.group.toString(16).padStart(8,"0").toUpperCase());
+  })).catch(()=>{}).finally(()=>{p.sending=false});
+}
+function nowReconcile(){
+  const links=nowPairSources();
+  if(nowPair&&(!links||links.some(([src,l],i)=>nowPair.links[i][1]!==l))){
+    const old=nowPair;nowPair=null;
+    for(const [src,l] of old.links)if(sourceLinks.get(src)===l&&!l.closing)
+      Promise.resolve(l.send("NOW:OFF")).catch(()=>{});
+  }
+  if(!links)return;
+  if(!nowPair){
+    const rand=new Uint32Array(1);crypto.getRandomValues(rand);
+    nowPair={links,group:rand[0]||1,sentAt:-Infinity,sending:false};
+  }
+  const p=nowPair;
+  const ack=p.links.every(([,l],i)=>l.nowInfo.group===p.group&&l.nowInfo.peer===p.links[1-i][1].nowInfo.mac);
+  if(!ack&&performance.now()-p.sentAt>1500)nowSendPair(p);
+}
+function nowStatus(src,st){
+  const l=sourceLinks.get(src);if(!l||!nowIdentity(st))return;
+  l.nowInfo={...st,at:performance.now()};
+  nowReconcile();
+}
+function nowSnapshot(){
+  const p=nowPair;if(!p)return null;
+  const [m,a]=p.links.map(([,l])=>l.nowInfo),t=performance.now();
+  if(!m||!a||!m.ok||!a.ok||m.group!==p.group||a.group!==p.group||m.peer!==a.mac||a.peer!==m.mac||t-m.at>3000||t-a.at>3000)return null;
+  // Host arrival is used ONLY as a common display origin; the inter-sensor
+  // offset comes from four ESP-NOW timestamps, never from BLE delivery latency.
+  const hostOffset=m.at-m.us/1000;
+  return {pair:p,offset:a.offset/1000,boundMs:a.error/1000+1,hostOffset};
+}
+function nowUseSnapshot(j,snap){
+  if(!snap||commonStartJob!==j||snap.pair.links.some(([src,l])=>j.targets.get(src)!==l))return false;
+  const [m,a]=snap.pair.links.map(([,l])=>l);
+  m.clockSync={offset:snap.hostOffset,uncertainty:snap.boundMs,method:"espnow"};
+  a.clockSync={offset:snap.hostOffset+snap.offset,uncertainty:snap.boundMs,method:"espnow"};
+  j.calibrated=true;j.requestAt=performance.now()+350;
+  j.nowSnapshot=snap;j.quality={state:"estimate",method:"espnow",boundMs:snap.boundMs};
+  return true;
+}
+function nowMonitor(){
+  if(!running||!nowRun)return;
+  const snap=nowSnapshot();
+  if(!snap||snap.pair!==nowRun.pair){phaseQuality={state:"unsynced",method:"espnow",boundMs:null};return;}
+  if(phaseQuality?.state==="estimate"){
+    // Frozen transform for this recording segment (no time/phase jumps).
+    // Later probes bound observed drift; a lost pair invalidates this segment.
+    const bound=snap.boundMs+Math.abs(snap.offset-nowRun.offset);
+    phaseQuality.boundMs=Math.max(phaseQuality.boundMs,bound);
+  }
+}
 let clockProbeToken=0;
 function clockEstimate(probes){
-  const valid=probes.filter(p=>Number.isFinite(p.offset)&&p.delay>=0&&p.delay<=100).sort((a,b)=>a.delay-b.delay);
-  if(valid.length<3)return null;
-  return {offset:valid[0].offset,uncertainty:valid[0].delay/2+0.5,measuredAt:valid[0].at};
+  const valid=probes.filter(p=>Number.isFinite(p.offset)&&p.delay>=0&&p.delay<=350).sort((a,b)=>a.delay-b.delay);
+  if(valid.length<2)return null;
+  // Each exchange constrains host - device offset to [t0-t1,t3-t2].
+  const lo=Math.max(...valid.map(p=>p.offset-p.delay/2));
+  const hi=Math.min(...valid.map(p=>p.offset+p.delay/2));
+  if(hi<lo)return null;
+  return {offset:(lo+hi)/2,uncertainty:(hi-lo)/2+0.5,measuredAt:valid[0].at};
 }
-function clockReply(src,frame){
+function clockReply(src,frame,arrived=performance.now()){
   const l=sourceLinks.get(src),p=l?.clockProbe;
   if(!p)return;
   const d=new DataView(frame.buffer,frame.byteOffset,frame.length);
   if(d.getUint16(2,true)!==p.token)return;
   const read48=i=>(d.getUint32(i,true)+4294967296*d.getUint16(i+4,true))/1000;
-  const t1=read48(4),t2=read48(10),t3=performance.now();
+  const t1=read48(4),t2=read48(10),t3=arrived;
   if(t2<t1||t3<p.t0)return;
   const delay=t3-p.t0-(t2-t1);
-  if(delay<-.1||delay>100)return;
+  if(delay<-.1||delay>350)return;
   p.finish({offset:(p.t0+t3-t1-t2)/2,delay:Math.max(0,delay),at:t3});
 }
 function probeClock(l){
@@ -3053,14 +3137,14 @@ function probeClock(l){
       if(l.clockProbe!==p)return;
       clearTimeout(timer);l.clockProbe=null;resolve(result);
     }};
-    const timer=setTimeout(()=>p.finish(null),500);
+    const timer=setTimeout(()=>p.finish(null),700);
     l.clockProbe=p;
-    Promise.resolve().then(()=>l.send("CLOCK:"+token)).catch(()=>p.finish(null));
+    Promise.resolve().then(()=>l.sendClock?l.sendClock("CLOCK:"+token,()=>{p.t0=performance.now()}):l.send("CLOCK:"+token)).catch(()=>p.finish(null));
   });
 }
 async function calibrateClock(l,job){
   const probes=[];
-  for(let i=0;i<7&&commonStartJob===job;i++){
+  for(let i=0;i<7&&commonStartJob===job&&job.calibrated!==false;i++){
     const p=await probeClock(l);if(p)probes.push(p);
   }
   return clockEstimate(probes);
@@ -3073,6 +3157,7 @@ function calibratedSampleTime(sync,stamp,arrived){
 }
 
 let commonStartJob=null;
+let phaseQuality=null;
 function cancelCommonStart(message){
   const j=commonStartJob;if(!j)return;
   commonStartJob=null;clearTimeout(j.timer);
@@ -3085,24 +3170,42 @@ function prepareCommonStart(ready){
      targets.some(([src,l])=>l.type!=="BLE"||![4,5].includes(srcCaps[src]?.sensorId))||
      simOn||Object.keys(USIM).length||Object.keys(BSEN).length)return false;
   const calibrated=targets.every(([,l])=>l.rt?.canClock&&l.send);
-  const j={requestAt:calibrated?Infinity:performance.now(),targets:new Map(targets),points:new Map(targets.map(([src])=>[src,[]])),ready,count:0,timer:null,calibrated};
+  const j={requestAt:calibrated?Infinity:performance.now(),targets:new Map(targets),points:new Map(targets.map(([src])=>[src,[]])),ready,count:0,timer:null,calibrated,quality:{state:"unsynced",boundMs:null}};
   commonStartJob=j;
   const timeout=()=>{if(commonStartJob===j)cancelCommonStart(bilingual("Chưa nhận đủ mẫu mới từ tất cả cảm biến. Kiểm tra kết nối hoặc giảm tốc độ rồi bấm Bắt đầu lại.","Not all sensors delivered fresh samples. Check the connection or lower the rate, then retry."))};
-  if(calibrated){
-    j.timer=setTimeout(timeout,7000);
-    // Keep the estimate stable on pause/resume within the same connection.
-    // A new connection always performs its own independent clock calibration.
-    Promise.all(targets.map(async([src,l])=>l.clockSync||await calibrateClock(l,j))).then(results=>{
+  const sameLinks=()=>targets.every(([src,l])=>sourceLinks.get(src)===l&&!l.closing)&&sourceLinks.size===targets.length;
+  const fallback=()=>{
+    if(commonStartJob!==j)return;
+    if(!sameLinks()){cancelCommonStart(bilingual("Cảm biến đã thay đổi. Bấm Bắt đầu lại.","Sensors changed; press Start again."));return;}
+    for(const [,l] of targets){l.clockProbe?.finish(null);delete l.clockSync;delete l.sampleClock;}
+    j.calibrated=false;j.requestAt=performance.now();j.count=0;for(const a of j.points.values())a.length=0;
+    clearTimeout(j.timer);j.timer=setTimeout(timeout,3500);
+    info(bilingual("Đồng bộ đồng hồ BLE chưa đủ tin cậy. Vẫn đo dữ liệu thực; không dùng kết quả này để đo pha chính xác.","BLE clock synchronization is unreliable. Recording real samples; do not use this run for precise phase measurements."));
+  };
+  const useNow=typeof nowPair!=="undefined"&&nowPair&&nowPair.links.every(([src,l])=>j.targets.get(src)===l);
+  if(useNow){
+    const begin=performance.now();
+    const wait=()=>{
       if(commonStartJob!==j)return;
-      if(results.some(r=>!r)||targets.some(([src,l])=>sourceLinks.get(src)!==l)){
-        cancelCommonStart(bilingual("Không đồng bộ được đồng hồ BLE. Bấm Bắt đầu lại hoặc kiểm tra cảm biến.","BLE clock synchronization failed. Retry Start or check the sensors."));return;
-      }
+      if(nowUseSnapshot(j,nowSnapshot())){j.timer=setTimeout(timeout,5000);return;}
+      if(performance.now()-begin>5000){fallback();return;}
+      j.timer=setTimeout(wait,150);
+    };
+    wait();
+    return true;
+  }
+  if(calibrated){
+    j.timer=setTimeout(fallback,6000);
+    Promise.all(targets.map(async([src,l])=>l.clockSync?.method!=="espnow"&&l.clockSync||await calibrateClock(l,j))).then(results=>{
+      if(commonStartJob!==j||!j.calibrated)return;
+      if(results.some(r=>!r)||!sameLinks()){fallback();return;}
       targets.forEach(([,l],i)=>{l.clockSync=results[i]});
       j.requestAt=performance.now()+500;
       clearTimeout(j.timer);j.timer=setTimeout(timeout,4000);
       const bound=results.map(r=>r.uncertainty).sort((a,b)=>b-a).slice(0,2).reduce((a,b)=>a+b,0);
+      j.quality={state:"estimate",boundMs:bound};
       if(bound>2)info(bilingual("Đã đồng bộ mốc đo. Sai số thời gian ước lượng có thể tới "+bound.toFixed(1)+" ms; phép đo pha cần kiểm chứng.","Clock epoch synchronized. Estimated relative timing uncertainty up to "+bound.toFixed(1)+" ms; verify phase measurements."));
-    }).catch(()=>{if(commonStartJob===j)cancelCommonStart(bilingual("Không đồng bộ được đồng hồ BLE.","BLE clock synchronization failed."))});
+    }).catch(fallback);
   }else{
     j.timer=setTimeout(timeout,3500);
     if(targets.some(([,l])=>l.rt?.canClock))info(bilingual("Chưa đủ firmware đồng bộ đồng hồ. Mốc pha chỉ là ước lượng.","Mixed firmware: relative phase timing remains approximate."));
@@ -3122,7 +3225,7 @@ function collectCommonStart(src,id,stamp,v,projected,source){
   if(lists.some(p=>p[p.length-1].projected<startAt-1e-7))return true;
   const points=lists.flat().filter(p=>p.projected>=startAt-1e-7).sort((a,b)=>a.projected-b.projected||a.id-b.id);
   cancelCommonStart();
-  if([...j.targets].every(([src,l])=>sourceLinks.get(src)===l&&!l.closing)&&sourceLinks.size===j.targets.size)j.ready({startAt,points});
+  if([...j.targets].every(([src,l])=>sourceLinks.get(src)===l&&!l.closing)&&sourceLinks.size===j.targets.size)j.ready({startAt,points,quality:j.quality,nowSnapshot:j.nowSnapshot});
   else info(bilingual("Cảm biến đã thay đổi. Hãy bấm Bắt đầu lại.","Sensors changed. Press Start again."));
   return true;
 }
@@ -3207,6 +3310,11 @@ function start(syncReady=false,prepared=null){if(window.__dtlabShareReceiving)re
     rmsReset(c);
     if(c.usim||c.bsen)c.periodMs=c.bsen==="mic.w"?1000/waveRate():1000/(c.bsen?Math.min(100,+$("rate").value):+$("rate").value);
   }
+  nowRun=prepared?.nowSnapshot||null;
+  if(prepared?.quality){
+    const q=prepared.quality;
+    phaseQuality=hasData()&&phaseQuality?(phaseQuality.state==="unsynced"||q.state==="unsynced"?{state:"unsynced",boundMs:null}:{state:"estimate",method:phaseQuality.method===q.method?q.method:undefined,boundMs:Math.max(phaseQuality.boundMs,q.boundMs)}):q;
+  }
   if(prepared){
     // All sources use exactly the same recorded epoch (including resumed runs).
     runStart=prepared.startAt;
@@ -3235,6 +3343,7 @@ function pause(){
 }
 function clearAll(){if(window.__dtlabShareReceiving)return;
   if(commonStartJob)cancelCommonStart();
+  phaseQuality=null;
   longCheckpoint(true,true);
   anClear();undoS.length=0;requiresFreshRun=false;capacityReached=false;
   Object.values(ch).forEach(c=>{
@@ -3470,7 +3579,7 @@ $("bBle").onclick=async()=>{
     await c.startNotifications();if(closed)return;
     try{cc=await s.getCharacteristic(BLE_CMD)}catch(e){}
     if(closed)return;
-    if(cc){sourceLinks.get(src).send=command=>sendBleCommand(cc,command);bleCmds.push(cc);sendBleCommand(cc,"HELLO").catch(()=>{});syncDeviceLED(sourceLinks.get(src))}
+    if(cc){sourceLinks.get(src).send=command=>sendBleCommand(cc,command);sourceLinks.get(src).sendClock=(command,before)=>sendBleCommand(cc,command,before);bleCmds.push(cc);sendBleCommand(cc,"HELLO").catch(()=>{});syncDeviceLED(sourceLinks.get(src))}
     sourceLinks.get(src).settingUp=false;entry.ready=true;updateBleButton();updateRates();
   }catch(e){
     if(entry){try{if(dev.gatt.connected)dev.gatt.disconnect()}catch(err){}cleanup()}
@@ -4720,6 +4829,10 @@ function updateUI(){
  const timing=sampleTiming(base),timingEl=$("slTiming");
  if(timing){const txt=timing.effective.toFixed(1)+" Hz · "+timing.gaps+" "+L("gián đoạn");if(timingEl.textContent!==txt)timingEl.textContent=txt;timingEl.title=L("Tốc độ thực tế và số khoảng trống thời gian giữa các mẫu")+": "+timing.maxGap.toFixed(2)+" ms";timingEl.style.color=timing.gaps?"#d9480f":"";timingEl.hidden=false}
  else timingEl.hidden=true;
+ nowMonitor();
+ const phaseEl=$("slPhaseTiming"),ns=nowSnapshot(),pq=phaseQuality||(!running&&nowPair?(ns?{state:"estimate",method:"espnow",boundMs:ns.boundMs}:{state:"pairing"}):null);
+ phaseEl.hidden=!pq;
+ if(pq){const label=pq.state==="pairing"?bilingual("ESP-NOW: đang đồng bộ","ESP-NOW: synchronizing"):pq.state==="estimate"?bilingual((pq.method==="espnow"?"ESP-NOW":"Đồng bộ BLE")+" ±"+pq.boundMs.toFixed(1)+" ms (ước lượng)",(pq.method==="espnow"?"ESP-NOW":"BLE sync")+" ±"+pq.boundMs.toFixed(1)+" ms (estimate)"):bilingual("Pha: chưa đồng bộ","Phase: unsynchronized");if(phaseEl.textContent!==label)phaseEl.textContent=label;phaseEl.title=bilingual("Sai số đồng hồ ước lượng, chưa bao gồm độ trễ ADC. Không dùng để xác nhận pha chính xác nếu chưa kiểm chứng.","Estimated clock uncertainty, excludes ADC conversion delay. Not a precision phase guarantee.");phaseEl.style.color=pq.state==="unsynced"||pq.state==="pairing"||pq.boundMs>2?"#d9480f":"";}
  const state=window.__dtlabShareReceiving?(shareLAN.status||L("Đang nhận dữ liệu")):manual?'Đo thủ công' :(streamSyncJob||commonStartJob)?bilingual('Chuẩn bị đo','Preparing recording'):running?(armed?'Chờ trigger':'Đang đo'):hasData()?'Tạm dừng':'Sẵn sàng';
  const key=state+'|'+lang;
  if(key!==stateKey){$('slStateText').textContent=L(state);$('slState').classList.toggle('recording',running);stateKey=key}
