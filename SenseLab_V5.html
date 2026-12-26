@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="application-version" content="5.16.1">
-<title>DTLab v5.16.1 – Thu thập dữ liệu thí nghiệm</title>
+<meta name="application-version" content="5.16.2">
+<title>DTLab v5.16.2 – Thu thập dữ liệu thí nghiệm</title>
 <style>
 :root{--bg:#f3f5f9;--panel:#fff;--ink:#14213d;--mut:#5d6b85;--line:#d9dfeb;--acc:#0b3d91;--acc2:#e8eefb;--grid:#e6eaf2;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1424;--panel:#161e33;--ink:#e6ebf7;--mut:#93a0bd;--line:#2a3550;--acc:#6ea0ff;--acc2:#1d2a4a;--grid:#232d47}}
@@ -387,6 +387,8 @@ main{container-type:inline-size}
 @media(max-width:600px){#layoutGrid{gap:4px;padding:4px;grid-auto-rows:minmax(125px,1fr)}.layout-head select{max-width:105px}.layout-head{gap:2px}#layoutChoices{grid-template-columns:repeat(3,1fr)}}
 
 #layoutGrid [hidden]{display:none!important}
+
+#bHome{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-width:44px;flex-shrink:0}#bHome svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}#homeWorkingD{max-width:min(90vw,440px)}@media(max-width:1100px){#bHome span{display:none}#bHome{padding-inline:10px}}
 </style>
 <style>#bsMicApply[hidden]{display:none!important}#bsMicSettings button,#bsMicInput{min-height:44px}#bsMicSettings select{max-width:100%;text-overflow:ellipsis}</style>
 <style>
@@ -580,7 +582,7 @@ main{container-type:inline-size}
 </style>
 <style>#vtRangePanel{border:1px solid var(--line);border-radius:8px;padding:6px 9px;margin:5px 0}#vtRangeBar{position:relative;height:7px;border-radius:5px;background:var(--line);overflow:hidden;margin:6px 0}#vtRangeFill{position:absolute;top:0;height:100%;background:#2477b3;border-radius:4px}#vtRangeInfo{font-size:12px;color:var(--mut);white-space:normal}#vtRangeFields input{width:78px}#vtRangeFields button{font-size:12px}#vtRangeMode{min-height:36px}</style></head>
 <body>
-<header id="slHeader"><div class="sl-brand"><span class="sl-logo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 15h4l3-9 4 13 3-7h4"/></svg></span><h1>DTLab</h1></div><div class="sl-head-actions"><details class="sl-menu" id="sensorMenu"><summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h3l3-7 4 14 3-7h3"/></svg><span>Cảm biến</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><div class="sl-popup"><button id="bJoinShare" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5a10 10 0 0 0 0 14M19 5a10 10 0 0 1 0 14M8.5 8.5a5 5 0 0 0 0 7M15.5 8.5a5 5 0 0 1 0 7M12 14v7"/><circle cx="12" cy="12" r="2"/></svg><span class="sl-btn-label">Trạm chia sẻ</span></button><button id="bBle">Cảm biến BLE</button><button id="bBuiltin">Cảm biến tích hợp</button><button id="bSound">Cảm biến âm thanh</button><button id="bUsim">Tạo cảm biến giả lập (nhập hàm số)</button><button id="bGen">Phát sóng (sine, vuông)</button></div></details><details class="sl-menu" id="fileMenu"><summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v10H3z"/></svg><span>Tệp</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><div class="sl-popup"><button id="bLessons" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h6a3 3 0 0 1 3 3v12a3 3 0 0 0-3-3H4z M13 8a3 3 0 0 1 3-3h5v12h-5a3 3 0 0 0-3 3"/></svg><span class="sl-btn-label">Thư viện bài thí nghiệm</span></button><button id="bVideoTrack" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 4v16M17 4v16M3 9h4m-4 6h4m10-6h4m-4 6h4m-11-6 4 3-4 3z"/></svg><span class="sl-btn-label">Phân tích video chuyển động</span></button><button id="bOpen">Mở kết quả đo (.dt)</button><button id="bSave">Lưu kết quả đo (.dt)</button><button id="bCsv">Xuất CSV</button><button id="bLongXlsx"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 8h18M9 8v13M15 8v13M3 14h18"/></svg><span class="sl-btn-label">Xuất Excel (.xlsx)</span></button><button id="bLongRecords"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 12a9 9 0 1 0 2.5-6.2L3 8"/><path d="M3 3v5h5m4-1v5l3 2"/></svg><span class="sl-btn-label">Bản ghi lưu tự động</span></button><button id="bPng">Lưu ảnh PNG</button><button id="bOffline" type="button"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="6" y="6" width="12" height="12" rx="2"/><rect x="9" y="9" width="6" height="6" rx="1"/><path d="M9 3v3m6-3v3M9 18v3m6-3v3M3 9h3m-3 6h3m12-6h3m-3 6h3"/></svg><span class="sl-btn-label">Thí nghiệm lưu trên cảm biến</span></button><button id="bAbout" type="button"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg><span class="sl-btn-label">Thông tin phần mềm</span></button><input type="file" id="fOpen" accept=".dt,.json,application/json,application/octet-stream,text/plain" style="display:none"></div></details><button id="bShare" disabled title="Chỉ dùng trên ứng dụng Windows và Android" aria-label="Share"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 10.5 6.8-4m-6.8 7 6.8 4"/></svg><span>Share</span></button></div><div class="sl-head-end"><button type="button" id="bAsk" aria-haspopup="dialog" aria-controls="askD" translate="no"><span id="askLabel">Hỏi DTLab</span></button><button id="bHelp">Hướng dẫn sử dụng</button><button id="bFullscreen" title="Toàn màn hình" aria-label="Toàn màn hình" style="min-width:44px;min-height:44px"></button><button id="bTheme" title="Chế độ nền sáng / tối" aria-label="Chế độ nền sáng / tối"></button><button id="bLang" title="Ngôn ngữ / Language" style="min-width:40px;font-weight:600">VI</button></div></header>
+<header id="slHeader"><div class="sl-brand"><span class="sl-logo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 15h4l3-9 4 13 3-7h4"/></svg></span><h1>DTLab</h1></div><div class="sl-head-actions"><button type="button" id="bHome" title="Trang chủ – Phiên mới" aria-label="Trang chủ – Phiên mới" translate="no"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg><span>Home</span></button><details class="sl-menu" id="sensorMenu"><summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h3l3-7 4 14 3-7h3"/></svg><span>Cảm biến</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><div class="sl-popup"><button id="bJoinShare" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5a10 10 0 0 0 0 14M19 5a10 10 0 0 1 0 14M8.5 8.5a5 5 0 0 0 0 7M15.5 8.5a5 5 0 0 1 0 7M12 14v7"/><circle cx="12" cy="12" r="2"/></svg><span class="sl-btn-label">Trạm chia sẻ</span></button><button id="bBle">Cảm biến BLE</button><button id="bBuiltin">Cảm biến tích hợp</button><button id="bSound">Cảm biến âm thanh</button><button id="bUsim">Tạo cảm biến giả lập (nhập hàm số)</button><button id="bGen">Phát sóng (sine, vuông)</button></div></details><details class="sl-menu" id="fileMenu"><summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v10H3z"/></svg><span>Tệp</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><div class="sl-popup"><button id="bLessons" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h6a3 3 0 0 1 3 3v12a3 3 0 0 0-3-3H4z M13 8a3 3 0 0 1 3-3h5v12h-5a3 3 0 0 0-3 3"/></svg><span class="sl-btn-label">Thư viện bài thí nghiệm</span></button><button id="bVideoTrack" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 4v16M17 4v16M3 9h4m-4 6h4m10-6h4m-4 6h4m-11-6 4 3-4 3z"/></svg><span class="sl-btn-label">Phân tích video chuyển động</span></button><button id="bOpen">Mở kết quả đo (.dt)</button><button id="bSave">Lưu kết quả đo (.dt)</button><button id="bCsv">Xuất CSV</button><button id="bLongXlsx"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 8h18M9 8v13M15 8v13M3 14h18"/></svg><span class="sl-btn-label">Xuất Excel (.xlsx)</span></button><button id="bLongRecords"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 12a9 9 0 1 0 2.5-6.2L3 8"/><path d="M3 3v5h5m4-1v5l3 2"/></svg><span class="sl-btn-label">Bản ghi lưu tự động</span></button><button id="bPng">Lưu ảnh PNG</button><button id="bOffline" type="button"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="6" y="6" width="12" height="12" rx="2"/><rect x="9" y="9" width="6" height="6" rx="1"/><path d="M9 3v3m6-3v3M9 18v3m6-3v3M3 9h3m-3 6h3m12-6h3m-3 6h3"/></svg><span class="sl-btn-label">Thí nghiệm lưu trên cảm biến</span></button><button id="bAbout" type="button"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg><span class="sl-btn-label">Thông tin phần mềm</span></button><input type="file" id="fOpen" accept=".dt,.json,application/json,application/octet-stream,text/plain" style="display:none"></div></details><button id="bShare" disabled title="Chỉ dùng trên ứng dụng Windows và Android" aria-label="Share"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 10.5 6.8-4m-6.8 7 6.8 4"/></svg><span>Share</span></button></div><div class="sl-head-end"><button type="button" id="bAsk" aria-haspopup="dialog" aria-controls="askD" translate="no"><span id="askLabel">Hỏi DTLab</span></button><button id="bHelp">Hướng dẫn sử dụng</button><button id="bFullscreen" title="Toàn màn hình" aria-label="Toàn màn hình" style="min-width:44px;min-height:44px"></button><button id="bTheme" title="Chế độ nền sáng / tối" aria-label="Chế độ nền sáng / tối"></button><button id="bLang" title="Ngôn ngữ / Language" style="min-width:40px;font-weight:600">VI</button></div></header>
 <div id="rot">Xoay ngang điện thoại để đồ thị có nhiều không gian hơn.</div>
 <div id="wrap"><aside id="side"><div class="sl-sidehead"><span>Cảm biến</span><span id="slCount" class="sl-count">0</span></div><div id="chips"><span style="color:var(--mut)">Chưa có cảm biến. Kết nối thiết bị hoặc bấm “Tạo cảm biến giả lập”.</span></div>
 <div id="slSession"><span id="slState"><i></i><span id="slStateText">Sẵn sàng</span></span><span id="slElapsed">00:00.0</span></div><div id="ctl"><button id="bStart">Bắt đầu</button><button id="bPause">Tạm dừng</button></div></aside>
@@ -630,6 +632,7 @@ main{container-type:inline-size}
   <div id="slToastMessage" role="status" aria-live="polite" aria-atomic="true"></div>
   <button id="slToastClose" type="button" title="Đóng thông báo" aria-label="Đóng thông báo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
 </div>
+<dialog id="homeWorkingD" translate="no" aria-live="polite"><p id="homeWorkingText" tabindex="-1" autofocus></p></dialog>
 <dialog id="protectD" aria-labelledby="protectTitle" aria-describedby="protectText" translate="no">
   <h3 id="protectTitle"></h3>
   <p id="protectText"></p>
@@ -1098,6 +1101,7 @@ function guardChange(action,accept){
   const dlg=$("protectD"),en=document.documentElement.lang==="en";
   if(dlg.open)return;
   const messages={
+    home:["Về trang chủ?","Return home?","Phiên đo hiện tại sẽ dừng, ngắt kết nối cảm biến và xóa dữ liệu đang xem, lớp phủ, bố trí và phân tích. Các tệp và bản ghi tự động đã lưu vẫn được giữ nguyên.","The current session will stop, disconnect sensors and clear displayed samples, overlays, layout and analysis. Saved files and autosaved records are retained.","Về Home","Return home"],
     restart:["Bắt đầu lần đo mới?","Start a new run?","Lần đo mới sẽ thay số liệu hiện tại và bắt đầu từ 0.","The new run will replace the current samples and restart at zero.","Đo mới","New run"],
     file:["Đo mới từ cấu hình đã mở?","Start from the loaded settings?","DTLab giữ riêng kết quả đã mở. Đo mới sẽ xóa các mẫu đang xem, giữ cấu hình và không thay đổi tệp gốc.","Starting a new run clears the displayed samples and keeps the settings. Your original file stays unchanged.","Đo mới","New run"],
     open:["Thay kết quả đang xem?","Replace current results?","Mở tệp sẽ thay tất cả kênh, lớp phủ và lịch sử hoàn tác hiện tại.","Opening this file will replace all channels, overlays and undo history.","Mở tệp","Open file"],
@@ -1973,9 +1977,9 @@ async function startMotion(){if(mot.on)return;
   // Motion permissions and actual samples were checked by the sensor picker.
   const fields={"acc.x":"ax","acc.y":"ay","acc.z":"az","gyr.x":"rx","gyr.y":"ry","gyr.z":"rz","ori.a":"oa","ori.b":"ob","ori.g":"og"};
   const update=values=>{for(const [key,value] of values)if(fields[key]&&Number.isFinite(value)){mot[fields[key]]=value;mot.got=true}};
-  addEventListener("devicemotion",e=>update(webMotionValues(e)));
-  addEventListener("deviceorientation",e=>update(webOrientationValues(e)));mot.on=true;
-  setTimeout(()=>{if(!mot.got)info("Không nhận được dữ liệu chuyển động: thiết bị hoặc trình duyệt này không có/không cho phép cảm biến gia tốc và con quay.")},1800)}
+  const hm=e=>update(webMotionValues(e)),ho=e=>update(webOrientationValues(e));
+  addEventListener("devicemotion",hm);addEventListener("deviceorientation",ho);mot.homeMotionCleanup=()=>{removeEventListener("devicemotion",hm);removeEventListener("deviceorientation",ho)};mot.on=true;
+  setTimeout(()=>{if(mot.on&&!mot.got)info("Không nhận được dữ liệu chuyển động: thiết bị hoặc trình duyệt này không có/không cho phép cảm biến gia tốc và con quay.")},1800)}
 async function startLight(){if(mot.lightOn)return;if(!("AmbientLightSensor" in window))throw new Error("Trình duyệt không hỗ trợ cảm biến ánh sáng (AmbientLightSensor).");
   const s=new AmbientLightSensor({frequency:20});
   await new Promise((resolve,reject)=>{
@@ -4999,7 +5003,7 @@ const shareLAN=(()=>{
   setInterval(()=>{if(hosting)hostTick();if(receiving)rxTick()},100);
   if(desktop||android)setInterval(()=>call("ping").catch(()=>{}),8000);
   window.addEventListener("pagehide",()=>{if(desktop)call("close").catch(()=>{});else if(hosting)call("stop").catch(()=>{})});
-  return {get receiving(){return receiving},get elapsed(){return remoteElapsed},get running(){return remoteRunning},get status(){return transportState},get hosting(){return hosting},controls};
+  return {get receiving(){return receiving},get elapsed(){return remoteElapsed},get running(){return remoteRunning},get status(){return transportState},get hosting(){return hosting},get busy(){return starting},async stopForHome(){if(starting)return false;if(receiving)leave();if(hosting)await toggleHost();return !receiving&&!hosting&&!starting},controls};
 })();
 
 </script>
@@ -6199,7 +6203,54 @@ function vtMultiMakeDT(targets,rate,scale,origin,start,stride,split,smooth,en){
   }catch(e){say("Không tính lại được. Kiểm tra các tọa độ và mốc thời gian.","Unable to recalculate. Check positions and timestamps.")}
  };
  $("bVideoTrack").onclick=()=>{if(running||window.__dtlabShareReceiving){info(L("Hãy tạm dừng đo và ngắt trạm chia sẻ trước khi phân tích video.","Pause recording and disconnect sharing before video analysis."));return}localize();d.showModal();if(ready)paint()};
+ window.__dtlabVideoHome={get busy(){return autoBusy},get active(){return !!url||marks.size>0||multiTargets.length>0},reset(){clearVideo();multiActive=false;singleFit="auto";$("vtFps").value="30";$("vtLength").value="1";$("vtStep").value="1";$("vtFileName").textContent="";$("vtSamples").value="";update();say("Chọn video để bắt đầu.","Choose a video to begin.")}};
  localize();new MutationObserver(localize).observe(document.documentElement,{attributes:true,attributeFilter:["lang"]});
+})();
+
+</script>
+<script>
+
+(function(){
+ const b=$("bHome"),work=$("homeWorkingD"),L=(vi,en)=>document.documentElement.lang==="en"?en:vi;
+ let busy=false;
+ function localizeHome(){b.title=L("Trang chủ – Phiên mới","Home – New session");b.setAttribute("aria-label",b.title)}
+ localizeHome();new MutationObserver(localizeHome).observe(document.documentElement,{attributes:true,attributeFilter:["lang"]});
+ function inputDefault(id){const el=$(id);if(el.tagName==="SELECT"){const opt=[...el.options].find(o=>o.defaultSelected)||el.options[0];if(opt)el.value=opt.value}else if(el.type==="checkbox")el.checked=el.defaultChecked;else el.value=el.defaultValue}
+ async function goHome(){
+  if(busy)return;
+  if(bsBusy||offBusy||shareLAN.busy||[...bleDevices.values()].some(d=>!d.ready)||window.__dtlabVideoHome.busy){info(L("Đang xử lý cảm biến hoặc video. Hãy đợi hoàn tất rồi về Home.","Wait for sensor or video processing to finish before returning home."));return}
+  busy=true;b.disabled=true;
+  $("homeWorkingText").textContent=L("Đang trở về trang chủ…","Returning home…");work.showModal();work.oncancel=e=>e.preventDefault();
+  try{
+   pause();
+   if(!await shareLAN.stopForHome())throw Error("share");
+   await Promise.all([...sourceLinks.keys()].map(disconnectSource));
+   if(sourceLinks.size||bleDevices.size)throw Error("disconnect");
+   stopBuiltinScan();
+   if(gen)$("gStop").onclick();
+   if(mot.homeMotionCleanup)mot.homeMotionCleanup();
+   mot.homeMotionCleanup=null;mot.on=false;mot.got=false;mot.lightOn=false;
+   if(mot.lightSensor){try{mot.lightSensor.stop()}catch(e){}mot.lightSensor=null}
+   for(const k of ["ax","ay","az","rx","ry","rz","oa","ob","og","lux"])mot[k]=null;
+   simOn=false;window.__dtlabVideoHome.reset();
+   installDT({channels:[],runs:[],sources:{},activeId:null,settings:{rate:10,dur:0,durU:1000}},L("phiên mới","new session"));
+   layoutPrefs=[{type:"graph",a:"",b:""},{type:"meters",a:"",b:""},{type:"fft",a:"",b:""},{type:"scope",a:"",b:""}];
+   layoutCells=[];$("layoutGrid").replaceChildren();setLayout("one");
+   document.querySelector('.tl[data-t="pan"]').click();
+   x0=0;x1=10;follow=true;mouse=null;sel=null;pts=[];showDer=false;$("bDer").classList.remove("on");
+   fftResult=null;fftKey="";fftSource=fftSeries=scopeSource=scopeSeries=scopeSourceB=scopeSeriesB=null;
+   scopeState="run";scopeHold=null;scopeAfter=-Infinity;scopeKey="";scopeWaiting=false;
+   for(const id of ["xyStyle","fftN","fftWindow","fftDC","fftLive","scopeTime","scopeScaleA","scopeScaleB","scopeEdge","scopeLevel","scopeTrigger"])inputDefault(id);
+   document.querySelectorAll("#slHeader details,#tools details").forEach(d=>d.open=false);
+   hideToast();dirty=true;
+  }catch(e){info(L("Chưa thể về trang chủ. Kiểm tra kết nối cảm biến và thử lại. ","Could not return home. Check sensor connections and retry. "))}
+  finally{work.close();b.disabled=false;busy=false}
+ }
+ b.onclick=()=>{
+  if(busy)return;
+  if(hasData()||runs.length||Object.keys(ch).length||running||manual||sourceLinks.size||simOn||shareLAN.receiving||shareLAN.hosting||gen||window.__dtlabVideoHome.active)guardChange("home",goHome);
+  else goHome();
+ };
 })();
 
 </script>
