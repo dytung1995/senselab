@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="application-version" content="5.16.3">
-<title>DTLab v5.16.3 – Thu thập dữ liệu thí nghiệm</title>
+<meta name="application-version" content="5.16.6">
+<title>DTLab v5.16.6 – Thu thập dữ liệu thí nghiệm</title>
 <style>
 :root{--bg:#f3f5f9;--panel:#fff;--ink:#14213d;--mut:#5d6b85;--line:#d9dfeb;--acc:#0b3d91;--acc2:#e8eefb;--grid:#e6eaf2;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1424;--panel:#161e33;--ink:#e6ebf7;--mut:#93a0bd;--line:#2a3550;--acc:#6ea0ff;--acc2:#1d2a4a;--grid:#232d47}}
@@ -2646,18 +2646,20 @@ function streamOffer(src,caps){
   const link=sourceLinks.get(src);
   if(!link||Number(caps.stream)!==1)return;
   if(!link.rt)link.rt={offered:true,active:false,next:0,ackDue:false,sending:false,tryAt:0,ackAt:0,crc:0,missing:0,duplicates:0,received:0,status:null};
+  if(Number(caps.streamSync)===1)link.rt.canSync=true;
 }
 function streamStatus(src,st){
   const rt=sourceLinks.get(src)?.rt;if(!rt||!st)return;
   const keys=["queued","capacity","dropped","retry","adcMissed","mtu","reliable","controlLost"];
   if(!keys.every(k=>Number.isSafeInteger(st[k])&&st[k]>=0))return;
   if(st.queued>st.capacity||st.capacity>65536||st.mtu>517||st.reliable>1)return;
+  if(st.pending!=null&&(!Number.isSafeInteger(st.pending)||st.pending<0||st.pending>st.queued))return;
   rt.status=st;
   rt.lastStatus=performance.now();
 }
 function streamFrame(src,bytes){
   const link=sourceLinks.get(src),rt=link?.rt;
-  if(!rt)return;
+  if(!rt||rt.syncPending)return;
   const dv=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength),sid=bytes[2],count=bytes[3],first=dv.getUint32(4,true),end=8+count*8;
   if(bytes.length!==end+4||fastCrc(bytes.subarray(0,end))!==dv.getUint32(end,true)){
     rt.crc++;rt.ackDue=true;return;
@@ -2679,7 +2681,7 @@ function streamFrame(src,bytes){
   }
   for(const [id,t,v] of points)emit(id,t,v);
   // feed() consumes the whole batch synchronously before the ACK timer runs.
-  rt.next=(first+count)>>>0;rt.duplicates+=skip;rt.received+=points.length;rt.ackDue=true;
+  rt.next=(first+count)>>>0;rt.duplicates+=skip;rt.received+=points.length;rt.ackDue=true;rt.lastDataAt=performance.now();
 }
 let streamPauseTarget=null,streamPauseDeadline=0;
 function requestStreamPause(){
@@ -2704,7 +2706,7 @@ function streamTick(){
   streamDrain();
   const now=performance.now();
   for(const [src,link] of sourceLinks){
-    const rt=link.rt;if(!rt||!link.send||link.closing||link.settingUp||rt.sending)continue;
+    const rt=link.rt;if(!rt||!link.send||link.closing||link.settingUp||rt.sending||rt.syncPending)continue;
     if(!rt.active){
       // Negotiation may be lost; firmware handles duplicate enable idempotently.
       if(now-rt.tryAt<750&&rt.tryAt!==0)continue;
@@ -2712,7 +2714,11 @@ function streamTick(){
       Promise.resolve(link.send("STREAM:1")).catch(()=>{}).finally(()=>{rt.sending=false});
       continue;
     }
-    if(!rt.ackDue||now-rt.ackAt<50)continue;
+    const elapsed=now-rt.ackAt;
+    // A cumulative ACK is idempotent. Repeat occasionally if an active stream
+    // stops delivering data, so a lost write does not hold the entire window.
+    const retry=rt.received>0&&elapsed>=250&&now-(rt.lastDataAt??now)>=250;
+    if(elapsed<25||(!rt.ackDue&&!retry))continue;
     const next=rt.next;rt.ackDue=false;rt.ackAt=now;rt.sending=true;
     Promise.resolve(link.send("ACK:"+next)).catch(()=>{rt.ackDue=true}).finally(()=>{rt.sending=false});
   }
@@ -2787,7 +2793,7 @@ function feed0(data){
 }
 function parseText(s){
   if(!s)return;
-  try{if(s.includes("{")){const o=JSON.parse(s.slice(s.indexOf("{")));if(o.session){if(o.session==="busy")sourceLinks.get(cur)?.rejectAccess?.(o.owner);return}if(o.caps){applyCaps(o.caps,cur);return}if(o.streamStatus){streamStatus(cur,o.streamStatus);return}if(o.loglist||o.logchunk||o.logerr){handleOfflineReply(o,cur);return}emit(+o.id,o.t,+o.v);return}
+  try{if(s.includes("{")){const o=JSON.parse(s.slice(s.indexOf("{")));if(o.session){if(o.session==="busy")sourceLinks.get(cur)?.rejectAccess?.(o.owner);return}if(o.caps){applyCaps(o.caps,cur);return}if(o.streamSync!=null){streamSyncMarker(cur,o);return}if(o.streamStatus){streamStatus(cur,o.streamStatus);return}if(o.loglist||o.logchunk||o.logerr){handleOfflineReply(o,cur);return}emit(+o.id,o.t,+o.v);return}
     const parts=s.split(",");if(parts.some(x=>!x.trim())||!parts.every(x=>Number.isFinite(Number(x))))return;
     const p=parts.map(Number);if(p.length===3)emit(p[0],p[1],p[2]);else if(p.length===2)emit(p[0],undefined,p[1]);
   }catch(e){}
@@ -2802,26 +2808,51 @@ function stampDelta(a,b){
   const d=a-b;
   return b>0xf0000000&&a<0x10000000?d+4294967296:d;
 }
+// Map each connected device's clock to a single continuous host-time axis.
+// Do not re-anchor individual sensors to arbitrary packet arrival on resume.
+function projectDeviceTime(link,stamp,arrived,tail){
+  let a=link.sampleClock;
+  const lag=tail==null?0:Math.max(0,stampDelta(tail,stamp));
+  if(!a){
+    if(!running)return null; // initial anchor is established on first recording
+    a=link.sampleClock={last:stamp,host:Math.max(runStart,arrived-lag)};
+    return a.host;
+  }
+  const delta=stampDelta(stamp,a.last);
+  if(delta<0){
+    // Only a genuine device clock restart invalidates the previous mapping.
+    if(stamp>5||a.last<1000)return null;
+    a=link.sampleClock={last:stamp,host:arrived-lag};
+    for(const x of Object.values(ch))if(x.src===cur){x.splitNext=true;rmsReset(x)}
+    return a.host;
+  }
+  a.last=stamp;a.host+=delta;return a.host;
+}
 function acceptSample(sid,stamp,v,arrived,tail){
   const id=sid+cur*1000,c=getCh(id),source=stamp!=null?"device":"host";
   if(c.archive||c.fromFile)return;
   const hz=Number(srcCaps[cur]?.current);
   if(hz>0)c.periodMs=1000/hz;
+  const link=sourceLinks.get(cur);
+  const projected=stamp!=null&&link?projectDeviceTime(link,stamp,arrived,tail):null;
   if(!running){push(id,0,v,stamp??arrived,source);return}
   const host=acc+Math.max(0,arrived-runStart);
   let t=host;
-  if(stamp!=null){
+  if(stamp!=null&&link){
+    if(projected==null)return;
+    // Common pause compression: identical wall-time transform for both devices.
+    // Samples physically before the estimated resume boundary are preview only.
+    t=acc+projected-runStart;
+    if(t<acc-1e-7)return;
+    if(t<acc)t=acc;
+  }else if(stamp!=null){
     let a=t0s[cur];
     const lag=tail==null?0:Math.max(0,stampDelta(tail,stamp));
-    if(!a){
-      // Retain relative delay of sources that first join after the start.
-      a=t0s[cur]={base:stamp,origin:host-lag,last:stamp};
-    }
+    if(!a)a=t0s[cur]={base:stamp,origin:Math.max(acc,host-lag),last:stamp};
     const step=stampDelta(stamp,a.last);
     if(step<0){
-      // Ignore an old notification. A device restart begins a new time segment.
       if(stamp>5||a.last<1000)return;
-      a=t0s[cur]={base:stamp,origin:host-lag,last:stamp};
+      a=t0s[cur]={base:stamp,origin:Math.max(acc,host-lag),last:stamp};
       for(const x of Object.values(ch))if(x.src===cur){x.splitNext=true;rmsReset(x)}
     }
     t=a.origin+stampDelta(stamp,a.base);
@@ -2830,7 +2861,6 @@ function acceptSample(sid,stamp,v,arrived,tail){
     if(t<acc-1e-7)return;
     if(t<acc)t=acc;
   }else if(c.lastInput!=null&&t<=c.lastInput){
-    // Untimed text rows in a single callback share a clock tick.
     t=c.lastInput+0.001;
   }
   push(id,t,v,stamp??arrived,source);
@@ -2921,14 +2951,56 @@ function resetInputClocks(){
   acc=0;runStart=performance.now();t0=null;for(const k in t0s)delete t0s[k];
   simT={};wasRun=false;waveT=-1;
 }
-function start(){if(window.__dtlabShareReceiving)return;
-  if(running||manual)return;
+let streamSyncJob=null,streamSyncCounter=0;
+function streamSyncMarker(src,msg){
+  const rt=sourceLinks.get(src)?.rt,p=rt?.syncPending;
+  if(!p||msg.streamSync!==p.token||!Number.isInteger(msg.next)||msg.next<0||msg.next>0xffffffff)return;
+  rt.next=msg.next>>>0;rt.ackDue=false;rt.status=null;rt.received=0;
+  rt.lastDataAt=performance.now();rt.syncPending=null;rt.active=true;
+  p.resolve();
+}
+function prepareStreamStart(ready){
+  const targets=[...sourceLinks.entries()].filter(([,l])=>l.rt?.active&&l.rt.canSync&&!l.closing&&l.send);
+  if(!targets.length)return false;
+  if(streamSyncJob)return true;
+  const token=streamSyncCounter=streamSyncCounter%999999+1;
+  const job={token,targets};streamSyncJob=job;
+  const tasks=targets.map(([src,l])=>new Promise((resolve,reject)=>{
+    const rt=l.rt;
+    const p={token,resolve,reject};rt.syncPending=p;
+    Promise.resolve(l.send("STREAM:SYNC:"+token)).catch(reject);
+  }));
+  let timer;
+  Promise.race([Promise.all(tasks),new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error("sync timeout")),3500)})])
+    .then(()=>{
+      if(streamSyncJob!==job)return;
+      streamSyncJob=null;
+      if(targets.every(([src,l])=>sourceLinks.get(src)===l&&!l.closing))ready();
+      else info(bilingual("Cảm biến đã thay đổi. Hãy bấm Bắt đầu lại.","Sensors changed. Press Start again."));
+    }).catch(()=>{
+      if(streamSyncJob===job){streamSyncJob=null;info(bilingual("Chưa đồng bộ được mốc đo mới. Bấm Bắt đầu lại hoặc kết nối lại cảm biến.","New recording boundary not confirmed. Retry Start or reconnect."));}
+    }).finally(()=>clearTimeout(timer));
+  return true;
+}
+function streamCongestedAtStart(){
+  const now=performance.now();
+  return Array.from(sourceLinks.entries()).some(([src,l])=>{
+    const rt=l.rt,st=rt?.status;
+    if(!rt?.active||!st||!Number.isFinite(rt.lastStatus)||now-rt.lastStatus>3000)return false;
+    // Firmware permits up to 240 unacknowledged samples per link. A larger,
+    // recent backlog can indicate delivery lag, but is still not a start gate.
+    const hz=Number(srcCaps[src]?.current)||10;
+    return Number.isInteger(st.pending)?st.pending>Math.max(40,hz/2):st.queued>Math.max(240,hz/2);
+  });
+}
+function start(syncReady=false){if(window.__dtlabShareReceiving)return;
+  if(running||manual||streamSyncJob)return;
   if(Array.from(sourceLinks.values()).some(l=>l.rt?.offered&&!l.rt.active)){
     info(bilingual("Đang thiết lập truyền dữ liệu có xác nhận. Hãy đợi cảm biến sẵn sàng.","Acknowledged streaming is being negotiated. Wait until the sensor is ready."));return;
   }
-  if(Array.from(sourceLinks.entries()).some(([src,l])=>l.rt?.active&&l.rt.status?.queued>Math.max(40,(srcCaps[src]?.current||10)/5))){
-    info(bilingual("Đang đồng bộ dữ liệu tồn trong bộ đệm. Hãy thử bắt đầu lại sau.","Draining sensor buffer. Try starting again shortly."));return;
-  }
+  // queued counts every sample not yet acknowledged, not only unsent points.
+  // Continuous idle sampling + delayed ACK/status reports need not ever reach zero.
+  // It must never prevent recording from starting; genuine congestion is advisory.
   if(requiresFreshRun&&hasData()&&!sourceLinks.size&&!Object.keys(USIM).length&&!Object.keys(BSEN).length&&Object.values(ch).every(c=>c.fromFile||c.archive||c.der)){
     info(bilingual("Hãy kết nối hoặc thêm cảm biến trước khi đo mới. Dữ liệu đang xem được giữ nguyên.","Connect or add a sensor before starting a new run. The current data is unchanged."));return;
   }
@@ -2939,6 +3011,7 @@ function start(){if(window.__dtlabShareReceiving)return;
   if(hasData()&&(requiresFreshRun||capacityReached||newTriggerRun||D>0&&acc>=trigT+D-1e-8)){
     return guardChange(requiresFreshRun&&Object.values(ch).some(c=>c.fromFile)?"file":"restart",()=>{clearAll();start()});
   }
+  if(syncReady!==true&&prepareStreamStart(()=>start(true)))return;
   anClear();undoS.length=0;
   lockedElectricalRate=Object.values(ch).some(waveEligible)?(+$("rate").value||10):0;
   longBegin();running=true;runStart=performance.now();
@@ -2952,10 +3025,17 @@ function start(){if(window.__dtlabShareReceiving)return;
   for(const c of Object.values(ch)){
     if(c.der||c.archive)continue;
     c.splitNext=c.t.length>0;
+    // lastInput can be later than the saved last sample after stop/drain.
+    // Restore the monotonic guard to the actual recorded endpoint.
+    if(c.t.length)c.lastInput=trigT+c.t[c.t.length-1];else delete c.lastInput;
     rmsReset(c);
     if(c.usim||c.bsen)c.periodMs=c.bsen==="mic.w"?1000/waveRate():1000/(c.bsen?Math.min(100,+$("rate").value):+$("rate").value);
   }
   syncRecordingLED();
+  if(streamCongestedAtStart()){
+    info(bilingual("Đã bắt đầu đo. Dữ liệu có thể đến trễ; nếu đồ thị chậm, hãy giảm tốc độ lấy mẫu trong lần đo tiếp theo.",
+      "Recording started. Data may arrive late; if the graph lags, reduce the sampling rate on the next run."));
+  }
 }
 function pause(){
   if(!running)return;
@@ -3164,7 +3244,7 @@ $("offClose").onclick=()=>$("offlineD").close();
 $("offlineD").addEventListener("close",()=>{offJob++;offBusy=false;for(const w of [...offWait.values()])w.reject(new Error("cancelled"));$("offProgress").hidden=true;$("offRefresh").disabled=false});
 
 setInterval(syncRecordingLED,3000);
-setInterval(streamTick,50);
+setInterval(streamTick,25);
 window.addEventListener("pagehide",()=>{
   for(const link of sourceLinks.values())syncDeviceLED(link,false);
 });
@@ -3179,7 +3259,7 @@ function updateBleButton(){
 $("bBle").onclick=async()=>{
   if(!navigator.bluetooth)return info("Trình duyệt này không hỗ trợ Web Bluetooth. Hãy dùng Chrome hoặc Edge.");
   let dev,src,c,cc,entry,closed=false;
-  const notification=e=>{if(!closed&&sourceLinks.has(src))feed(new Uint8Array(e.target.value.buffer.slice(e.target.value.byteOffset,e.target.value.byteOffset+e.target.value.byteLength)),src)};
+  const notification=e=>{if(!closed&&sourceLinks.has(src)){feed(new Uint8Array(e.target.value.buffer.slice(e.target.value.byteOffset,e.target.value.byteOffset+e.target.value.byteLength)),src);if(!window.DTLabAndroid)streamTick()}};
   function cleanup(){
     if(closed)return;closed=true;
     if(c)c.removeEventListener("characteristicvaluechanged",notification);
@@ -4444,14 +4524,14 @@ function updateUI(){
  const timing=sampleTiming(base),timingEl=$("slTiming");
  if(timing){const txt=timing.effective.toFixed(1)+" Hz · "+timing.gaps+" "+L("gián đoạn");if(timingEl.textContent!==txt)timingEl.textContent=txt;timingEl.title=L("Tốc độ thực tế và số khoảng trống thời gian giữa các mẫu")+": "+timing.maxGap.toFixed(2)+" ms";timingEl.style.color=timing.gaps?"#d9480f":"";timingEl.hidden=false}
  else timingEl.hidden=true;
- const state=window.__dtlabShareReceiving?(shareLAN.status||L("Đang nhận dữ liệu")):manual?'Đo thủ công' :running?(armed?'Chờ trigger':'Đang đo'):hasData()?'Tạm dừng':'Sẵn sàng';
+ const state=window.__dtlabShareReceiving?(shareLAN.status||L("Đang nhận dữ liệu")):manual?'Đo thủ công' :streamSyncJob?bilingual('Chuẩn bị đo','Preparing recording'):running?(armed?'Chờ trigger':'Đang đo'):hasData()?'Tạm dừng':'Sẵn sàng';
  const key=state+'|'+lang;
  if(key!==stateKey){$('slStateText').textContent=L(state);$('slState').classList.toggle('recording',running);stateKey=key}
  const elapsed=window.__dtlabShareReceiving?shareLAN.elapsed:manual?(capacityReached?recordedEndMs():performance.now()-mstart):armed?0:Math.max(0,clock()-trigT),sec=Math.min(elapsed,running?durMs()||Infinity:Infinity)/1000;
  const tenths=Math.floor(sec*10),hrs=Math.floor(tenths/36000);const time=(hrs?String(hrs).padStart(2,'0')+':':'')+String(Math.floor(tenths/600)%60).padStart(2,'0')+':'+((tenths%600)/10).toFixed(1).padStart(4,'0');
  const texts={slCount:String(n),slSamples:samples.toLocaleString(lang==='en'?'en-US':'vi-VN')+' '+L('mẫu'),slElapsed:time};
  Object.entries(texts).forEach(([id,v])=>{if($(id).textContent!==v)$(id).textContent=v});
- $('bStart').disabled=!!window.__dtlabShareReceiving||running||manual;$('bPause').disabled=!!window.__dtlabShareReceiving||!running||manual;$('dur').disabled=$('durU').disabled=!!window.__dtlabShareReceiving||running||manual;
+ $('bStart').disabled=!!window.__dtlabShareReceiving||!!streamSyncJob||running||manual;$('bPause').disabled=!!window.__dtlabShareReceiving||!running||manual;$('dur').disabled=$('durU').disabled=!!window.__dtlabShareReceiving||running||manual;
  document.querySelectorAll('.vw,.tl').forEach(b=>b.setAttribute('aria-pressed',String(b.classList.contains('on'))));
 }
 setInterval(updateUI,150);updateUI();
