@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="application-version" content="5.16.13">
-<title>DTLab v5.16.13 – Thu thập dữ liệu thí nghiệm</title>
+<meta name="application-version" content="5.16.14">
+<title>DTLab v5.16.14 – Thu thập dữ liệu thí nghiệm</title>
 <style>
 :root{--bg:#f3f5f9;--panel:#fff;--ink:#14213d;--mut:#5d6b85;--line:#d9dfeb;--acc:#0b3d91;--acc2:#e8eefb;--grid:#e6eaf2;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1424;--panel:#161e33;--ink:#e6ebf7;--mut:#93a0bd;--line:#2a3550;--acc:#6ea0ff;--acc2:#1d2a4a;--grid:#232d47}}
@@ -991,6 +991,7 @@ function dmmMode(c){return DMM_MODES.includes(c.dmmMode)?c.dmmMode:"DC"}
 function dmmRange(c){
   if(c.savedRange>0)return c.savedRange;
   const m=srcCaps[c.src]?.mode;
+  if(c.sid===4&&m==="AD7606"&&srcCaps[c.src]?.voltageRange===30)return 30;
   return c.sid===5&&["INA226","AD7606"].includes(m)?3:c.sid===4&&["ADS1115","ADS1120","AD7606"].includes(m)?20:null;
 }
 function rmsSample(c,t,v,source){
@@ -1183,7 +1184,7 @@ function stopAtCapacity(reason="memory"){
 function getCh(id){
   if(ch[id])return ch[id];
   const sid=+id%1000,src=((+id)/1000)|0,s=SENSORS[sid]||["Kênh "+sid,"",`hsl(${sid*57%360} 65% 45%)`];
-  ch[id]={id,sid,src,name:s[0]+(src?` [${srcLab[src]}]`:""),unit:s[1],color:src?connectedChannelColor(src,sid):s[2],t:[],y:[],vis:true,last:null,off:0,raw:null};
+  ch[id]={id,sid,src,name:s[0]+(src?` [${srcLab[src]}]`:""),unit:sid===1&&src&&sourceLinks.get(src)?.tempUnit==="°F"?"°F":s[1],color:src?connectedChannelColor(src,sid):s[2],t:[],y:[],vis:true,last:null,off:0,raw:null};
   if(src)attachLiveChannel(ch[id]);
   if(activeId===null)activeId=id;
   syncDurationLimit();drawChips();return ch[id];
@@ -2400,11 +2401,14 @@ function applyCaps(c,src){
   const duration=Number.isInteger(c.duration)&&c.duration>=0&&c.duration<=4294967295?c.duration:null;
   const offline=!!c.offline,pooled=!!c.pooled,logMax=Number.isInteger(c.logMax)&&c.logMax>=0?c.logMax:0;
   const firstOffline=offline&&!Object.values(srcCaps).some(x=>x.offline);
-  const pair=Number(c.pair)===1;
-  const key=JSON.stringify([r,needsFirmware,c.default,current,saved,c.mode,duration,offline,pooled,logMax,pair]),prev=srcCaps[src];
+  const pair=Number(c.pair)===1,temperature=Number(c.temperature)===1&&Number(c.id)===1,voltageRange=pair&&Number(c.voltageRange)===30?30:20;
+  const key=JSON.stringify([r,needsFirmware,c.default,current,saved,c.mode,duration,offline,pooled,logMax,pair,temperature,voltageRange]),prev=srcCaps[src];
   if(prev&&prev.key===key)return;
-  srcCaps[src]={rates:r,default:+c.default||null,current,saved,key,duration,offline,pooled,logMax,sensorId:+c.id||4,mode:c.mode||"",needsFirmware,pair};
-  if(pair&&!prev?.pair){const l=sourceLinks.get(src);if(l)l.viSelection="both";drawChips();}
+  srcCaps[src]={rates:r,default:+c.default||null,current,saved,key,duration,offline,pooled,logMax,sensorId:+c.id||4,mode:c.mode||"",needsFirmware,pair,temperature,voltageRange};
+  if((pair||temperature)&&!(prev?.pair||prev?.temperature)){
+    const l=sourceLinks.get(src);if(l){l.viSelection="both";l.tempUnit="°C";l.measureChoicePending=true;setTimeout(showNextMeasureChoice,0);}drawChips();
+  }
+  if(temperature&&c.mode==="ERROR"){const q=ch[src*1000+1];if(q&&!q.archive&&!q.fromFile){q.last=q.raw=q.cv=null;q.rb=[];dirty=true;}}
   if(prev&&prev.current!==current){
     Object.values(ch).filter(k=>k.src===src).forEach(rmsReset);
     if(running){pause();info(bilingual("Đã tạm dừng vì tốc độ cảm biến thay đổi.","Paused after a sensor rate change."))}
@@ -2547,31 +2551,67 @@ function viEnabled(src,sid){
   return m==="both"||m===(sid===4?"voltage":"current");
 }
 function viChannelEnabled(c){return !c.src||c.archive||c.fromFile||!sourceLinks.has(c.src)||viEnabled(c.src,c.sid)}
+let measureChoiceDialog=null,measureChoiceSrc=null;
+function choiceBlocked(src,kind){
+  if(running||manual||commonStartJob||streamSyncJob)return true;
+  return kind==="temperature"&&Object.values(ch).some(c=>c.src===src&&c.sid===1&&!c.archive&&!c.fromFile&&c.t.length);
+}
+function applyMeasureChoice(src,value){
+  const l=sourceLinks.get(src),caps=srcCaps[src];if(!l||!caps)return false;
+  const kind=caps.temperature?"temperature":"pair";
+  if(choiceBlocked(src,kind))return false;
+  if(kind==="temperature"){
+    if(!["°C","°F"].includes(value))return false;
+    l.tempUnit=value;
+    const q=ch[src*1000+1];
+    if(q&&!q.archive&&!q.fromFile&&q.unit!==value){
+      q.unit=value;delete q.rng;q.raw=q.cv=q.last=null;q.rb=[];q.off=0;rmsReset(q);
+      if(tg.ch===+q.id){tg.on=false;tg.ch=null;triggerBadges();}
+    }
+  }else{
+    if(!["both","voltage","current"].includes(value))return false;
+    l.viSelection=value;
+    for(const c of Object.values(ch))if(c.src===src&&[4,5].includes(c.sid)){
+      c.vis=viEnabled(src,c.sid);rmsReset(c);if(!c.vis&&tg.ch===+c.id){tg.on=false;tg.ch=null;triggerBadges();}
+    }
+    if(!viChannelEnabled(ch[activeId]||{}))activeId=+Object.keys(ch).find(id=>viChannelEnabled(ch[id]))||null;
+  }
+  l.measureChoicePending=false;drawChips();dirty=true;return true;
+}
+function showNextMeasureChoice(){
+  if(measureChoiceDialog?.open)return;
+  if(running||manual||commonStartJob||streamSyncJob)return;
+  const next=[...sourceLinks].find(([src,l])=>l.measureChoicePending&&(srcCaps[src]?.pair||srcCaps[src]?.temperature));
+  if(!next)return;openMeasureChoice(next[0]);
+}
+function openMeasureChoice(src){
+  const l=sourceLinks.get(src),caps=srcCaps[src];if(!l||!caps||measureChoiceDialog?.open)return;
+  const kind=caps.temperature?"temperature":"pair";
+  if(choiceBlocked(src,kind)){info(bilingual("Hãy lưu hoặc xóa dữ liệu trước khi đổi đơn vị nhiệt độ.","Save or clear the data before changing the temperature unit."));return;}
+  if(!measureChoiceDialog){
+    measureChoiceDialog=document.createElement("dialog");measureChoiceDialog.style.cssText="max-width:min(400px,92vw);width:400px;padding:18px;border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--ink)";
+    measureChoiceDialog.addEventListener("cancel",e=>{e.preventDefault();});
+    measureChoiceDialog.addEventListener("close",()=>{measureChoiceSrc=null;setTimeout(showNextMeasureChoice,0);});
+    document.body.append(measureChoiceDialog);
+  }
+  measureChoiceSrc=src;const d=measureChoiceDialog;d.replaceChildren();
+  const h=document.createElement("h3");h.style.margin="0 0 7px";h.textContent=kind==="temperature"?bilingual("Chọn đơn vị nhiệt độ","Choose temperature unit"):bilingual("Chọn kênh đo","Choose measurement channel");
+  const sub=document.createElement("div");sub.style.cssText="color:var(--mut);font-size:13px;margin-bottom:12px";sub.textContent=srcLab[src]||"DTLab";
+  d.append(h,sub);
+  const choices=kind==="temperature"?[["°C","°C — Celsius"],["°F","°F — Fahrenheit"]]:[["both",bilingual("Điện áp và dòng điện","Voltage and current")],["voltage",bilingual("Chỉ điện áp","Voltage only")],["current",bilingual("Chỉ dòng điện","Current only")]];
+  for(const [value,label] of choices){
+    const b=document.createElement("button");b.type="button";b.textContent=label;b.style.cssText="display:block;width:100%;text-align:left;padding:12px;margin:7px 0;font-weight:600";
+    if(value===(kind==="temperature"?l.tempUnit:l.viSelection))b.style.background="var(--acc2)";
+    b.onclick=()=>{if(applyMeasureChoice(src,value))d.close();};d.append(b);
+  }
+  d.showModal();
+}
 function viControls(el){
   for(const [src,l] of sourceLinks){
-    if(!srcCaps[src]?.pair)continue;
-    const box=document.createElement("div");
-    box.style.cssText="display:flex;align-items:center;gap:6px;min-width:0;padding:4px 0;flex:none";
-    const label=document.createElement("label");
-    label.textContent=bilingual("Kênh đo","Measure");
-    label.htmlFor="viMode"+src;
-    const select=document.createElement("select");
-    select.id="viMode"+src;select.style.cssText="flex:1;min-width:0;font-size:12px";
-    for(const [value,text] of [["both",bilingual("Điện áp và dòng điện","Voltage and current")],["voltage",bilingual("Chỉ điện áp","Voltage only")],["current",bilingual("Chỉ dòng điện","Current only")]]){
-      const o=document.createElement("option");o.value=value;o.textContent=text;select.append(o);
-    }
-    select.value=l.viSelection||"both";
-    select.disabled=running||manual||!!commonStartJob||!!streamSyncJob;
-    select.onchange=()=>{
-      if(running||manual||commonStartJob||streamSyncJob){select.value=l.viSelection||"both";return;}
-      l.viSelection=select.value;
-      for(const c of Object.values(ch))if(c.src===src&&[4,5].includes(c.sid)){
-        c.vis=viEnabled(src,c.sid);rmsReset(c);if(!c.vis&&tg.ch===+c.id){tg.on=false;tg.ch=null;triggerBadges();}
-      }
-      if(!viChannelEnabled(ch[activeId]||{}))activeId=+Object.keys(ch).find(id=>viChannelEnabled(ch[id]))||null;
-      drawChips();dirty=true;
-    };
-    box.append(label,select);el.append(box);
+    const caps=srcCaps[src];if(!caps?.pair&&!caps?.temperature)continue;
+    const b=document.createElement("button");b.type="button";b.id="viMode"+src;b.style.cssText="width:100%;padding:5px 8px;font-size:12px;margin:2px 0;text-align:left";
+    b.textContent=caps.temperature?bilingual("Đơn vị: ","Unit: ")+(l.tempUnit||"°C"):bilingual("Kênh đo: ","Measure: ")+({both:"V + I",voltage:"V",current:"I"}[l.viSelection||"both"]);
+    b.disabled=choiceBlocked(src,caps.temperature?"temperature":"pair");b.onclick=()=>openMeasureChoice(src);el.append(b);
   }
 }
 function drawChips(){
@@ -2584,7 +2624,7 @@ function drawChips(){
     d.innerHTML=`<input type="checkbox" aria-label="Hiển thị ${channelNameHTML(c.name)}" ${c.vis?"checked":""} style="accent-color:${c.color};width:16px;height:16px;margin:0;cursor:pointer"><span class="cn"><span class="sl-channel-name">${channelNameHTML(c.name)}</span>${offline?'<small class="sl-offline">'+(c.shareRemote?'Dữ liệu chia sẻ':(c.archive||c.fromFile)?'Thí nghiệm đã lưu':'Đã ngắt kết nối')+'</small>':""}<small id="slTransport${id}" class="sl-transport" hidden></small></span><div class="cvv"><b id="cv${id}">${display}</b> <span class="cu">${c.unit}</span><small id="slRange${id}" class="sl-range-alert" hidden></small></div>${dmmMarkup(c,"dmmChip")}<div class="cbt"><button type="button" class="colorbtn" title="Cài đặt cảm biến" aria-label="Cài đặt cảm biến"><span class="sl-color-dot" aria-hidden="true"></span></button>${c.sid===2?'<button class="calbtn" title="Hiệu chuẩn pH 2 điểm" aria-label="Hiệu chuẩn pH"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3M8 15h8"/></svg></button>':""}<button class="tare" title="Tare: đặt giá trị hiện tại về 0" aria-label="Tare ${channelNameHTML(c.name)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1" fill="currentColor"/></svg></button>${link?'<button class="delbtn disconnectbtn" title="Ngắt kết nối" aria-label="Ngắt kết nối" '+(link.closing?'disabled':'')+'>×</button>':c.der||c.usim||c.bsen||offline?'<button class="delbtn" title="Xóa kênh" aria-label="Xóa kênh">×</button>':""}</div>`;
     d.onclick=e=>{if(e.target.closest(".sl-dmm-controls"))return;if(e.target.closest(".colorbtn")){openChannelColor(c,e.target.closest(".colorbtn"));return}if(e.target.closest(".disconnectbtn")){disconnectSource(c.src);return}if(e.target.closest(".delbtn")){if(c.t.length||Object.values(ch).some(d=>d.der&&d.t.length&&(d.der.a===+c.id||d.der.b===+c.id)))guardChange("remove",()=>{markChanged();rmCh(c.id)});else rmCh(c.id);return}if(e.target.closest(".calbtn")){openCal(c);return}if(e.target.closest(".tare")){tare(c);return}if(e.target.type==="checkbox"){c.vis=e.target.checked}else{activeId=+id}drawChips();dirty=true};el.appendChild(d);if(initial)dmmApply(c,"dmmChip",initial)});
 }
-const RNG={1:[0,100],2:[0,14],3:[-10,10],4:[-12,12],5:[-3,3],6:[0,1000],7:[40,200],8:[0,50]};
+const RNG={1:[-40,125],2:[0,14],3:[-10,10],4:[-12,12],5:[-3,3],6:[0,1000],7:[40,200],8:[0,50]};
 function niceUp(x){const p=Math.pow(10,Math.floor(Math.log10(x))),f=x/p;return(f<=1?1:f<=2?2:f<=5?5:10)*p}
 function scaleSVG(lo,hi,u){const P=(r,a)=>[120+r*Math.sin(a*Math.PI/180),130-r*Math.cos(a*Math.PI/180)];
   let s=`<path d="M${P(96,-60)} A96 96 0 0 1 ${P(96,60)}" fill="none" style="stroke:var(--ink)" stroke-width="2"/>`;
@@ -2593,7 +2633,7 @@ function scaleSVG(lo,hi,u){const P=(r,a)=>[120+r*Math.sin(a*Math.PI/180),130-r*M
     if(mj){const v=lo+(hi-lo)*i/20,[lx,ly]=P(70,a);s+=`<text x="${lx}" y="${ly+3}" text-anchor="middle" font-size="10" style="fill:var(--mut)">${+(+v.toPrecision(3))}</text>`}}
   return s+`<text x="120" y="112" text-anchor="middle" font-size="13" style="fill:var(--mut)">${u}</text>`}
 function isSoundHz(c){return !!c&&c.unit==="Hz"&&(c.bsen==="mic.f"||c.soundHz===true)}
-function measurementValue(c,v,digits=3){return isSoundHz(c)?String(Math.round(v)):v.toFixed(digits)}
+function measurementValue(c,v,digits=3){return isSoundHz(c)?String(Math.round(v)):v.toFixed(c?.sid===1&&["°C","°F"].includes(c.unit)?2:digits)}
 function sensorTicks(c,low,high,count){
   const ticks=nice(low,high,count);
   if(!isSoundHz(c))return ticks;
@@ -2606,7 +2646,7 @@ function setGauge(c){const e=$("mv"+c.id);if(!e)return;
   const text=r?dmmText(c,r,true):v==null?"—":measurementValue(c,v,c.soundRefDbA===45?1:2)+" "+c.unit;
   if(e.textContent!==text)e.textContent=text;
   if(r)dmmApply(c,"dmmMeter",r);
-  const rg=c.rng||(c.rng=(RNG[c.sid]||[0,10]).slice());
+  const rg=c.rng||(c.rng=(c.sid===1&&c.unit==="°F"?[-40,257]:RNG[c.sid]||[0,10]).slice());
   if(v!=null){if(v>rg[1])rg[1]=v>0?niceUp(v):0;if(v<rg[0])rg[0]=v<0?-niceUp(-v):0;if(rg[1]<=rg[0])rg[1]=rg[0]+1}
   const key=rg[0]+"|"+rg[1];if(c.gk!==key){c.gk=key;$("sc"+c.id).innerHTML=scaleSVG(rg[0],rg[1],c.unit)}
   const a=v==null?-60:Math.max(-66,Math.min(66,-60+120*(v-rg[0])/(rg[1]-rg[0])));$("nd"+c.id).style.transform=`rotate(${a}deg)`}
@@ -2938,6 +2978,7 @@ function acceptSample(sid,stamp,v,arrived,tail){
   if(typeof viEnabled==="function"&&!viEnabled(cur,sid))return;
   const id=sid+cur*1000,c=getCh(id),source=stamp!=null?"device":"host";
   if(c.archive||c.fromFile)return;
+  if(sid===1&&srcCaps[cur]?.temperature&&c.unit==="°F")v=v*1.8+32;
   const hz=Number(srcCaps[cur]?.current);
   if(hz>0)c.periodMs=1000/hz;
   const link=sourceLinks.get(cur);
@@ -3320,6 +3361,7 @@ function streamCongestedAtStart(){
 }
 function start(syncReady=false,prepared=null){if(window.__dtlabShareReceiving)return;
   if(running||manual||streamSyncJob||commonStartJob)return;
+  if([...sourceLinks.values()].some(l=>l.measureChoicePending)){showNextMeasureChoice();return;}
   if(Array.from(sourceLinks.values()).some(l=>l.rt?.offered&&!l.rt.active)){
     info(bilingual("Đang thiết lập truyền dữ liệu có xác nhận. Hãy đợi cảm biến sẵn sàng.","Acknowledged streaming is being negotiated. Wait until the sensor is ready."));return;
   }
@@ -3527,7 +3569,7 @@ function importOfflineRun(src,r,t,y,amps=null){
   for(let i=0;i<t.length;i++)if(!Number.isFinite(y[i])||!Number.isFinite(t[i])||i&&t[i]<=t[i-1])throw new Error("invalid timestamp");
   pause();undoS.length=0;
   const archive=newSource(offlineRunName(r)),id=archive*1000+(srcCaps[src]?.sensorId||4);
-  const c=getCh(id);c.t=t;c.y=y;c.last=y[y.length-1];c.raw=null;c.cv=null;
+  const c=getCh(id);if(c.sid===1&&srcCaps[src]?.temperature&&sourceLinks.get(src)?.tempUnit==="°F"){for(let i=0;i<y.length;i++)y[i]=y[i]*1.8+32;c.unit="°F";}c.t=t;c.y=y;c.last=y[y.length-1];c.raw=null;c.cv=null;
   for(const d of Object.values(ch))d.vis=d===c;
   // Dữ liệu lưu trữ là typed arrays duy nhất, không nhân bản từng mẫu vào log trực tuyến.
   c.archive=true;c.savedRange=dmmRange({sid:c.sid,src});
@@ -4878,7 +4920,9 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')menus.forEach(m=>m.o
 $('slTry').onclick=()=>$('bUsim').click();
 let stateKey='';
 function updateUI(){
- for(const [src,l] of sourceLinks){const e=$("viMode"+src);if(e)e.disabled=running||manual||!!commonStartJob||!!streamSyncJob;}
+ if(measureChoiceDialog?.open&&!sourceLinks.has(measureChoiceSrc))measureChoiceDialog.close();
+ for(const [src,l] of sourceLinks){const e=$("viMode"+src);if(e)e.disabled=choiceBlocked(src,srcCaps[src]?.temperature?"temperature":"pair");}
+ if(!measureChoiceDialog?.open&&[...sourceLinks.values()].some(l=>l.measureChoicePending))showNextMeasureChoice();
  const n=Object.keys(ch).length,base=ch[activeId],samples=base?base.t.length:0;
  const timing=sampleTiming(base),timingEl=$("slTiming");
  if(timing){const txt=timing.effective.toFixed(1)+" Hz · "+timing.gaps+" "+L("gián đoạn");if(timingEl.textContent!==txt)timingEl.textContent=txt;timingEl.title=L("Tốc độ thực tế và số khoảng trống thời gian giữa các mẫu")+": "+timing.maxGap.toFixed(2)+" ms";timingEl.style.color=timing.gaps?"#d9480f":"";timingEl.hidden=false}
