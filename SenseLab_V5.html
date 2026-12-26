@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="application-version" content="5.16.6">
-<title>DTLab v5.16.6 – Thu thập dữ liệu thí nghiệm</title>
+<meta name="application-version" content="5.16.7">
+<title>DTLab v5.16.7 – Thu thập dữ liệu thí nghiệm</title>
 <style>
 :root{--bg:#f3f5f9;--panel:#fff;--ink:#14213d;--mut:#5d6b85;--line:#d9dfeb;--acc:#0b3d91;--acc2:#e8eefb;--grid:#e6eaf2;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1424;--panel:#161e33;--ink:#e6ebf7;--mut:#93a0bd;--line:#2a3550;--acc:#6ea0ff;--acc2:#1d2a4a;--grid:#232d47}}
@@ -954,7 +954,7 @@ function longMemoryBudget(){
   return Math.max(1000000,Math.min(mobile?4000000:12000000,Math.floor((gb>0?gb:mobile?2:4)*1000000)));
 }
 function longSampleCount(){return Object.values(ch).reduce((n,c)=>n+c.t.length,0)+runs.reduce((n,r)=>n+Object.values(r.ch).reduce((m,c)=>m+c.t.length,0),0)}
-const MAXN=Number.MAX_SAFE_INTEGER,clock=()=>running?performance.now()-runStart+acc:acc;
+const MAXN=Number.MAX_SAFE_INTEGER,clock=()=>running?Math.max(0,performance.now()-runStart)+acc:acc;
 const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
 
 /* ---------- RMS tức thời (V/A) ---------- */
@@ -1177,15 +1177,15 @@ function getCh(id){
   if(activeId===null)activeId=id;
   syncDurationLimit();drawChips();return ch[id];
 }
-function push(id,t,v,rmsStamp,rmsClock){
+function push(id,t,v,rmsStamp,rmsClock,previewOnly=false){
   if(!Number.isFinite(v))return;
   const c=getCh(id);if(c.archive)return;
-  if(running&&(!Number.isFinite(t)||t<0||(c.lastInput!=null&&t<=c.lastInput)))return;
+  if(running&&!previewOnly&&(!Number.isFinite(t)||t<0||(c.lastInput!=null&&t<=c.lastInput)))return;
   c.raw=v;(c.rb||(c.rb=[])).push(v);if(c.rb.length>20)c.rb.shift();v=calib(c,v);c.cv=v;v-=c.off;
   if(!Number.isFinite(v))return;
   c.last=v;if(rmsEligible(c))c.liveSeen=performance.now();
   rmsSample(c,rmsStamp===undefined?(running?t:performance.now()):rmsStamp,v,rmsClock||(running?"simulated":"host"));
-  if(!running)return;
+  if(!running||previewOnly)return;
   c.lastInput=t;
   const range=dmmRange(c);
   if(range)c.savedRange=range;
@@ -2612,7 +2612,7 @@ function newSource(l){
   while(used.has(srcN+1)||[100,200,300].includes(srcN+1))srcN++;
   if(Object.values(srcLab).includes(l))l+=" #"+(srcN+1);srcLab[++srcN]=l;return srcN}
 function sourceDisconnected(src){
-
+  if(typeof commonStartJob!=="undefined"&&commonStartJob?.targets.has(src))cancelCommonStart();
   sourceLinks.delete(src);delete srcCaps[src];delete bufs[src];delete t0s[src];
   // Dữ liệu đã ghi và các kênh tính toán được giữ nguyên. Chỉ bỏ thẻ trống.
   for(const c of Object.values(ch)){
@@ -2683,28 +2683,64 @@ function streamFrame(src,bytes){
   // feed() consumes the whole batch synchronously before the ACK timer runs.
   rt.next=(first+count)>>>0;rt.duplicates+=skip;rt.received+=points.length;rt.ackDue=true;rt.lastDataAt=performance.now();
 }
-let streamPauseTarget=null,streamPauseDeadline=0;
+let streamPauseTarget=null,streamPauseDeadline=0,streamPauseProgress=null;
+let streamMonitorAt=-Infinity,streamLagWarned=new Set();
+function recordingStreamChannels(){
+  return Object.values(ch).filter(c=>!c.archive&&!c.fromFile&&!c.der&&sourceLinks.get(c.src)?.rt?.active);
+}
+function channelStopTolerance(c){
+  const hz=Number(srcCaps[c.src]?.current)||10;
+  return Math.max(2,1000/hz+1);
+}
 function requestStreamPause(){
   if(!running)return;
-  if(streamPauseTarget!==null){pause();info(bilingual("Dừng ngay; mẫu còn trong bộ đệm có thể chưa được ghi.","Stopped immediately; pending samples may not have been recorded."));return;}
-  const active=Object.values(ch).some(c=>!c.archive&&!c.fromFile&&!c.der&&sourceLinks.get(c.src)?.rt?.active);
-  if(!active||armed){pause();return;}
-  const D=durMs();streamPauseTarget=Math.min(clock(),D>0?trigT+D:Infinity);
-  streamPauseDeadline=performance.now()+6000;
-  info(bilingual("Đang đồng bộ các mẫu cuối trước khi dừng…","Draining final samples before stopping…"));
+  if(streamPauseTarget!==null){pause();info(bilingual("Dừng ngay; các mẫu chưa đến không được ghi.","Stopped immediately; samples not received were not recorded."));return;}
+  const channels=recordingStreamChannels();
+  if(!channels.length||armed){pause();return;}
+  const D=durMs(),now=performance.now();
+  streamPauseTarget=Math.min(clock(),D>0?trigT+D:Infinity);
+  // Bounded drain based on actual source progress, not buffer status telemetry.
+  streamPauseProgress=new Map(channels.map(c=>[c.id,{last:c.lastInput??-Infinity,seen:now}]));
+  streamPauseDeadline=now+6000;
+  streamDrain();
+  if(running&&streamPauseTarget!==null)info(bilingual("Đang nhận các mẫu cuối trước khi dừng…","Receiving final samples before stopping…"));
 }
 function streamDrain(){
   if(streamPauseTarget===null||!running)return;
-  const waiting=Object.values(ch).some(c=>!c.archive&&!c.fromFile&&!c.der&&sourceLinks.get(c.src)?.rt?.active&&
-    (c.lastInput==null||c.lastInput<streamPauseTarget-1e-7));
-  if(!waiting){pause();return;}
-  if(performance.now()>=streamPauseDeadline){
-    pause();info(bilingual("Đã hết thời gian đồng bộ. Một số mẫu cuối có thể chưa được ghi.","Drain timeout. Some final samples may not have been recorded."));
+  const now=performance.now(),target=streamPauseTarget;
+  const channels=recordingStreamChannels();
+  const waiting=channels.filter(c=>c.lastInput==null||c.lastInput<target-channelStopTolerance(c));
+  if(!waiting.length){pause();return;}
+  const progress=streamPauseProgress;
+  for(const c of waiting){
+    const p=progress?.get(c.id);
+    if(p&&Number.isFinite(c.lastInput)&&c.lastInput>p.last){p.last=c.lastInput;p.seen=now;}
+  }
+  const stalled=waiting.some(c=>{const p=progress?.get(c.id);return p&&now-p.seen>=2000;});
+  if(stalled||now>=streamPauseDeadline){
+    const names=waiting.map(c=>clean(c.name||"BLE")).join(", ");
+    pause();
+    info(bilingual("Đã dừng và giữ toàn bộ mẫu đã nhận. Kênh chưa tới mốc dừng: "+names+". Kiểm tra BLE hoặc giảm tốc độ lấy mẫu.",
+      "Stopped; all received recording samples retained. Channels short of the stop time: "+names+". Check BLE or reduce sampling rate."));
+  }
+}
+function streamMonitor(now){
+  if(!running||armed||streamPauseTarget!==null||now-streamMonitorAt<1000)return;
+  streamMonitorAt=now;
+  for(const c of recordingStreamChannels()){
+    if(streamLagWarned.has(c.id))continue;
+    const hz=Number(srcCaps[c.src]?.current)||10,lag=clock()-(c.lastInput??acc);
+    if(lag>Math.max(1500,4*1000/hz)){
+      streamLagWarned.add(c.id);
+      info(bilingual("Kênh "+clean(c.name||"BLE")+" đang chậm so với thời gian đo. DTLab vẫn ghi mẫu thực; nếu tiếp tục chậm, hãy giảm tốc độ lấy mẫu sau khi dừng.",
+        "Channel "+clean(c.name||"BLE")+" is lagging behind the recording clock. Real samples are retained; lower the rate after stopping if the lag persists."));
+    }
   }
 }
 function streamTick(){
   streamDrain();
   const now=performance.now();
+  streamMonitor(now);
   for(const [src,link] of sourceLinks){
     const rt=link.rt;if(!rt||!link.send||link.closing||link.settingUp||rt.sending||rt.syncPending)continue;
     if(!rt.active){
@@ -2718,7 +2754,7 @@ function streamTick(){
     // A cumulative ACK is idempotent. Repeat occasionally if an active stream
     // stops delivering data, so a lost write does not hold the entire window.
     const retry=rt.received>0&&elapsed>=250&&now-(rt.lastDataAt??now)>=250;
-    if(elapsed<25||(!rt.ackDue&&!retry))continue;
+    if(elapsed<(typeof desktopBleAck!=="undefined"&&desktopBleAck?50:25)||(!rt.ackDue&&!retry))continue;
     const next=rt.next;rt.ackDue=false;rt.ackAt=now;rt.sending=true;
     Promise.resolve(link.send("ACK:"+next)).catch(()=>{rt.ackDue=true}).finally(()=>{rt.sending=false});
   }
@@ -2814,8 +2850,9 @@ function projectDeviceTime(link,stamp,arrived,tail){
   let a=link.sampleClock;
   const lag=tail==null?0:Math.max(0,stampDelta(tail,stamp));
   if(!a){
-    if(!running)return null; // initial anchor is established on first recording
-    a=link.sampleClock={last:stamp,host:Math.max(runStart,arrived-lag)};
+    const j=typeof commonStartJob!=="undefined"?commonStartJob:null;
+    if(!running&&!j)return null;
+    a=link.sampleClock={last:stamp,host:Math.max(j?.requestAt??runStart,arrived-lag)};
     return a.host;
   }
   const delta=stampDelta(stamp,a.last);
@@ -2835,7 +2872,12 @@ function acceptSample(sid,stamp,v,arrived,tail){
   if(hz>0)c.periodMs=1000/hz;
   const link=sourceLinks.get(cur);
   const projected=stamp!=null&&link?projectDeviceTime(link,stamp,arrived,tail):null;
-  if(!running){push(id,0,v,stamp??arrived,source);return}
+  if(!running){
+    push(id,0,v,stamp??arrived,source,true);
+    if(typeof commonStartJob!=="undefined"&&commonStartJob&&projected!=null)
+      collectCommonStart(cur,id,stamp,v,projected,source);
+    return;
+  }
   const host=acc+Math.max(0,arrived-runStart);
   let t=host;
   if(stamp!=null&&link){
@@ -2843,7 +2885,9 @@ function acceptSample(sid,stamp,v,arrived,tail){
     // Common pause compression: identical wall-time transform for both devices.
     // Samples physically before the estimated resume boundary are preview only.
     t=acc+projected-runStart;
-    if(t<acc-1e-7)return;
+    if(t<acc-1e-7||(c.lastInput!=null&&t<=c.lastInput)){
+      push(id,0,v,stamp,source,true);return;
+    }
     if(t<acc)t=acc;
   }else if(stamp!=null){
     let a=t0s[cur];
@@ -2882,16 +2926,25 @@ function simTick(){
   for(const id in BSEN){const b=BSEN[id];if(b.wave)continue;simT[id]=simT[id]??0;let k=0;const st2=1000/Math.min(+$("rate").value,100);while(running&&simT[id]<=now+1e-7&&k++<2000){const y=b.read();if(y!=null&&isFinite(y))push(+id,simT[id],y);simT[id]+=st2}}
   // Let already sampled BLE notifications arrive before closing the run.
   const drained=!running||armed||!D||clock()<endT||clock()>=endT+(Array.from(sourceLinks.values()).some(l=>l.rt?.active)?6000:250)||
-    !Object.values(ch).some(c=>c.src&&sourceLinks.has(c.src)&&!c.fromFile&&!c.archive&&!c.der&&(c.lastInput==null||c.lastInput<endT-1e-7));
-  if(running&&!armed&&D>0&&clock()>=trigT+D&&drained&&Object.keys(USIM).concat(Object.keys(BSEN).filter(k=>!BSEN[k].wave)).every(id=>simT[id]>endT+1e-7)&&(!waveId()||waveT>=endT)){const incomplete=Object.values(ch).some(c=>c.src&&sourceLinks.get(c.src)?.rt?.active&&!c.fromFile&&!c.archive&&!c.der&&(c.lastInput==null||c.lastInput<endT-1e-7));pause();info(incomplete?bilingual("Đã dừng; chưa nhận đủ mẫu đến thời điểm kết thúc. Kiểm tra bộ đệm và đường truyền.","Stopped; some final samples may be missing. Check the buffer and connection."):requestedTimeMs()&&requestedTimeMs()<=D?"Đã hoàn tất thời gian đo: "+ft(D):bilingual("Đã dừng ở giới hạn ghi. Hãy lưu dữ liệu của lần đo này.","Recording limit reached. Save this run."))}
+    !Object.values(ch).some(c=>c.src&&sourceLinks.has(c.src)&&!c.fromFile&&!c.archive&&!c.der&&(c.lastInput==null||c.lastInput<endT-channelStopTolerance(c)));
+  if(running&&!armed&&D>0&&clock()>=trigT+D&&drained&&Object.keys(USIM).concat(Object.keys(BSEN).filter(k=>!BSEN[k].wave)).every(id=>simT[id]>endT+1e-7)&&(!waveId()||waveT>=endT)){const incomplete=Object.values(ch).some(c=>c.src&&sourceLinks.get(c.src)?.rt?.active&&!c.fromFile&&!c.archive&&!c.der&&(c.lastInput==null||c.lastInput<endT-channelStopTolerance(c)));pause();info(incomplete?bilingual("Đã dừng; chưa nhận đủ mẫu đến thời điểm kết thúc. Kiểm tra bộ đệm và đường truyền.","Stopped; some final samples may be missing. Check the buffer and connection."):requestedTimeMs()&&requestedTimeMs()<=D?"Đã hoàn tất thời gian đo: "+ft(D):bilingual("Đã dừng ở giới hạn ghi. Hãy lưu dữ liệu của lần đo này.","Recording limit reached. Save this run."))}
 }
 
 /* ---------- điều khiển ---------- */
 // Đèn báo ghi dữ liệu trên ESP32; dữ liệu live vẫn được truyền khi dừng ghi.
 const bleCommandQueue=new WeakMap();
+// Windows Web Bluetooth: confirmed GATT writes for cumulative ACKs where supported.
+// Android keeps its original unconfirmed write and native transport.
+const desktopBleAck= /Windows/i.test(navigator.userAgent||"")&&!window.DTLabAndroid;
+function writeBleCommand(c,command){
+  const bytes=new TextEncoder().encode(command+"\n");
+  if(desktopBleAck&&command.startsWith("ACK:")&&c.properties?.write&&typeof c.writeValueWithResponse==="function")
+    return c.writeValueWithResponse(bytes);
+  return c.writeValueWithoutResponse(bytes);
+}
 function sendBleCommand(c,command){
   const pending=bleCommandQueue.get(c)||Promise.resolve();
-  const next=pending.catch(()=>{}).then(()=>c.writeValueWithoutResponse(new TextEncoder().encode(command+"\n")));
+  const next=pending.catch(()=>{}).then(()=>writeBleCommand(c,command));
   bleCommandQueue.set(c,next);return next;
 }
 // One LED per device. Never infer ownership from a name or a channel loaded from a file.
@@ -2951,6 +3004,44 @@ function resetInputClocks(){
   acc=0;runStart=performance.now();t0=null;for(const k in t0s)delete t0s[k];
   simT={};wasRun=false;waveT=-1;
 }
+// Bounded pre-start collection for multi-sensor electrical BLE runs.
+// Only data measured on/after the common timestamp are committed. Never
+// interpolate values, shift one channel independently or fake missing samples.
+let commonStartJob=null;
+function cancelCommonStart(message){
+  const j=commonStartJob;if(!j)return;
+  commonStartJob=null;clearTimeout(j.timer);
+  if(message)info(message);
+}
+function prepareCommonStart(ready){
+  const targets=[...sourceLinks.entries()].filter(([,l])=>!l.closing&&!l.settingUp);
+  if(targets.length<2||targets.length!==sourceLinks.size||
+     targets.some(([src,l])=>l.type!=="BLE"||![4,5].includes(srcCaps[src]?.sensorId))||
+     simOn||Object.keys(USIM).length||Object.keys(BSEN).length)return false;
+  const j={requestAt:performance.now(),targets:new Map(targets),points:new Map(targets.map(([src])=>[src,[]])),ready,count:0,timer:null};
+  commonStartJob=j;
+  j.timer=setTimeout(()=>{
+    if(commonStartJob===j)cancelCommonStart(bilingual("Chưa nhận đủ mẫu mới từ tất cả cảm biến. Kiểm tra kết nối hoặc giảm tốc độ rồi bấm Bắt đầu lại.","Not all sensors delivered fresh samples. Check the connection or lower the rate, then retry."));
+  },3500);
+  return true;
+}
+function collectCommonStart(src,id,stamp,v,projected,source){
+  const j=commonStartJob;if(!j||!j.targets.has(src))return false;
+  if(sourceLinks.get(src)!==j.targets.get(src)||sourceLinks.get(src)?.closing){
+    cancelCommonStart(bilingual("Cảm biến đã thay đổi. Hãy bấm Bắt đầu lại.","Sensors changed. Press Start again."));return true;
+  }
+  if(!Number.isFinite(projected)||projected<j.requestAt-1e-7)return true;
+  j.points.get(src).push({id,stamp,v,projected,source});j.count++;
+  if(j.count>20000){cancelCommonStart(bilingual("Chờ đồng bộ quá lâu. Hãy thử tốc độ thấp hơn.","Synchronization took too long. Try a lower rate."));return true;}
+  const lists=[...j.points.values()];if(lists.some(p=>!p.length))return true;
+  const startAt=Math.max(j.requestAt,...lists.map(p=>p[0].projected));
+  if(lists.some(p=>p[p.length-1].projected<startAt-1e-7))return true;
+  const points=lists.flat().filter(p=>p.projected>=startAt-1e-7).sort((a,b)=>a.projected-b.projected||a.id-b.id);
+  cancelCommonStart();
+  if([...j.targets].every(([src,l])=>sourceLinks.get(src)===l&&!l.closing)&&sourceLinks.size===j.targets.size)j.ready({startAt,points});
+  else info(bilingual("Cảm biến đã thay đổi. Hãy bấm Bắt đầu lại.","Sensors changed. Press Start again."));
+  return true;
+}
 let streamSyncJob=null,streamSyncCounter=0;
 function streamSyncMarker(src,msg){
   const rt=sourceLinks.get(src)?.rt,p=rt?.syncPending;
@@ -2993,8 +3084,8 @@ function streamCongestedAtStart(){
     return Number.isInteger(st.pending)?st.pending>Math.max(40,hz/2):st.queued>Math.max(240,hz/2);
   });
 }
-function start(syncReady=false){if(window.__dtlabShareReceiving)return;
-  if(running||manual||streamSyncJob)return;
+function start(syncReady=false,prepared=null){if(window.__dtlabShareReceiving)return;
+  if(running||manual||streamSyncJob||commonStartJob)return;
   if(Array.from(sourceLinks.values()).some(l=>l.rt?.offered&&!l.rt.active)){
     info(bilingual("Đang thiết lập truyền dữ liệu có xác nhận. Hãy đợi cảm biến sẵn sàng.","Acknowledged streaming is being negotiated. Wait until the sensor is ready."));return;
   }
@@ -3012,9 +3103,10 @@ function start(syncReady=false){if(window.__dtlabShareReceiving)return;
     return guardChange(requiresFreshRun&&Object.values(ch).some(c=>c.fromFile)?"file":"restart",()=>{clearAll();start()});
   }
   if(syncReady!==true&&prepareStreamStart(()=>start(true)))return;
+  if(!prepared&&prepareCommonStart(p=>start(true,p)))return;
   anClear();undoS.length=0;
   lockedElectricalRate=Object.values(ch).some(waveEligible)?(+$("rate").value||10):0;
-  longBegin();running=true;runStart=performance.now();
+  longBegin();running=true;runStart=performance.now();streamMonitorAt=runStart;streamLagWarned.clear();
   $("rate").disabled=true;$("bSyncRate").hidden=true;
   for(const k in t0s)delete t0s[k];
   wasRun=false;
@@ -3031,6 +3123,15 @@ function start(syncReady=false){if(window.__dtlabShareReceiving)return;
     rmsReset(c);
     if(c.usim||c.bsen)c.periodMs=c.bsen==="mic.w"?1000/waveRate():1000/(c.bsen?Math.min(100,+$("rate").value):+$("rate").value);
   }
+  if(prepared){
+    // All sources use exactly the same recorded epoch (including resumed runs).
+    runStart=prepared.startAt;
+    for(const p of prepared.points){
+      if(!running)break;
+      const t=acc+Math.max(0,p.projected-runStart);
+      push(p.id,t,p.v,p.stamp,p.source);
+    }
+  }
   syncRecordingLED();
   if(streamCongestedAtStart()){
     info(bilingual("Đã bắt đầu đo. Dữ liệu có thể đến trễ; nếu đồ thị chậm, hãy giảm tốc độ lấy mẫu trong lần đo tiếp theo.",
@@ -3039,7 +3140,7 @@ function start(syncReady=false){if(window.__dtlabShareReceiving)return;
 }
 function pause(){
   if(!running)return;
-  acc=(typeof streamPauseTarget!=="undefined"&&streamPauseTarget!==null)?streamPauseTarget:clock();if(typeof streamPauseTarget!=="undefined")streamPauseTarget=null;running=false;
+  acc=(typeof streamPauseTarget!=="undefined"&&streamPauseTarget!==null)?streamPauseTarget:clock();if(typeof streamPauseTarget!=="undefined")streamPauseTarget=null;streamPauseProgress=null;running=false;
   if(armed){resetTrigger();resetInputClocks()}
   else{
     for(const c of Object.values(ch))if(!c.archive&&!c.der&&c.t.length)acc=Math.max(acc,trigT+c.t[c.t.length-1]);
@@ -3049,6 +3150,7 @@ function pause(){
   longCheckpoint(true);
 }
 function clearAll(){if(window.__dtlabShareReceiving)return;
+  if(commonStartJob)cancelCommonStart();
   longCheckpoint(true,true);
   anClear();undoS.length=0;requiresFreshRun=false;capacityReached=false;
   Object.values(ch).forEach(c=>{
@@ -3259,7 +3361,7 @@ function updateBleButton(){
 $("bBle").onclick=async()=>{
   if(!navigator.bluetooth)return info("Trình duyệt này không hỗ trợ Web Bluetooth. Hãy dùng Chrome hoặc Edge.");
   let dev,src,c,cc,entry,closed=false;
-  const notification=e=>{if(!closed&&sourceLinks.has(src)){feed(new Uint8Array(e.target.value.buffer.slice(e.target.value.byteOffset,e.target.value.byteOffset+e.target.value.byteLength)),src);if(!window.DTLabAndroid)streamTick()}};
+  const notification=e=>{if(!closed&&sourceLinks.has(src)){feed(new Uint8Array(e.target.value.buffer.slice(e.target.value.byteOffset,e.target.value.byteOffset+e.target.value.byteLength)),src);if(!window.DTLabAndroid){streamTick();refreshNativeLive()}}};
   function cleanup(){
     if(closed)return;closed=true;
     if(c)c.removeEventListener("characteristicvaluechanged",notification);
@@ -4420,10 +4522,20 @@ function renderLayout(force=false){
 $("bLayout").onclick=()=>{if(!$("layoutChoices").children.length)initLayoutChooser();for(const x of $("layoutChoices").children)x.classList.toggle("on",x.dataset.layout===layoutId);$("layoutD").showModal()};
 $("layoutClose").onclick=()=>$("layoutD").close();
 
-let shareLastPaint=-Infinity,shareLastLive=-Infinity,chipLastLive=-Infinity;
+let shareLastPaint=-Infinity,shareLastLive=-Infinity,chipLastLive=-Infinity,nativeLiveTimer=null;
+function refreshNativeLive(){
+  const now=performance.now(),span=window.__dtlabShareReceiving?100:33;
+  const wait=span-(now-chipLastLive);
+  if(wait<=0){
+    if(nativeLiveTimer!==null){clearTimeout(nativeLiveTimer);nativeLiveTimer=null;}
+    chipLastLive=now;updateChipReadings();
+  }else if(nativeLiveTimer===null){
+    nativeLiveTimer=setTimeout(()=>{nativeLiveTimer=null;refreshNativeLive()},Math.max(1,Math.ceil(wait)));
+  }
+}
+setInterval(refreshNativeLive,50);
 (function loop(){
   const receiving=!!window.__dtlabShareReceiving,now=performance.now();
-  if(now-chipLastLive>=(receiving?100:40)){updateChipReadings();chipLastLive=now;}
   if((dirty||running)&&now-shareLastPaint>=(receiving?50:33)){draw();shareLastPaint=now;}
   if(now-shareLastLive>=(receiving?100:80)){updateLive();shareLastLive=now;}
   advancedTick();
@@ -4524,14 +4636,14 @@ function updateUI(){
  const timing=sampleTiming(base),timingEl=$("slTiming");
  if(timing){const txt=timing.effective.toFixed(1)+" Hz · "+timing.gaps+" "+L("gián đoạn");if(timingEl.textContent!==txt)timingEl.textContent=txt;timingEl.title=L("Tốc độ thực tế và số khoảng trống thời gian giữa các mẫu")+": "+timing.maxGap.toFixed(2)+" ms";timingEl.style.color=timing.gaps?"#d9480f":"";timingEl.hidden=false}
  else timingEl.hidden=true;
- const state=window.__dtlabShareReceiving?(shareLAN.status||L("Đang nhận dữ liệu")):manual?'Đo thủ công' :streamSyncJob?bilingual('Chuẩn bị đo','Preparing recording'):running?(armed?'Chờ trigger':'Đang đo'):hasData()?'Tạm dừng':'Sẵn sàng';
+ const state=window.__dtlabShareReceiving?(shareLAN.status||L("Đang nhận dữ liệu")):manual?'Đo thủ công' :(streamSyncJob||commonStartJob)?bilingual('Chuẩn bị đo','Preparing recording'):running?(armed?'Chờ trigger':'Đang đo'):hasData()?'Tạm dừng':'Sẵn sàng';
  const key=state+'|'+lang;
  if(key!==stateKey){$('slStateText').textContent=L(state);$('slState').classList.toggle('recording',running);stateKey=key}
  const elapsed=window.__dtlabShareReceiving?shareLAN.elapsed:manual?(capacityReached?recordedEndMs():performance.now()-mstart):armed?0:Math.max(0,clock()-trigT),sec=Math.min(elapsed,running?durMs()||Infinity:Infinity)/1000;
  const tenths=Math.floor(sec*10),hrs=Math.floor(tenths/36000);const time=(hrs?String(hrs).padStart(2,'0')+':':'')+String(Math.floor(tenths/600)%60).padStart(2,'0')+':'+((tenths%600)/10).toFixed(1).padStart(4,'0');
  const texts={slCount:String(n),slSamples:samples.toLocaleString(lang==='en'?'en-US':'vi-VN')+' '+L('mẫu'),slElapsed:time};
  Object.entries(texts).forEach(([id,v])=>{if($(id).textContent!==v)$(id).textContent=v});
- $('bStart').disabled=!!window.__dtlabShareReceiving||!!streamSyncJob||running||manual;$('bPause').disabled=!!window.__dtlabShareReceiving||!running||manual;$('dur').disabled=$('durU').disabled=!!window.__dtlabShareReceiving||running||manual;
+ $('bStart').disabled=!!window.__dtlabShareReceiving||!!streamSyncJob||!!commonStartJob||running||manual;$('bPause').disabled=!!window.__dtlabShareReceiving||!running||manual;$('dur').disabled=$('durU').disabled=!!window.__dtlabShareReceiving||running||manual;
  document.querySelectorAll('.vw,.tl').forEach(b=>b.setAttribute('aria-pressed',String(b.classList.contains('on'))));
 }
 setInterval(updateUI,150);updateUI();
