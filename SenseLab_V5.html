@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="application-version" content="5.16.14">
-<title>DTLab v5.16.14 – Thu thập dữ liệu thí nghiệm</title>
+<meta name="application-version" content="5.16.15">
+<title>DTLab v5.16.15 – Thu thập dữ liệu thí nghiệm</title>
 <style>
 :root{--bg:#f3f5f9;--panel:#fff;--ink:#14213d;--mut:#5d6b85;--line:#d9dfeb;--acc:#0b3d91;--acc2:#e8eefb;--grid:#e6eaf2;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1424;--panel:#161e33;--ink:#e6ebf7;--mut:#93a0bd;--line:#2a3550;--acc:#6ea0ff;--acc2:#1d2a4a;--grid:#232d47}}
@@ -245,6 +245,7 @@ main{container-type:inline-size}
 .sl-color-dot{width:19px;height:19px;border-radius:50%;background:var(--channel);border:1px solid var(--mut);box-shadow:0 0 0 2px var(--panel)}
 #colorD{width:min(368px,94vw);max-height:90dvh;overflow:auto;padding:16px}
 #colorD h2{margin:0;font-size:17px}
+#colorMeasureField[hidden],#colorMeasureNote[hidden]{display:none!important}
 .sl-style-field{display:grid;gap:5px;margin:12px 0;font-size:13px;font-weight:600}
 #colorName,#colorWidth,#colorSmooth,#colorMode{width:100%;min-height:44px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:8px 10px;font:inherit}
 #colorName:focus-visible,#colorWidth:focus-visible,#colorSmooth:focus-visible,#colorMode:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
@@ -820,6 +821,7 @@ main{container-type:inline-size}
 </dialog>
 <dialog id="colorD" aria-labelledby="colorHeading">
 <h2 id="colorHeading">Cài đặt cảm biến</h2>
+<div id="colorMeasureField" class="sl-style-field" hidden><label id="colorMeasureLabel" for="colorMeasure">Kênh đo</label><select id="colorMeasure"></select><small id="colorMeasureNote" style="color:var(--mut);font-weight:400" hidden></small></div>
 <div class="sl-style-field"><label for="colorName">Tên cảm biến</label><input id="colorName" type="text" maxlength="100" required autocomplete="off" spellcheck="false"></div>
 <div class="sl-style-field"><label for="colorWidth">Độ dày đường đồ thị</label><select id="colorWidth"><option value="">Tự động</option><option value="0.5">0.5 px</option><option value="1">1 px</option><option value="1.5">1.5 px</option><option value="2">2 px</option><option value="2.5">2.5 px</option><option value="3">3 px</option><option value="3.5">3.5 px</option><option value="4">4 px</option><option value="4.5">4.5 px</option><option value="5">5 px</option><option value="5.5">5.5 px</option><option value="6">6 px</option></select></div>
 <div class="sl-style-pair"><div class="sl-style-field"><label for="colorSmooth">Làm mượt</label><select id="colorSmooth" title="Làm mượt" aria-label="Làm mượt"><option value="0">Tắt</option><option value="2">Nhẹ</option><option value="7">Vừa</option><option value="25">Mạnh</option></select></div><div class="sl-style-field"><label for="colorMode">Kiểu hiển thị</label><select id="colorMode" title="Kiểu hiển thị" aria-label="Kiểu hiển thị"><option value="line">Đường</option><option value="point">Điểm</option><option value="both" selected>Đường và điểm</option></select></div></div>
@@ -2483,6 +2485,7 @@ function openChannelColor(c,opener){
   // Restore focus to a non-editable control, not a previously selected text field.
   if(opener)opener.focus({preventScroll:true});
   colorTarget=c;
+  configureChannelMeasure(c);
   $("colorName").value=c.name;$("colorName").setCustomValidity("");
   $("colorWidth").value=String(lineWidthSetting(c.lineWidth)??"");
   $("colorSmooth").value=String(channelSmooth(c));$("colorMode").value=channelPlotMode(c);
@@ -2539,6 +2542,9 @@ $("colorWidth").onchange=refreshColorPreview;$("colorMode").onchange=refreshColo
 $("colorApply").onclick=()=>{
   const input=$("colorName"),name=input.value.trim();
   if(!name){input.setCustomValidity(L("Vui lòng nhập tên cảm biến."));input.reportValidity();return}
+  if(!colorTarget||ch[colorTarget.id]!==colorTarget){closeChannelColor();return;}
+  if(name!==colorTarget.name&&name.length>100){input.setCustomValidity(L("Tên cảm biến tối đa 100 ký tự."));input.reportValidity();return;}
+  if(!saveChannelMeasure(colorTarget))return;
   if(applyChannelStyle(colorTarget,name,colorDraft,$("colorWidth").value,$("colorSmooth").value,$("colorMode").value))closeChannelColor();
   else if(!colorTarget||ch[colorTarget.id]!==colorTarget)closeChannelColor();
   else{input.setCustomValidity(L("Tên cảm biến tối đa 100 ký tự."));input.reportValidity()}
@@ -2579,7 +2585,7 @@ function applyMeasureChoice(src,value){
   l.measureChoicePending=false;drawChips();dirty=true;return true;
 }
 function showNextMeasureChoice(){
-  if(measureChoiceDialog?.open)return;
+  if(measureChoiceDialog?.open||$("colorD").open)return;
   if(running||manual||commonStartJob||streamSyncJob)return;
   const next=[...sourceLinks].find(([src,l])=>l.measureChoicePending&&(srcCaps[src]?.pair||srcCaps[src]?.temperature));
   if(!next)return;openMeasureChoice(next[0]);
@@ -2606,17 +2612,41 @@ function openMeasureChoice(src){
   }
   d.showModal();
 }
-function viControls(el){
-  for(const [src,l] of sourceLinks){
-    const caps=srcCaps[src];if(!caps?.pair&&!caps?.temperature)continue;
-    const b=document.createElement("button");b.type="button";b.id="viMode"+src;b.style.cssText="width:100%;padding:5px 8px;font-size:12px;margin:2px 0;text-align:left";
-    b.textContent=caps.temperature?bilingual("Đơn vị: ","Unit: ")+(l.tempUnit||"°C"):bilingual("Kênh đo: ","Measure: ")+({both:"V + I",voltage:"V",current:"I"}[l.viSelection||"both"]);
-    b.disabled=choiceBlocked(src,caps.temperature?"temperature":"pair");b.onclick=()=>openMeasureChoice(src);el.append(b);
+// Measurement controls live in the existing sensor settings dialog.
+function channelMeasureKind(c){
+  if(!c||c.archive||c.fromFile||!sourceLinks.has(c.src))return null;
+  const caps=srcCaps[c.src];
+  return caps?.temperature&&c.sid===1?"temperature":caps?.pair&&[4,5].includes(c.sid)?"pair":null;
+}
+function channelMeasureValue(c,kind){
+  const l=sourceLinks.get(c.src);
+  return kind==="temperature"?(l?.tempUnit||"°C"):(l?.viSelection||"both");
+}
+function configureChannelMeasure(c){
+  const kind=channelMeasureKind(c),field=$("colorMeasureField"),select=$("colorMeasure");
+  field.hidden=!kind;select.replaceChildren();$("colorMeasureNote").hidden=true;
+  if(!kind){select.disabled=true;return;}
+  $("colorMeasureLabel").textContent=kind==="temperature"?bilingual("Đơn vị đo","Measurement unit"):bilingual("Kênh đo","Measurement channel");
+  const options=kind==="temperature"?[["°C","°C — Celsius"],["°F","°F — Fahrenheit"]]:[["both",bilingual("Điện áp và dòng điện","Voltage and current")],["voltage",bilingual("Chỉ điện áp","Voltage only")],["current",bilingual("Chỉ dòng điện","Current only")]];
+  for(const [v,label] of options){const o=document.createElement("option");o.value=v;o.textContent=label;select.append(o);}
+  select.value=channelMeasureValue(c,kind);refreshChannelMeasureLock(c);
+}
+function refreshChannelMeasureLock(c){
+  const kind=channelMeasureKind(c),select=$("colorMeasure"),note=$("colorMeasureNote");
+  if(!kind){select.disabled=true;return;}
+  const blocked=choiceBlocked(c.src,kind);select.disabled=blocked;note.hidden=!blocked;
+  if(blocked)note.textContent=running||manual||commonStartJob||streamSyncJob?bilingual("Tạm dừng đo để thay đổi.","Pause recording to change."):bilingual("Lưu hoặc xóa dữ liệu trước khi đổi đơn vị.","Save or clear the data before changing units.");
+}
+function saveChannelMeasure(c){
+  const kind=channelMeasureKind(c);
+  if(!kind||$("colorMeasure").value===channelMeasureValue(c,kind))return true;
+  if(!applyMeasureChoice(c.src,$("colorMeasure").value)){
+    refreshChannelMeasureLock(c);info(bilingual("Chưa thể thay đổi cài đặt đo.","Measurement settings cannot be changed yet."));return false;
   }
+  return true;
 }
 function drawChips(){
   const el=$("chips");el.innerHTML="";
-  viControls(el);
   const ids=Object.keys(ch).filter(id=>viChannelEnabled(ch[id])||ch[id].t.length);if(!ids.length){if(!el.children.length)el.innerHTML='<span style="color:var(--mut)">Chưa có cảm biến.</span>';return}
   ids.forEach(id=>{const c=ch[id],d=document.createElement("div"),link=c.fromFile?null:sourceLinks.get(c.src),offline=c.fromFile||!!c.src&&!link;
     if(c.shareRemote)d.dataset.shared="1";d.className="chip"+(rmsEligible(c)?" rms-chip":"")+(c.vis?"":" off")+(+id===activeId?" act":"");d.style.borderColor=c.color;d.style.setProperty("--channel",c.color);d.title="Tích ô vuông để hiện/ẩn đồ thị. Nhấn vào thẻ để chọn kênh chính.";
@@ -4921,7 +4951,7 @@ $('slTry').onclick=()=>$('bUsim').click();
 let stateKey='';
 function updateUI(){
  if(measureChoiceDialog?.open&&!sourceLinks.has(measureChoiceSrc))measureChoiceDialog.close();
- for(const [src,l] of sourceLinks){const e=$("viMode"+src);if(e)e.disabled=choiceBlocked(src,srcCaps[src]?.temperature?"temperature":"pair");}
+ if($("colorD").open)refreshChannelMeasureLock(colorTarget);
  if(!measureChoiceDialog?.open&&[...sourceLinks.values()].some(l=>l.measureChoicePending))showNextMeasureChoice();
  const n=Object.keys(ch).length,base=ch[activeId],samples=base?base.t.length:0;
  const timing=sampleTiming(base),timingEl=$("slTiming");
