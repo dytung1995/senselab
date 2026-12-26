@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="application-version" content="5.16.11">
-<title>DTLab v5.16.11 – Thu thập dữ liệu thí nghiệm</title>
+<meta name="application-version" content="5.16.13">
+<title>DTLab v5.16.13 – Thu thập dữ liệu thí nghiệm</title>
 <style>
 :root{--bg:#f3f5f9;--panel:#fff;--ink:#14213d;--mut:#5d6b85;--line:#d9dfeb;--acc:#0b3d91;--acc2:#e8eefb;--grid:#e6eaf2;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1424;--panel:#161e33;--ink:#e6ebf7;--mut:#93a0bd;--line:#2a3550;--acc:#6ea0ff;--acc2:#1d2a4a;--grid:#232d47}}
@@ -991,7 +991,7 @@ function dmmMode(c){return DMM_MODES.includes(c.dmmMode)?c.dmmMode:"DC"}
 function dmmRange(c){
   if(c.savedRange>0)return c.savedRange;
   const m=srcCaps[c.src]?.mode;
-  return c.sid===5&&m==="INA226"?3:c.sid===4&&["ADS1115","ADS1120"].includes(m)?20:null;
+  return c.sid===5&&["INA226","AD7606"].includes(m)?3:c.sid===4&&["ADS1115","ADS1120","AD7606"].includes(m)?20:null;
 }
 function rmsSample(c,t,v,source){
   if(!rmsWindowMs||!rmsEligible(c)||!Number.isFinite(t)||!Number.isFinite(v)||!Number.isFinite(v*v))return;
@@ -2400,9 +2400,11 @@ function applyCaps(c,src){
   const duration=Number.isInteger(c.duration)&&c.duration>=0&&c.duration<=4294967295?c.duration:null;
   const offline=!!c.offline,pooled=!!c.pooled,logMax=Number.isInteger(c.logMax)&&c.logMax>=0?c.logMax:0;
   const firstOffline=offline&&!Object.values(srcCaps).some(x=>x.offline);
-  const key=JSON.stringify([r,needsFirmware,c.default,current,saved,c.mode,duration,offline,pooled,logMax]),prev=srcCaps[src];
+  const pair=Number(c.pair)===1;
+  const key=JSON.stringify([r,needsFirmware,c.default,current,saved,c.mode,duration,offline,pooled,logMax,pair]),prev=srcCaps[src];
   if(prev&&prev.key===key)return;
-  srcCaps[src]={rates:r,default:+c.default||null,current,saved,key,duration,offline,pooled,logMax,sensorId:+c.id||4,mode:c.mode||"",needsFirmware};
+  srcCaps[src]={rates:r,default:+c.default||null,current,saved,key,duration,offline,pooled,logMax,sensorId:+c.id||4,mode:c.mode||"",needsFirmware,pair};
+  if(pair&&!prev?.pair){const l=sourceLinks.get(src);if(l)l.viSelection="both";drawChips();}
   if(prev&&prev.current!==current){
     Object.values(ch).filter(k=>k.src===src).forEach(rmsReset);
     if(running){pause();info(bilingual("Đã tạm dừng vì tốc độ cảm biến thay đổi.","Paused after a sensor rate change."))}
@@ -2538,9 +2540,44 @@ $("colorApply").onclick=()=>{
   else{input.setCustomValidity(L("Tên cảm biến tối đa 100 ký tự."));input.reportValidity()}
 };
 $("colorD").addEventListener("close",()=>{colorTarget=null});
+// Combined sensor selection. Changing it never deletes old measurements.
+function viEnabled(src,sid){
+  if(!srcCaps[src]?.pair||![4,5].includes(sid))return true;
+  const m=sourceLinks.get(src)?.viSelection||"both";
+  return m==="both"||m===(sid===4?"voltage":"current");
+}
+function viChannelEnabled(c){return !c.src||c.archive||c.fromFile||!sourceLinks.has(c.src)||viEnabled(c.src,c.sid)}
+function viControls(el){
+  for(const [src,l] of sourceLinks){
+    if(!srcCaps[src]?.pair)continue;
+    const box=document.createElement("div");
+    box.style.cssText="display:flex;align-items:center;gap:6px;min-width:0;padding:4px 0;flex:none";
+    const label=document.createElement("label");
+    label.textContent=bilingual("Kênh đo","Measure");
+    label.htmlFor="viMode"+src;
+    const select=document.createElement("select");
+    select.id="viMode"+src;select.style.cssText="flex:1;min-width:0;font-size:12px";
+    for(const [value,text] of [["both",bilingual("Điện áp và dòng điện","Voltage and current")],["voltage",bilingual("Chỉ điện áp","Voltage only")],["current",bilingual("Chỉ dòng điện","Current only")]]){
+      const o=document.createElement("option");o.value=value;o.textContent=text;select.append(o);
+    }
+    select.value=l.viSelection||"both";
+    select.disabled=running||manual||!!commonStartJob||!!streamSyncJob;
+    select.onchange=()=>{
+      if(running||manual||commonStartJob||streamSyncJob){select.value=l.viSelection||"both";return;}
+      l.viSelection=select.value;
+      for(const c of Object.values(ch))if(c.src===src&&[4,5].includes(c.sid)){
+        c.vis=viEnabled(src,c.sid);rmsReset(c);if(!c.vis&&tg.ch===+c.id){tg.on=false;tg.ch=null;triggerBadges();}
+      }
+      if(!viChannelEnabled(ch[activeId]||{}))activeId=+Object.keys(ch).find(id=>viChannelEnabled(ch[id]))||null;
+      drawChips();dirty=true;
+    };
+    box.append(label,select);el.append(box);
+  }
+}
 function drawChips(){
   const el=$("chips");el.innerHTML="";
-  const ids=Object.keys(ch);if(!ids.length){el.innerHTML='<span style="color:var(--mut)">Chưa có cảm biến.</span>';return}
+  viControls(el);
+  const ids=Object.keys(ch).filter(id=>viChannelEnabled(ch[id])||ch[id].t.length);if(!ids.length){if(!el.children.length)el.innerHTML='<span style="color:var(--mut)">Chưa có cảm biến.</span>';return}
   ids.forEach(id=>{const c=ch[id],d=document.createElement("div"),link=c.fromFile?null:sourceLinks.get(c.src),offline=c.fromFile||!!c.src&&!link;
     if(c.shareRemote)d.dataset.shared="1";d.className="chip"+(rmsEligible(c)?" rms-chip":"")+(c.vis?"":" off")+(+id===activeId?" act":"");d.style.borderColor=c.color;d.style.setProperty("--channel",c.color);d.title="Tích ô vuông để hiện/ẩn đồ thị. Nhấn vào thẻ để chọn kênh chính.";
     const initial=rmsEligible(c)?dmmReading(c):null,display=initial?dmmText(c,initial):c.last==null?"–":measurementValue(c,c.last,c.soundRefDbA===45?1:2);
@@ -2659,8 +2696,9 @@ let receiving=null;let streamDerivedBatch=null;
 // One state per connected source. An old sensor never sees STREAM:1.
 function streamOffer(src,caps){
   const link=sourceLinks.get(src);
-  if(!link||Number(caps.stream)!==1)return;
+  if(!link||![1,2].includes(Number(caps.stream)))return;
   if(!link.rt)link.rt={offered:true,active:false,next:0,ackDue:false,sending:false,tryAt:0,ackAt:0,crc:0,missing:0,duplicates:0,received:0,status:null};
+  if(Number(caps.stream)===2)link.rt.pair=true;
   if(Number(caps.streamSync)===1)link.rt.canSync=true;
   if(Number(caps.clockSync)===1)link.rt.canClock=true;
 }
@@ -2676,12 +2714,12 @@ function streamStatus(src,st){
 function streamFrame(src,bytes){
   const link=sourceLinks.get(src),rt=link?.rt;
   if(!rt||rt.syncPending)return;
-  const dv=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength),sid=bytes[2],count=bytes[3],first=dv.getUint32(4,true),end=8+count*8;
+  const dv=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength),sid=bytes[2],count=bytes[3],first=dv.getUint32(4,true),pair=bytes[1]===0x59,stride=pair?16:8,end=8+count*stride;
   if(bytes.length!==end+4||fastCrc(bytes.subarray(0,end))!==dv.getUint32(end,true)){
     rt.crc++;rt.ackDue=true;return;
   }
   const cap=srcCaps[src];
-  if(cap&&sid!==cap.sensorId)return;
+  if(cap&&sid!==cap.sensorId||pair&&!rt.pair||!pair&&rt.pair)return;
   // A frame ahead of next means a missing frame: keep requesting the prefix.
   // Duplicate and overlapping retries are idempotent; no fabricated values.
   const delta=(first-rt.next)>>>0;
@@ -2691,18 +2729,26 @@ function streamFrame(src,bytes){
   if(skip>=count){rt.duplicates+=count;rt.ackDue=true;return;}
   const points=[];
   for(let i=skip;i<count;i++){
-    const t=dv.getUint32(8+i*8,true),v=dv.getFloat32(12+i*8,true);
-    if(!Number.isFinite(v)){rt.crc++;rt.ackDue=true;return;}
-    points.push([sid,t,v]);
+    const p=8+i*stride;
+    if(pair){
+      const us=dv.getUint32(p,true)+4294967296*dv.getUint32(p+4,true);
+      const v=dv.getFloat32(p+8,true),a=dv.getFloat32(p+12,true);
+      if(!Number.isSafeInteger(us)||!Number.isFinite(v)||!Number.isFinite(a)){rt.crc++;rt.ackDue=true;return;}
+      points.push([4,us/1000,v],[5,us/1000,a]);
+    }else{
+      const t=dv.getUint32(p,true),v=dv.getFloat32(p+4,true);
+      if(!Number.isFinite(v)){rt.crc++;rt.ackDue=true;return;}
+      points.push([sid,t,v]);
+    }
   }
   for(const [id,t,v] of points)emit(id,t,v);
   // feed() consumes the whole batch synchronously before the ACK timer runs.
-  rt.next=(first+count)>>>0;rt.duplicates+=skip;rt.received+=points.length;rt.ackDue=true;rt.lastDataAt=performance.now();
+  rt.next=(first+count)>>>0;rt.duplicates+=skip;rt.received+=count-skip;rt.ackDue=true;rt.lastDataAt=performance.now();
 }
 let streamPauseTarget=null,streamPauseDeadline=0,streamPauseProgress=null;
 let streamMonitorAt=-Infinity,streamLagWarned=new Set();
 function recordingStreamChannels(){
-  return Object.values(ch).filter(c=>!c.archive&&!c.fromFile&&!c.der&&sourceLinks.get(c.src)?.rt?.active);
+  return Object.values(ch).filter(c=>!c.archive&&!c.fromFile&&!c.der&&(typeof viChannelEnabled!=="function"||viChannelEnabled(c))&&sourceLinks.get(c.src)?.rt?.active);
 }
 function channelStopTolerance(c){
   const hz=Number(srcCaps[c.src]?.current)||10;
@@ -2763,7 +2809,7 @@ function streamTick(){
       // Negotiation may be lost; firmware handles duplicate enable idempotently.
       if(now-rt.tryAt<750&&rt.tryAt!==0)continue;
       rt.tryAt=now||1;rt.sending=true;
-      Promise.resolve(link.send("STREAM:1")).catch(()=>{}).finally(()=>{rt.sending=false});
+      Promise.resolve(link.send(rt.pair?"STREAM:2":"STREAM:1")).catch(()=>{}).finally(()=>{rt.sending=false});
       continue;
     }
     const elapsed=now-rt.ackAt;
@@ -2810,11 +2856,11 @@ function feed0(data,arrived=performance.now()){
         if(fastCrc(packet.subarray(0,16))!==d.getUint32(16,true)){buf=buf.slice(1);continue}
         clockReply(cur,packet,arrived);buf=buf.slice(20);continue;
       }
-      if(buf[1]===0x57){
+      if(buf[1]===0x57||buf[1]===0x59){
         if(buf.length<8)break;
         const count=buf[3];
         if(!count||count>20){buf=buf.slice(1);continue;}
-        const len=12+count*8;if(buf.length<len)break;
+        const len=12+count*(buf[1]===0x59?16:8);if(buf.length<len)break;
         const packet=buf.subarray(0,len);
         const d=new DataView(packet.buffer,packet.byteOffset,packet.length);
         if(fastCrc(packet.subarray(0,len-4))!==d.getUint32(len-4,true)){
@@ -2826,10 +2872,10 @@ function feed0(data,arrived=performance.now()){
       if(buf[1]===0x56){
         if(buf.length<20)break;
         const d=new DataView(buf.buffer,buf.byteOffset,buf.length),count=d.getUint16(16,true);
-        if(buf[2]!==1||buf[3]>=6||!count||count>512||buf[18]||buf[19]){buf=buf.slice(1);continue}
-        const end=20+count*8,len=end+4;if(buf.length<len)break;
+        if(![1,2].includes(buf[2])||buf[3]>=6||!count||count>512||buf[18]||buf[19]){buf=buf.slice(1);continue}
+        const pair=buf[2]===2,end=20+count*(pair?16:8),len=end+4;if(buf.length<len)break;
         const frame=buf.subarray(0,end),slot=buf[3],seq=d.getUint32(4,true),offset=d.getUint32(8,true),total=d.getUint32(12,true);
-        if(fastCrc(frame)===d.getUint32(end,true))handleOfflineReply({logbin:{slot,seq,offset,total,n:count,data:buf.slice(20,end)}},cur);
+        if(fastCrc(frame)===d.getUint32(end,true))handleOfflineReply({logbin:{slot,seq,offset,total,n:count,pair,data:buf.slice(20,end)}},cur);
         else {const w=offWait.get(cur);if(w&&w.match({logbin:{slot,seq,offset,total,n:count}}))w.reject(new Error("CRC"))}
         buf=buf.slice(len);continue;
       }
@@ -2869,7 +2915,7 @@ function stampDelta(a,b){
 // Map each connected device's clock to a single continuous host-time axis.
 // Do not re-anchor individual sensors to arbitrary packet arrival on resume.
 function projectDeviceTime(link,stamp,arrived,tail){
-  if(link.clockSync)return calibratedSampleTime(link.clockSync,stamp,arrived);
+  if(link.clockSync)return link.rt?.pair?stamp+link.clockSync.offset:calibratedSampleTime(link.clockSync,stamp,arrived);
   let a=link.sampleClock;
   const lag=tail==null?0:Math.max(0,stampDelta(tail,stamp));
   if(!a){
@@ -2889,6 +2935,7 @@ function projectDeviceTime(link,stamp,arrived,tail){
   a.last=stamp;a.host+=delta;return a.host;
 }
 function acceptSample(sid,stamp,v,arrived,tail){
+  if(typeof viEnabled==="function"&&!viEnabled(cur,sid))return;
   const id=sid+cur*1000,c=getCh(id),source=stamp!=null?"device":"host";
   if(c.archive||c.fromFile)return;
   const hz=Number(srcCaps[cur]?.current);
@@ -2949,8 +2996,8 @@ function simTick(){
   for(const id in BSEN){const b=BSEN[id];if(b.wave)continue;simT[id]=simT[id]??0;let k=0;const st2=1000/Math.min(+$("rate").value,100);while(running&&simT[id]<=now+1e-7&&k++<2000){const y=b.read();if(y!=null&&isFinite(y))push(+id,simT[id],y);simT[id]+=st2}}
   // Let already sampled BLE notifications arrive before closing the run.
   const drained=!running||armed||!D||clock()<endT||clock()>=endT+(Array.from(sourceLinks.values()).some(l=>l.rt?.active)?6000:250)||
-    !Object.values(ch).some(c=>c.src&&sourceLinks.has(c.src)&&!c.fromFile&&!c.archive&&!c.der&&(c.lastInput==null||c.lastInput<endT-channelStopTolerance(c)));
-  if(running&&!armed&&D>0&&clock()>=trigT+D&&drained&&Object.keys(USIM).concat(Object.keys(BSEN).filter(k=>!BSEN[k].wave)).every(id=>simT[id]>endT+1e-7)&&(!waveId()||waveT>=endT)){const incomplete=Object.values(ch).some(c=>c.src&&sourceLinks.get(c.src)?.rt?.active&&!c.fromFile&&!c.archive&&!c.der&&(c.lastInput==null||c.lastInput<endT-channelStopTolerance(c)));pause();info(incomplete?bilingual("Đã dừng; chưa nhận đủ mẫu đến thời điểm kết thúc. Kiểm tra bộ đệm và đường truyền.","Stopped; some final samples may be missing. Check the buffer and connection."):requestedTimeMs()&&requestedTimeMs()<=D?"Đã hoàn tất thời gian đo: "+ft(D):bilingual("Đã dừng ở giới hạn ghi. Hãy lưu dữ liệu của lần đo này.","Recording limit reached. Save this run."))}
+    !Object.values(ch).some(c=>c.src&&sourceLinks.has(c.src)&&!c.fromFile&&!c.archive&&!c.der&&viChannelEnabled(c)&&(c.lastInput==null||c.lastInput<endT-channelStopTolerance(c)));
+  if(running&&!armed&&D>0&&clock()>=trigT+D&&drained&&Object.keys(USIM).concat(Object.keys(BSEN).filter(k=>!BSEN[k].wave)).every(id=>simT[id]>endT+1e-7)&&(!waveId()||waveT>=endT)){const incomplete=Object.values(ch).some(c=>c.src&&sourceLinks.get(c.src)?.rt?.active&&!c.fromFile&&!c.archive&&!c.der&&viChannelEnabled(c)&&(c.lastInput==null||c.lastInput<endT-channelStopTolerance(c)));pause();info(incomplete?bilingual("Đã dừng; chưa nhận đủ mẫu đến thời điểm kết thúc. Kiểm tra bộ đệm và đường truyền.","Stopped; some final samples may be missing. Check the buffer and connection."):requestedTimeMs()&&requestedTimeMs()<=D?"Đã hoàn tất thời gian đo: "+ft(D):bilingual("Đã dừng ở giới hạn ghi. Hãy lưu dữ liệu của lần đo này.","Recording limit reached. Save this run."))}
 }
 
 /* ---------- điều khiển ---------- */
@@ -3426,7 +3473,7 @@ function offlineTime(seconds){
   return Math.floor(seconds)+" s";
 }
 function offlineModeLabel(r){
-  return L(r.mode==="SIM"?"Giả lập":(["ADS1115","ADS1120","INA226"].includes(r.mode))?"Đo thực tế":"Chưa xác định nguồn đo");
+  return L(r.mode==="SIM"?"Giả lập":(["ADS1115","ADS1120","INA226","AD7606"].includes(r.mode))?"Đo thực tế":"Chưa xác định nguồn đo");
 }
 function offlineRunName(r){return L("Thí nghiệm")+" #"+r.seq+" · "+offlineModeLabel(r)}
 function renderOfflineList(data,src){
@@ -3462,15 +3509,20 @@ async function listOffline(init=false){
   }catch(e){if(job===offJob)offStatus("Không đọc được bộ nhớ. Kiểm tra kết nối và firmware.")}
   finally{if(job===offJob){offBusy=false;$("offRefresh").disabled=false}}
 }
+function decodeOfflinePair(dv,j){
+  const p=j*16,us=dv.getUint32(p,true)+4294967296*dv.getUint32(p+4,true),v=dv.getFloat32(p+8,true),a=dv.getFloat32(p+12,true);
+  if(!Number.isSafeInteger(us)||!Number.isFinite(v)||!Number.isFinite(a))throw new Error("invalid pair");
+  return [us/1000,v,a];
+}
 function decodeOfflineChunk(chunk,r,offset){
-  if(chunk.slot!==r.slot||chunk.seq!==r.seq||chunk.offset!==offset||chunk.total!==r.n||!Number.isInteger(chunk.n)||chunk.n<1||chunk.n>32||offset+chunk.n>r.n||typeof chunk.data!=="string"||chunk.data.length!==chunk.n*16||!/^[0-9a-f]+$/i.test(chunk.data))throw new Error("invalid chunk");
+  if(chunk.slot!==r.slot||chunk.seq!==r.seq||chunk.offset!==offset||chunk.total!==r.n||!Number.isInteger(chunk.n)||chunk.n<1||chunk.n>32||offset+chunk.n>r.n||typeof chunk.data!=="string"||chunk.data.length!==chunk.n*(r.pair?32:16)||!/^[0-9a-f]+$/i.test(chunk.data))throw new Error("invalid chunk");
   const bytes=new Uint8Array(chunk.data.length/2);
   for(let i=0;i<bytes.length;i++)bytes[i]=parseInt(chunk.data.slice(i*2,i*2+2),16);
   const dv=new DataView(bytes.buffer),points=[];
-  for(let i=0;i<chunk.n;i++){const t=dv.getUint32(i*8,true),v=dv.getFloat32(i*8+4,true);if(!Number.isFinite(v))throw new Error("invalid sample");points.push([t,v]);}
+  for(let i=0;i<chunk.n;i++){if(r.pair){points.push(decodeOfflinePair(dv,i));continue;}const t=dv.getUint32(i*8,true),v=dv.getFloat32(i*8+4,true);if(!Number.isFinite(v))throw new Error("invalid sample");points.push([t,v]);}
   return points;
 }
-function importOfflineRun(src,r,t,y){
+function importOfflineRun(src,r,t,y,amps=null){
   if(!t.length||t.length!==y.length)throw new Error("invalid sample");
   for(let i=0;i<t.length;i++)if(!Number.isFinite(y[i])||!Number.isFinite(t[i])||i&&t[i]<=t[i-1])throw new Error("invalid timestamp");
   pause();undoS.length=0;
@@ -3480,6 +3532,7 @@ function importOfflineRun(src,r,t,y){
   // Dữ liệu lưu trữ là typed arrays duy nhất, không nhân bản từng mẫu vào log trực tuyến.
   c.archive=true;c.savedRange=dmmRange({sid:c.sid,src});
   if(c.savedRange){c.overAt=[];for(let i=0;i<y.length;i++)if(Math.abs(y[i])>c.savedRange)c.overAt.push(i)}
+  if(amps){const d=getCh(archive*1000+5);d.t=t;d.y=amps;d.last=amps[amps.length-1];d.raw=null;d.cv=null;d.archive=true;d.visible=true;d.vis=true;d.savedRange=r.mode==="SIM"?null:3;}
   requiresFreshRun=true;markChanged();activeId=id;follow=false;x0=0;x1=Math.max(10,t[t.length-1]*1.02);dirty=true;drawChips();
   $("meters").replaceChildren();
   document.querySelector('.vw[data-v="graph"]')?.click();
@@ -3491,10 +3544,10 @@ async function openOfflineRun(src,r,fast=false){
   const job=++offJob;offBusy=true;$( "offRefresh").disabled=true;
   $( "offRuns").querySelectorAll("button").forEach(b=>b.disabled=true);
   $( "offProgress").hidden=false;$( "offProgress").max=r.n;$( "offProgress").value=0;
-  let t,y,offset=0,lastUI=0;const begin=performance.now();
+  let t,y,amps=null,offset=0,lastUI=0;const begin=performance.now();
   offStatus("Đang tải thí nghiệm…");
   try{
-    t=new Uint32Array(r.n);y=new Float32Array(r.n);
+    t=r.pair?new Float64Array(r.n):new Uint32Array(r.n);y=new Float32Array(r.n);if(r.pair)amps=new Float32Array(r.n);
     while(offset<r.n){
       if(job!==offJob)throw new Error("cancelled");
       let loaded=0;
@@ -3505,13 +3558,13 @@ async function openOfflineRun(src,r,fast=false){
           if(job!==offJob)throw new Error("cancelled");
           if(fast){
             const c=msg.logbin;
-            if(c.total!==r.n||!Number.isInteger(c.n)||c.n<1||c.n>512||offset+c.n>r.n||c.data.length!==c.n*8)throw new Error("invalid chunk");
+            if(c.total!==r.n||!Number.isInteger(c.n)||c.n<1||c.n>512||offset+c.n>r.n||c.data.length!==c.n*(r.pair?16:8)||!!c.pair!==!!r.pair)throw new Error("invalid chunk");
             const dv=new DataView(c.data.buffer,c.data.byteOffset,c.data.byteLength);
-            for(let j=0;j<c.n;j++){const tm=dv.getUint32(j*8,true),v=dv.getFloat32(j*8+4,true);if(!Number.isFinite(v)||(offset+j&&tm<t[offset+j-1]))throw new Error("invalid sample");t[offset+j]=tm;y[offset+j]=v}
+            for(let j=0;j<c.n;j++){const [tm,v,a]=r.pair?decodeOfflinePair(dv,j):[dv.getUint32(j*8,true),dv.getFloat32(j*8+4,true)];if(amps)amps[offset+j]=a;if(!Number.isFinite(v)||(offset+j&&tm<t[offset+j-1]))throw new Error("invalid sample");t[offset+j]=tm;y[offset+j]=v}
             loaded=c.n;
           }else{
             const points=decodeOfflineChunk(msg.logchunk,r,offset);
-            for(let j=0;j<points.length;j++){const [tm,v]=points[j];if(offset+j&&tm<t[offset+j-1])throw new Error("invalid timestamp");t[offset+j]=tm;y[offset+j]=v}
+            for(let j=0;j<points.length;j++){const [tm,v,a]=points[j];if(amps)amps[offset+j]=a;if(offset+j&&tm<t[offset+j-1])throw new Error("invalid timestamp");t[offset+j]=tm;y[offset+j]=v}
             loaded=points.length;
           }
         }catch(e){if(job!==offJob||attempt===2)throw e;bufs[src]=new Uint8Array(0);if(fast&&attempt===1)fast=false}
@@ -3524,7 +3577,7 @@ async function openOfflineRun(src,r,fast=false){
         await new Promise(resolve=>setTimeout(resolve,0));
       }
     }
-    if(job===offJob){importOfflineRun(src,r,t,y);$("offlineD").close();info(L("Đã mở ")+offlineRunName(r)+" · "+r.n+" "+L("mẫu"))}
+    if(job===offJob){importOfflineRun(src,r,t,y,amps);$("offlineD").close();info(L("Đã mở ")+offlineRunName(r)+" · "+r.n+" "+L("mẫu"))}
   }catch(e){if(job===offJob)offStatus("Tải dữ liệu chưa hoàn tất. Hãy thử lại.")}
   finally{if(job===offJob){offBusy=false;$("offRefresh").disabled=false;$("offProgress").hidden=true;$("offRuns").querySelectorAll("button").forEach(b=>b.disabled=false)}}
 }
@@ -4825,6 +4878,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')menus.forEach(m=>m.o
 $('slTry').onclick=()=>$('bUsim').click();
 let stateKey='';
 function updateUI(){
+ for(const [src,l] of sourceLinks){const e=$("viMode"+src);if(e)e.disabled=running||manual||!!commonStartJob||!!streamSyncJob;}
  const n=Object.keys(ch).length,base=ch[activeId],samples=base?base.t.length:0;
  const timing=sampleTiming(base),timingEl=$("slTiming");
  if(timing){const txt=timing.effective.toFixed(1)+" Hz · "+timing.gaps+" "+L("gián đoạn");if(timingEl.textContent!==txt)timingEl.textContent=txt;timingEl.title=L("Tốc độ thực tế và số khoảng trống thời gian giữa các mẫu")+": "+timing.maxGap.toFixed(2)+" ms";timingEl.style.color=timing.gaps?"#d9480f":"";timingEl.hidden=false}
