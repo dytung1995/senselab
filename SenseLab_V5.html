@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="application-version" content="5.16.16">
-<title>DTLab v5.16.16 – Thu thập dữ liệu thí nghiệm</title>
+<meta name="application-version" content="5.16.17">
+<title>DTLab v5.16.17 – Thu thập dữ liệu thí nghiệm</title>
 <style>
 :root{--bg:#f3f5f9;--panel:#fff;--ink:#14213d;--mut:#5d6b85;--line:#d9dfeb;--acc:#0b3d91;--acc2:#e8eefb;--grid:#e6eaf2;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1424;--panel:#161e33;--ink:#e6ebf7;--mut:#93a0bd;--line:#2a3550;--acc:#6ea0ff;--acc2:#1d2a4a;--grid:#232d47}}
@@ -5146,7 +5146,7 @@ $("bLang").onclick=()=>setLang(lang==="en"?"vi":"en");
 
 /* Interface only: visible labels, menu behaviour and measurement status. */
 (function(){
-const labels={"bBle": "Cảm biến BLE", "bSound":"Cảm biến âm thanh", "bUsim": "Cảm biến giả lập", "bBuiltin": "Cảm biến tích hợp", "bGen": "Máy phát sóng", "bOpen": "Mở kết quả", "bSave": "Lưu kết quả", "bCsv": "Xuất CSV", "bPng": "Lưu ảnh PNG", "bTrig": "Trigger", "bManual": "Đo thủ công", "bOv": "So sánh lần đo", "bSnap": "Lấy mẫu", "bClear": "Xóa dữ liệu", "bStart": "Bắt đầu", "bPause": "Tạm dừng", "bFit": "Toàn bộ", "bAnalysis": "Thống kê và hồi quy", "bDer": "Đạo hàm", "bMath": "Tính toán đồ thị", "bCrop": "Giữ vùng chọn", "bCut": "Cắt vùng chọn", "bUndo": "Hoàn tác"};
+const labels={"bBle": "Cảm biến BLE", "bSound":"Cảm biến âm thanh", "bUsim": "Cảm biến giả lập", "bBuiltin": "Cảm biến tích hợp", "bGen": "Máy phát sóng", "bOpen": "Mở kết quả", "bSave": "Lưu kết quả", "bCsv": "Xuất CSV", "bPng": "Lưu ảnh PNG", "bTrig": "Trigger", "bManual": "Đo thủ công", "bOv": "So sánh lần đo", "bSnap": "Lấy mẫu", "bClear": "Xóa dữ liệu", "bStart": "Bắt đầu", "bPause": "Tạm dừng", "bFit": "Toàn bộ", "bAnalysis": "Thống kê và hồi quy", "bAC": "Phân tích điện AC", "bDer": "Đạo hàm", "bMath": "Tính toán đồ thị", "bCrop": "Giữ vùng chọn", "bCut": "Cắt vùng chọn", "bUndo": "Hoàn tác"};
 function addLabel(el,text){const span=document.createElement('span');span.className='sl-btn-label';span.textContent=text;el.appendChild(span)}
 Object.entries(labels).forEach(([id,text])=>addLabel($(id),text));
 const viewNames={graph:'Đồ thị',xy:'Đồ thị X–Y',table:'Bảng số liệu',meters:'Đồng hồ số',fft:'FFT',scope:'Máy hiện sóng'},toolNames={pan:'Kéo / Zoom',delta:'Đo 2 điểm',region:'Chọn vùng'};
